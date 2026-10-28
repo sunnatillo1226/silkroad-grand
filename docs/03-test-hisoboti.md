@@ -4,19 +4,19 @@
 | Tur | Nima tekshiriladi | Qanday |
 |---|---|---|
 | Birlik / API testlari | Backend qoidalari va API javoblari | `pytest` — `backend/tests/test_api.py` |
-| Integratsion (sayt + backend) | Sayt kodi haqiqiy backend bilan birga ishlaydi: qidiruv, bron, sharh, chat | jsdom bilan avtomatik skript, `frontend/tests/smoke.js` (55 tekshiruv) |
+| Integratsion (sayt + backend) | Sayt haqiqiy brauzerda haqiqiy backend bilan: barcha sahifalar, qidiruv, bron, bronni o'zgartirish/bekor qilish, AI qidiruv, chat, galereya, menyu, admin | Playwright (Chromium), `frontend/tests/sayt_testi.js` — telefon 390px, planshet 820px, kompyuter 1440px |
 | Tezlik testi | Javob vaqti va hajmi | `backend/benchmark.py` |
 | Qo'lda tekshiruv | Ko'rinish, telefon, fokus | Brauzerda ko'rish (quyida jadval) |
 
 ## 3.2. Natija
 | Test to'plami | Soni | O'tdi | O'tmadi |
 |---|---|---|---|
-| `pytest` (backend) | 69 | 69 | 0 |
-| Sayt + backend integratsion skript (smoke.js) | 55 | 55 | 0 |
+| `pytest` (backend) | 74 | 74 | 0 |
+| Sayt testi haqiqiy brauzerda (sayt_testi.js, 3 o'lcham) | 143 | 143 | 0 |
 
 Ishga tushirish:
 - Backend testlari: `cd backend && pip install -r requirements-dev.txt && pytest -v`
-- Sayt testi (backend ishlab turishi kerak): `cd frontend/tests && npm install jsdom && node smoke.js`
+- Sayt testi (backend va sayt lokal ishlab turishi kerak): `cd frontend/tests && npm install playwright && npx playwright install chromium && node sayt_testi.js`
 
 ## 3.3. Talablar va testlar bog'liqligi
 | Talab | Tekshiruvchi test |
@@ -38,6 +38,8 @@ Ishga tushirish:
 | NFR-02 | `test_response_time_header_and_gzip` |
 | NFR-08 | `test_rate_limit_blocks_too_many_requests` (429), `test_weak_admin_key_is_disabled_on_internet_server`, `test_default_admin_key_works_only_locally`, `test_my_bookings_need_email_and_booking_code`, `test_env_file_token_is_loaded_before_ai_module` |
 | NFR-10 | `test_parallel_bookings_never_exceed_room_quantity` |
+| Bandlik kalendari | `test_room_calendar_shows_free_rooms_per_night` + saytda kalendar bosish va "N ta bo'sh" xabari (`sayt_testi.js`) |
+| Bitta mehmon cheklovi | `test_one_guest_max_rooms_for_same_dates`, `test_one_guest_max_active_bookings`, `test_update_booking_respects_guest_limit`, `test_chat_explains_room_limit_per_guest` |
 
 ## 3.4. Test va kod ko'rib chiqish paytida topilgan, tuzatilgan xatolar
 | # | Xato | Sabab | Tuzatish |
@@ -55,6 +57,11 @@ Ishga tushirish:
 | 11 | Faqat emailni bilgan begona odam boshqaning bronlarini ko'rib, bekor qila olardi; `.env` dagi `HF_TOKEN` hech qachon o'qilmasdi; `admin123` internetda ham ishlardi | Himoya yetarli emas edi, `load_dotenv()` kech chaqirilardi | Email + bron kodi talab qilindi, `.env` oldin yuklanadi, internetda oson admin paroli o'chiriladi |
 | 12 | Ikki kishi bir vaqtda bosganda oxirgi xona ikki marta bron bo'lishi mumkin edi; AI'ga cheksiz so'rov yuborish mumkin edi | Tekshirish va saqlash alohida qadamlar edi; tezlik chegarasi yo'q edi | Qulf (`threading.Lock` + `FOR UPDATE`) va IP bo'yicha 429 chegarasi; `test_parallel_bookings_never_exceed_room_quantity`, `test_rate_limit_blocks_too_many_requests` |
 
+| 13 | Saytdagi barcha suratlar bo'sh fayl (0 bayt) bo'lib, ko'rinmay qolgan edi | Loyiha ajratilganda suratlar to'liq nusxalanmagan | 60 ta asl surat tiklandi; `sayt_testi.js` har sahifada yuklanmagan fayl va xatolarni tekshiradi |
+| 14 | Kompyuterda xona oynasidagi asosiy surat butun oynani egallardi | Grid ustuni rasmning asl kengligiga (1200px) cho'zilardi | `minmax(0, 2fr)` va kichik rasmlar qatorni cho'zmaydigan qilindi |
+| 15 | Yashirin bo'lishi kerak bo'lgan AI natija qutisi bo'sh chiziq bo'lib ko'rinardi | CSS `display` qoidasi `hidden` atributini bekor qilardi | `[hidden] { display: none !important }` umumiy qoidasi |
+| 16 | Telefonda sana maydonlari qidiruv kartasidan chiqib ketar, chat tugmasi "Topish" tugmasini yopardi | Maydonlarning eng kichik kengligi, tugma joylashuvi | `min-width: 0`; telefonda chat tugmasi yumaloq belgi, bosh sahifada pastga tushganda chiqadi |
+
 ## 3.5. Qo'lda tekshiruv ro'yxati (himoya oldidan ko'rib chiqing)
 | Tekshiruv | Natija |
 |---|---|
@@ -65,8 +72,7 @@ Ishga tushirish:
 | HF tokeni qo'yilganda sayt pastida "AI faol" yozuvi chiqadi | ☐ |
 
 ## 3.6. Hali sinalmagan narsalar (halol aytiladi)
-- Ko'rinish haqiqiy Chromium'da skrinshot bilan ko'rib chiqildi (kompyuter va telefon kengligi): rasmlar yuklanadi, gorizontal aylanish yo'q. Safari/Firefox va haqiqiy telefonda sinalmagan.
+- Ko'rinish haqiqiy Chromium'da 3 o'lchamda (390, 820, 1440 px) skrinshot bilan ko'rib chiqildi: rasmlar yuklanadi, gorizontal aylanish yo'q. Safari/Firefox va haqiqiy telefonda alohida sinalmagan.
 - Haqiqiy Hugging Face modeli (token kerak) — testlar zaxira rejimda o'tgan.
-- Avtomatik sayt testi jsdom (brauzer simulyatori) bilan; to'liq ko'rinishni o'zingiz ham ko'rib chiqing.
-- Render va Netlify'da jonli joylashtirish (3-iteratsiya).
+- Jonli saytda (Netlify + Render + Neon) qo'lda sinaldi: xonalar, bron, bekor qilish, chat; avtomatik test lokal nusxada ishlatiladi (jonli bazaga sinov bronlari yozilmasligi uchun).
 

@@ -2,17 +2,29 @@
 services.py — biznes mantiq (qoidalar).
 
 routerlar/ papkasi faqat so'rovni qabul qiladi, haqiqiy ishni shu fayldagi funksiyalar bajaradi:
-  - xona bandmi yoki yo'qmi tekshirish
+  - xona bandmi yoki yo'qmi tekshirish, har kecha nechta xona bo'shligi (kalendar uchun)
+  - bitta mehmon nechta xona bron qila olishi (cheklov)
   - jami narxni hisoblash
   - AI filtrlariga ko'ra xonalarni baholab saralash
 """
-from datetime import date
+from datetime import date, timedelta
 from typing import List, Optional
 
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
+import hotel_info
+import sozlamalar
 from models import Booking, Review, Room
+
+
+def _per_night(rows, check_in: date, check_out: date) -> List[int]:
+    """Bronlar ro'yxatidan [check_in, check_out) oralig'idagi har bir kecha uchun band soni ro'yxatini tuzadi."""
+    counts = [0] * (check_out - check_in).days
+    for b_in, b_out in rows:
+        for k in range((max(b_in, check_in) - check_in).days, (min(b_out, check_out) - check_in).days):
+            counts[k] += 1
+    return counts
 
 
 def peak_occupancy(db: Session, check_in: date, check_out: date, room_id: Optional[int] = None,
@@ -34,13 +46,46 @@ def peak_occupancy(db: Session, check_in: date, check_out: date, room_id: Option
         query = query.filter(Booking.room_id == room_id)
     if exclude_booking_id is not None:                # bronni o'zgartirganda uning eski sanalari "band" hisoblanmasin
         query = query.filter(Booking.id != exclude_booking_id)
-    nights = (check_out - check_in).days
-    per_night = {}                                   # {room_id: [1-kecha band soni, 2-kecha, ...]}
+    by_room = {}                                     # {room_id: [(kirish, chiqish), ...]}
     for rid, b_in, b_out in query.all():
-        counts = per_night.setdefault(rid, [0] * nights)
-        for k in range((max(b_in, check_in) - check_in).days, (min(b_out, check_out) - check_in).days):
-            counts[k] += 1
-    return {rid: max(counts) for rid, counts in per_night.items()}
+        by_room.setdefault(rid, []).append((b_in, b_out))
+    return {rid: max(_per_night(rows, check_in, check_out)) for rid, rows in by_room.items()}
+
+
+def free_by_night(db: Session, room: Room, start: date, days: int) -> List[dict]:
+    """Bandlik kalendari: start dan boshlab `days` kecha uchun har kecha nechta xona BO'SH -> [{date, free}]."""
+    end = start + timedelta(days=days)
+    rows = db.query(Booking.check_in, Booking.check_out).filter(
+        Booking.room_id == room.id, Booking.status == "confirmed", Booking.check_in < end, Booking.check_out > start
+    ).all()
+    busy = _per_night(rows, start, end)
+    return [{"date": start + timedelta(days=i), "free": max(0, room.quantity - n)} for i, n in enumerate(busy)]
+
+
+def guest_limit_problem(db: Session, email: str, doc_number: str, check_in: date, check_out: date,
+                        exclude_booking_id: Optional[int] = None) -> Optional[str]:
+    """
+    Bitta mehmon cheklovi. "Bitta mehmon" = bir xil email YOKI bir xil hujjat raqami (emailni almashtirib
+    cheklovni chetlab o'tib bo'lmaydi). Muammo bo'lsa — tushunarli matn, bo'lmasa None.
+      1) Bir kechaga eng ko'pi bilan MAX_ROOMS_SAME_DATES ta xona (masalan 3).
+      2) Jami eng ko'pi bilan MAX_ACTIVE_BOOKINGS ta faol bron (hali tugamagan, bekor qilinmagan).
+    Bronni o'zgartirishda (exclude_booking_id) shu bronning o'zi hisobga olinmaydi va 2-qoida tekshirilmaydi.
+    """
+    same_person = [Booking.guest_email == (email or "").lower()]
+    if doc_number:
+        same_person.append(Booking.doc_number == doc_number)
+    mine = db.query(Booking).filter(Booking.status == "confirmed", or_(*same_person))
+    if exclude_booking_id is not None:
+        mine = mine.filter(Booking.id != exclude_booking_id)
+    reception = hotel_info.HOTEL["phone"]
+    rows = mine.filter(Booking.check_in < check_out, Booking.check_out > check_in).with_entities(Booking.check_in, Booking.check_out).all()
+    if rows and max(_per_night(rows, check_in, check_out)) >= sozlamalar.MAX_ROOMS_SAME_DATES:
+        return (f"Bitta mehmon bir xil sanalarga ko'pi bilan {sozlamalar.MAX_ROOMS_SAME_DATES} ta xona bron qila oladi. "
+                f"Ko'proq xona (guruh broni) uchun resepshnga murojaat qiling: {reception}")
+    if exclude_booking_id is None and mine.filter(Booking.check_out > date.today()).count() >= sozlamalar.MAX_ACTIVE_BOOKINGS:
+        return (f"Sizda allaqachon {sozlamalar.MAX_ACTIVE_BOOKINGS} ta faol bron bor — bu eng ko'pi. "
+                f"Keraksizini «Bronlarim» sahifasida bekor qiling yoki resepshnga murojaat qiling: {reception}")
+    return None
 
 
 def is_room_available(db: Session, room_id: int, check_in: date, check_out: date, exclude_booking_id: Optional[int] = None) -> bool:

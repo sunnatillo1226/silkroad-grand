@@ -36,7 +36,7 @@ class RoomOut(BaseModel):
 DOC_TYPES = ("passport", "id_card", "foreign_passport")     # pasport, ID-karta, xalqaro pasport
 
 # Hujjat raqami formati (bo'sh joy va tire olib tashlanib, katta harfga o'tkazilgandan keyin tekshiriladi).
-# Frontend (app.js dagi DOC_RULES) ham xuddi shu qoidalarni ishlatadi — ikkalasi bir xil bo'lishi kerak.
+# Frontend (frontend/js/xona.js dagi HUJJAT_QOIDASI) ham xuddi shu qoidalarni ishlatadi — ikkalasi bir xil bo'lishi kerak.
 DOC_RULES = {
     "passport": (r"[A-Z]{2}\d{7}",
                  "Pasport raqami 2 ta harf va 7 ta raqamdan iborat bo'lishi kerak. Masalan: AB1234567"),

@@ -7,3 +7,5 @@ __pycache__/
 .idea/
 node_modules/
 _github_*/
+.netlify/
+.pytest_cache/

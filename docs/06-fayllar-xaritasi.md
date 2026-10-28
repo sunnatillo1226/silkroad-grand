@@ -23,25 +23,35 @@ Ustoz "bu qism qayerda?" deb so'rasa, shu jadvaldan toping. Har bir faylning yuq
 | `database.py` | Bazaga ulanish (SQLite lokal, PostgreSQL bulutda (Neon)) | "Baza qaysi? — shu yerda almashadi" |
 | `benchmark.py` | Tezlik o'lchash (150 xona, 3000 bron) | "Tezlikni shunday o'lchadik" |
 | `BU_YERDA_NIMA.md` | Backend xaritasi (yangi odam uchun) | |
-| `tests/` | `conftest.py` (toza vaqtinchalik baza) va `test_api.py` (69 test) | "Tizim ishlashini shunday tekshirdik" |
+| `tests/` | `conftest.py` (toza vaqtinchalik baza) va `test_api.py` (74 test) | "Tizim ishlashini shunday tekshirdik" |
 | `requirements.txt`, `requirements-dev.txt`, `Procfile`, `.env.example` | Kutubxonalar, Render ishga tushirish buyrug'i, maxfiy sozlamalar namunasi | "Parollar kodda emas" |
 
 ## Frontend (`frontend/`) — sayt, HTML + CSS + JavaScript
 | Fayl | Nima haqida |
 |---|---|
-| `index.html` | Sahifa: qidiruv, xonalar, bino va qavatlar, kutib olish xizmati, galereya, balkondan ko'rinish, xodimlar, joylashuv (xarita), hujjatlar, bronlarim, chat |
-| `app.js` | Saytning barcha mantig'i (9 bo'lim, fayl boshida ro'yxati bor) |
-| `style.css` | Barcha ko'rinish (ranglar, kartalar, mobil moslashuv, qulaylik) |
-| `admin.html`, `admin.js` | Admin panel |
+| `index.html` + `js/bosh.js` | Bosh sahifa: qidiruv, AI qidiruv, mashhur xonalar, bo'limlarga havolalar |
+| `xonalar.html` + `js/xonalar.js` | Xonalar: filtrlar, "Kimlar uchun?", saralash, AI qidiruv |
+| `bino.html` + `js/bino.js` | Bino: qavatlar kesimi, qavat ma'lumoti, kirish, balkondan ko'rinish |
+| `kutib-olish.html` + `js/kutib-olish.js` | Kutib olish: 5 bosqich, valet, xodimlar formasi |
+| `qulayliklar.html` + `js/qulayliklar.js` | Qulayliklar va xizmatlar |
+| `suratlar.html` + `js/suratlar.js` | Galereya va katta ko'rish oynasi |
+| `manzil.html` + `js/manzil.js` | Xarita, aloqa, masofalar |
+| `qoidalar.html` + `js/qoidalar.js` | Bron uchun hujjatlar va shartlar |
+| `bronlarim.html` + `js/bronlarim.js` | Bronni ko'rish, o'zgartirish, bekor qilish |
+| `admin.html` + `js/admin.js` | Admin panel |
+| `404.html` | "Sahifa topilmadi" |
+| `js/umumiy.js` | Hamma sahifada: `api()` (backend bilan aloqa), menyu, AI chat, pastki qism |
+| `js/xona.js` | Xona kartasi va xona oynasi: suratlar, bron formasi (tekshiruv, narx), sharhlar |
+| `style.css` | Butun saytning ko'rinishi (ranglar, sahifalar, telefon/planshet moslashuvi) |
 | `config.js` | Backend manzili (deploydan keyin shu yer o'zgaradi) |
 | `netlify.toml` | Netlify sozlamasi: kesh va xavfsizlik sarlavhalari |
 | `robots.txt`, `sitemap.xml` | Qidiruv tizimlari uchun |
 | `img/` | Suratlar mavzu bo'yicha papkalarda: `bino/`, `lobbi/`, `yolak/`, `restoran/`, `zallar/`, `xonalar/`, `hammom/`, `balkon/`, `xiyobon/` ... |
-| `tests/smoke.js` | Sayt testi (55 tekshiruv) |
+| `tests/sayt_testi.js` | Sayt testi haqiqiy brauzerda (Playwright): 3 o'lcham, 140+ tekshiruv |
 
 ## Ma'lumot qayerdan qayerga oqadi?
 ```
-hotel_info.py + seed.py ──► baza (hotel.db) ──► routerlar/ (API) ──► app.js ──► index.html (ko'rinish)
+hotel_info.py + seed.py ──► baza (hotel.db) ──► routerlar/ (API) ──► js/umumiy.js api() ──► js/<sahifa>.js ──► <sahifa>.html
                                     ▲                │
                           services.py (qoidalar)     └──► ai.py (Hugging Face / zaxira)
 ```

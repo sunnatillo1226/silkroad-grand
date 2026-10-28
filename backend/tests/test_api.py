@@ -750,3 +750,67 @@ def test_chat_many_languages_in_fallback_mode(client):
     langs = _chat(client, "nechta tilda yoza olasan")                           # javob: qaysi tillar borligi
     assert "qozoq" in langs and "qoraqalpoq" in langs and "xitoy" in langs
     assert "Nonushta" in _chat(client, "qozoq tilida javob ber", "o'zbekcha javob ber", "nonushta bormi?")   # qaytish
+
+
+# ---------------- Bandlik kalendari va bitta mehmon cheklovi ----------------
+def test_room_calendar_shows_free_rooms_per_night(client):
+    """Kalendar har kecha nechta xona bo'shligini ko'rsatadi (PRS: jami 2 ta)."""
+    prs = rid(client, "PRS")
+    book(client, "PRS", start=10, end=12)
+    cal = client.get(f"/api/rooms/{prs}/calendar?days=15").json()
+    assert cal["quantity"] == 2 and len(cal["nights"]) == 15
+    free = {n["date"]: n["free"] for n in cal["nights"]}
+    assert free[d(9)] == 2 and free[d(10)] == 1 and free[d(11)] == 1 and free[d(12)] == 2   # chiqish kuni yana bo'sh
+    book(client, "PRS", start=11, end=13, email="b@mail.com", doc_number="AC7654321")
+    free = {n["date"]: n["free"] for n in client.get(f"/api/rooms/{prs}/calendar?days=15").json()["nights"]}
+    assert free[d(11)] == 0 and free[d(12)] == 1
+    # o'tgan sanadan so'ralsa ham bugundan boshlanadi; juda uzoq davr va noma'lum xona rad etiladi
+    assert client.get(f"/api/rooms/{prs}/calendar?start={d(-5)}&days=3").json()["start"] == d(0)
+    assert client.get(f"/api/rooms/{prs}/calendar?days=500").status_code == 422
+    assert client.get("/api/rooms/999/calendar").status_code == 404
+
+
+def test_one_guest_max_rooms_for_same_dates(client):
+    """Bitta mehmon bir xil sanalarga ko'pi bilan 3 ta xona oladi; emailni almashtirsa ham hujjat raqami bo'yicha taniladi."""
+    for code in ("SGL", "DBL", "TWN"):
+        assert book(client, code, start=10, end=12, guests=1).status_code == 200
+    r = book(client, "DLX", start=11, end=13)
+    assert r.status_code == 409 and "ko'pi bilan 3 ta xona" in r.json()["detail"]
+    r = book(client, "DLX", start=10, end=12, email="boshqa@mail.com")             # boshqa email, lekin o'sha pasport
+    assert r.status_code == 409
+    assert book(client, "DLX", start=12, end=14).status_code == 200               # 12-kuni hamma chiqadi — yangi sanalar
+    other = book(client, "DLX", start=10, end=12, email="vali@mail.com", doc_number="AD1111111")
+    assert other.status_code == 200                                                 # boshqa mehmonga ta'sir qilmaydi
+    assert any("nechta xona" in p["title"] for p in client.get("/api/hotel").json()["policies"])
+    assert client.get("/api/hotel").json()["booking_limits"] == {"same_dates": 3, "active": 5}
+
+
+def test_one_guest_max_active_bookings(client):
+    """Jami faol bronlar 5 tadan oshmaydi; bittasini bekor qilsa, yana bron qila oladi."""
+    codes = []
+    for i in range(5):
+        r = book(client, "SGL", start=10 + i * 3, end=11 + i * 3, guests=1)
+        assert r.status_code == 200
+        codes.append(r.json())
+    r = book(client, "SGL", start=40, end=41, guests=1)
+    assert r.status_code == 409 and "5 ta faol bron" in r.json()["detail"]
+    first = codes[0]
+    client.post(f"/api/bookings/{first['id']}/cancel", params={"email": "ali@mail.com", "code": first["code"]})
+    assert book(client, "SGL", start=40, end=41, guests=1).status_code == 200
+
+
+def test_update_booking_respects_guest_limit(client):
+    """Bronni boshqa sanaga ko'chirganda ham cheklov ishlaydi (o'z broni hisobga olinmaydi)."""
+    for code in ("SGL", "DBL", "TWN"):
+        assert book(client, code, start=10, end=12, guests=1).status_code == 200
+    moved = book(client, "DLX", start=20, end=22).json()
+    q = {"email": "ali@mail.com", "code": moved["code"]}
+    r = client.patch(f"/api/bookings/{moved['id']}", params=q, json={"check_in": d(10), "check_out": d(12)})
+    assert r.status_code == 409 and "Bron o'zgarmadi" in r.json()["detail"]
+    assert client.patch(f"/api/bookings/{moved['id']}", params=q, json={"check_in": d(21), "check_out": d(23)}).status_code == 200
+
+
+def test_chat_explains_room_limit_per_guest(client):
+    for q in ("Bitta odam nechta xona bron qila oladi?", "Guruh uchun 6 ta xona kerak", "How many rooms can I book?"):
+        answer = client.post("/api/ai/chat", json={"messages": [{"role": "user", "content": q}]}).json()["answer"]
+        assert "3" in answer and ("resepshn" in answer or "reception" in answer), (q, answer)

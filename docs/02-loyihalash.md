@@ -112,7 +112,7 @@ erDiagram
 ```mermaid
 sequenceDiagram
     actor M as Mehmon
-    participant F as Frontend (app.js)
+    participant F as Frontend (js/xona.js)
     participant B as Backend (routerlar/)
     participant S as services.py
     participant D as Baza

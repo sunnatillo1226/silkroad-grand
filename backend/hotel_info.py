@@ -14,6 +14,7 @@ ular xalqaro mezonlarga (Hotelstars Union) va O'zbekiston standartiga (O'z DSt 3
 Batafsil: docs/05-mehmonxona-standartlari.md
 """
 import math
+import os
 
 
 HOTEL = {
@@ -297,6 +298,12 @@ DOCUMENTS = {
 }
 
 # Shartlar (siyosat)
+# Bitta mehmon (bir xil email YOKI hujjat raqami) uchun bron cheklovi. Render -> Environment da o'zgartirish mumkin.
+BOOKING_LIMITS = {
+    "same_dates": int(os.getenv("MAX_XONA_BIR_SANAGA", "3")),   # bir kechaga eng ko'pi bilan nechta xona
+    "active": int(os.getenv("MAX_FAOL_BRON", "5")),             # jami nechta faol (hali tugamagan) bron
+}
+
 POLICIES = [
     {"title": "Check-in / check-out", "text": "Joylashish 14:00 dan, chiqish 12:00 gacha. Erta kirish va kech chiqish — mavjudligiga qarab, so'rov bilan."},
     {"title": "Bekor qilish", "text": "Check-in sanasidan 24 soat oldin bepul bekor qilish mumkin. Kelmasangiz, ko'pi bilan 1 kecha narxi undirilishi mumkin."},
@@ -304,6 +311,9 @@ POLICIES = [
     {"title": "Uy hayvonlari", "text": "Uy hayvonlari qabul qilinmaydi (yo'lboshlovchi xizmat itlari bundan mustasno)."},
     {"title": "Chekish", "text": "Barcha xonalar chekilmaydigan. Chekish faqat belgilangan joylarda."},
     {"title": "To'lov", "text": "Bank kartasi yoki naqd pul bilan, joylashish paytida. Onlayn to'lov hozircha yo'q."},
+    {"title": "Bitta mehmon nechta xona bron qila oladi",
+     "text": f"Bitta mehmon (bir xil email yoki hujjat raqami) bir xil sanalarga ko'pi bilan {BOOKING_LIMITS['same_dates']} ta xona, "
+             f"jami esa {BOOKING_LIMITS['active']} ta faol bron qila oladi. Ko'proq xona (guruh, to'y, konferensiya) — resepshn orqali."},
 ]
 
 # "Kimlar uchun qaysi xona?" — sayt filtri va AI shu yerdan foydalanadi

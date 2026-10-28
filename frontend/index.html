@@ -1,259 +1,178 @@
 <!DOCTYPE html>
-<!-- index.html — saytning ASOSIY sahifasi (mehmon uchun).
-     Tuzilishi: menyu → bosh qism va qidiruv → xonalar → bino va qavatlar → kutib olish → mehmonxona haqida → qulayliklar
-                → suratlar → balkondan ko'rinish → xodimlar → joylashuv (xarita) → hujjatlar → shartlar → mening bronlarim → AI chat → xona oynasi.
-     Mantiq: app.js · Ko'rinish: style.css · Backend manzili: config.js -->
+<!-- index.html — Bosh sahifa: xona qidirish, mashhur xonalar va mehmonxona bo'limlari
+     Umumiy qism (menyu, pastki qism, chat): js/umumiy.js · Ko'rinish: style.css · Backend manzili: config.js -->
 <html lang="uz">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Silk Road Grand Hotel — Xona bron qilish</title>
-  <meta name="description" content="Silk Road Grand Hotel: onlayn xona bron qilish va AI yordamchi.">
-  <meta name="theme-color" content="#0f3d2e">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A8%3C/text%3E%3C/svg%3E">
+  <title>Silk Road Grand Hotel — Toshkent markazida xona bron qilish</title>
+  <meta name="description" content="Silk Road Grand Hotel (o'quv loyihasi): Toshkent markazida xona qidirish, bo'sh kunlar kalendari, AI yordamchi va onlayn bron.">
+  <link rel="canonical" href="https://amor-grand-hotel.netlify.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Silk Road Grand Hotel">
+  <meta property="og:locale" content="uz_UZ">
+  <meta property="og:title" content="Silk Road Grand Hotel — Toshkent markazida xona bron qilish">
+  <meta property="og:description" content="Silk Road Grand Hotel (o'quv loyihasi): Toshkent markazida xona qidirish, bo'sh kunlar kalendari, AI yordamchi va onlayn bron.">
+  <meta property="og:url" content="https://amor-grand-hotel.netlify.app/">
+  <meta property="og:image" content="https://amor-grand-hotel.netlify.app/img/ulashish.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Silk Road Grand Hotel","url":"https://amor-grand-hotel.netlify.app/","inLanguage":"uz","description":"O'quv loyihasi: Toshkent markazidagi namunaviy mehmonxona uchun onlayn xona bron qilish sayti, AI yordamchi bilan."}</script>
+  <meta name="theme-color" content="#1e3a6e">
+  <link rel="icon" href="img/belgi.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <a class="skip-link" href="#rooms">Asosiy qismga o'tish</a>
-  <noscript><p style="padding:16px;background:#f7e5e1">Saytni ishlatish uchun brauzerda JavaScript yoqilgan bo'lishi kerak.</p></noscript>
+<body class="bosh">
+  <a class="otish" href="#asosiy">Asosiy qismga o'tish</a>
+  <noscript><p class="noscript">Sayt to'liq ishlashi uchun brauzerda JavaScript yoqilgan bo'lishi kerak.</p></noscript>
 
-  <!-- ===== Yuqori menyu ===== -->
-  <header class="nav">
-    <a class="logo" href="#top">Silk Road <span>Grand Hotel</span></a>
-    <nav>
-      <a href="#rooms">Xonalar</a>
-      <a href="#building">Bino</a>
-      <a href="#welcome">Kutib olish</a>
-      <a href="#gallery">Suratlar</a>
-      <a href="#location">Manzil</a>
-      <a href="#documents">Hujjatlar</a>
-      <a href="#mybookings">Bronlarim</a>
-      <a href="admin.html" class="muted">Admin</a>
-    </nav>
+  <header class="yuqori">
+    <div class="wrap yuqori-ichki">
+      <a class="logo" href="index.html" aria-label="Silk Road Grand Hotel — bosh sahifa">
+        <img src="img/belgi.svg" alt="" width="34" height="34">
+        <span>Silk Road <b>Grand</b></span>
+      </a>
+      <nav class="menyu" id="menyu" aria-label="Asosiy menyu">
+        <a href="xonalar.html">Xonalar</a>
+        <a href="bino.html">Bino</a>
+        <a href="kutib-olish.html">Kutib olish</a>
+        <a href="qulayliklar.html">Qulayliklar</a>
+        <a href="suratlar.html">Suratlar</a>
+        <a href="manzil.html">Manzil</a>
+        <a href="qoidalar.html">Qoidalar</a>
+        <a href="bronlarim.html" class="menyu-bron">Bronlarim</a>
+      </nav>
+      <a class="btn btn-zar yuqori-cta" href="xonalar.html">Bron qilish</a>
+      <button class="menyu-tugma" id="menyuTugma" type="button" aria-expanded="false" aria-controls="menyu" aria-label="Menyuni ochish">
+        <svg class="i i-ochish" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="i i-yopish" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
   </header>
 
-  <!-- ===== Bosh qism + qidiruv ===== -->
-  <section class="hero" id="top">
-    <div class="hero-inner">
-      <p class="eyebrow" id="heroTag">Toshkent markazida · 4 yulduzli mehmonxona</p>
-      <h1>Qulay xona — bir necha soniyada</h1>
-      <p class="lead">Sanani tanlang yoki xohishingizni oddiy so'zlar bilan yozing — sun'iy intellekt sizga mos xonani topadi.</p>
+  <main id="asosiy" tabindex="-1">
+    <section class="hero">
+      <img class="hero-surat" src="img/bino/kechki-korinish.jpg" alt="" width="1400" height="1051" fetchpriority="high">
+      <div class="wrap hero-ichki">
+        <p class="hero-yulduz" aria-label="4 yulduzli mehmonxona">★★★★ Toshkent</p>
+        <h1>Toshkent markazida qulay xona</h1>
+        <p class="hero-matn">To'qqiz qavatli mehmonxona, Amir Temur xiyobonidan 270 metr. Sanani tanlang, bo'sh xonalarni darhol ko'rasiz.</p>
+      </div>
+    </section>
 
-      <!-- Oddiy qidiruv -->
-      <form id="searchForm" class="search-card">
-        <label>Kirish sanasi <input type="date" id="fCheckIn" required></label>
-        <label>Chiqish sanasi <input type="date" id="fCheckOut" required></label>
+    <section class="wrap qidiruv-blok" aria-label="Xona qidirish">
+      <form class="qidiruv" id="qidiruv" action="xonalar.html" method="get">
+        <label>Kirish sanasi <input type="date" name="kirish" id="kirish" required></label>
+        <label>Chiqish sanasi <input type="date" name="chiqish" id="chiqish" required></label>
         <label>Mehmonlar
-          <select id="fGuests">
-            <option value="1">1 kishi</option><option value="2" selected>2 kishi</option>
-            <option value="3">3 kishi</option><option value="4">4 kishi</option><option value="5">5 kishi</option>
+          <select name="mehmon" id="mehmon">
+            <option value="1">1 kishi</option><option value="2" selected>2 kishi</option><option value="3">3 kishi</option>
+            <option value="4">4 kishi</option><option value="5">5 kishi</option><option value="6">6 kishi</option>
           </select>
         </label>
-        <label>Xona turi
-          <select id="fType">
-            <option value="">Hammasi</option>
-            <option value="standard">Standart</option><option value="deluxe">Deluxe</option>
-            <option value="family">Oilaviy</option><option value="suite">Suite</option>
-          </select>
-        </label>
-        <button type="submit" class="btn">Xona qidirish</button>
+        <button class="btn btn-zar" type="submit">Bo'sh xonalarni ko'rish</button>
       </form>
-
-      <!-- AI qidiruv -->
-      <form id="aiForm" class="ai-card">
-        <span class="ai-tag">✨ AI qidiruv</span>
-        <input id="aiText" type="text" maxlength="300" aria-label="Xohishingizni oddiy so'zlar bilan yozing"
-               placeholder='Masalan: "Oilam bilan 4 kishi, balkonli xona kerak, 160$ gacha"'>
-        <button type="submit" class="btn btn-gold">AI bilan topish</button>
+      <form class="ai-qidiruv" action="xonalar.html" method="get">
+        <label for="aiMatn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></svg> Yoki xohishingizni oddiy so'zlar bilan yozing, AI mos xonani topadi</label>
+        <div class="ai-qator">
+          <input id="aiMatn" name="ai" type="text" maxlength="300" minlength="3" required
+                 placeholder="Masalan: oilam bilan 4 kishi, balkonli xona, 160$ gacha">
+          <button class="btn btn-firuza" type="submit">Topish</button>
+        </div>
       </form>
-      <ul id="heroFacts" class="hero-facts" aria-label="Mehmonxona haqida qisqacha"></ul>
-    </div>
-  </section>
+    </section>
 
-  <!-- ===== Xonalar ===== -->
-  <main>
-    <!-- Eng ko'p tanlanadigan xonalar (reyting bo'yicha; ma'lumot: GET /api/rooms) -->
-    <section class="section featured" id="featured" hidden>
-      <div class="section-head">
+    <section class="wrap blok">
+      <div class="blok-bosh">
         <h2>Mehmonlar eng ko'p tanlagan xonalar</h2>
-        <p class="muted">Reytingi yuqori xonalar. Bosing — suratlari, tavsifi va bron qilish oynasi ochiladi.</p>
+        <a class="havola" href="xonalar.html">Barcha xona turlari</a>
+        <p class="izoh" id="tanlanganIzoh"></p>
       </div>
-      <div id="featuredRail" class="rail"></div>
+      <div class="xona-tor" id="tanlangan" aria-live="polite"></div>
     </section>
 
-    <section class="section" id="rooms">
-      <div class="section-head">
-        <h2 id="roomsTitle">Bizning xonalar</h2>
-        <p id="roomsSub" class="muted"></p>
-      </div>
-      <div class="audience" role="group" aria-label="Kimlar uchun xona">
-        <span class="audience-label">Kimlar uchun?</span>
-        <div id="audienceBar" class="audience-bar"></div>
-      </div>
-      <p id="audienceHint" class="muted audience-hint" hidden></p>
-      <div id="aiFilters" class="filter-chips" hidden></div>
-      <div id="roomGrid" class="grid" aria-live="polite"></div>
-      <p id="slowNote" class="slow-note" hidden>⏳ Server uyg'onmoqda, bu bir necha soniya olishi mumkin...</p>
-      <p id="roomsEmpty" class="empty" hidden>Afsuski, mos xona topilmadi. Sana yoki talablarni o'zgartirib ko'ring.</p>
-    </section>
-
-    <!-- ===== Bino: haqiqiy surat + qavatlar ro'yxati (ma'lumot: GET /api/hotel -> floors) ===== -->
-    <section class="section alt" id="building">
-      <div class="section-head">
-        <h2>Mehmonxona binosi</h2>
-        <p class="muted">9 qavatli bino, favvorali yashil kirish va yer osti avtoturargoh. <b>Qavatni tanlang</b> — u yerda nima borligini ko'rasiz.</p>
-      </div>
-      <div class="building-wrap">
-        <figure class="building-photo">
-          <img src="img/bino/kechki-korinish.jpg" alt="Kechqurun yoritilgan mehmonxona binosi (namunaviy surat)" width="1400" height="1051" loading="lazy">
-          <figcaption>Kechqurun yoritilgan mehmonxona binosi (namunaviy surat)</figcaption>
-        </figure>
-        <div class="floor-box">
-          <ol id="floorList" class="floor-list" aria-label="Qavatlar"></ol>
-          <aside id="floorPanel" class="floor-panel" aria-live="polite">
-            <h3>Qavatni tanlang</h3>
-            <p class="muted">Ro'yxatdan qavatni bosing.</p>
-          </aside>
-        </div>
-      </div>
-      <ul id="entranceList" class="entrance-list"></ul>
-    </section>
-
-    <!-- ===== Kutib olish xizmati (GET /api/hotel -> welcome) ===== -->
-    <section class="section" id="welcome">
-      <div class="section-head"><h2 id="welcomeTitle">Kutib olish xizmati</h2><p class="muted" id="welcomeIntro"></p></div>
-      <ol id="welcomeSteps" class="welcome-steps"></ol>
-    </section>
-
-    <!-- ===== Mehmonxona haqida (ma'lumot GET /api/hotel dan keladi) ===== -->
-    <section class="section" id="about">
-      <div class="section-head">
-        <h2>Mehmonxona haqida</h2>
-        <p class="muted" id="aboutSub"></p>
-      </div>
-      <div class="about-grid">
-        <div>
-          <h3 class="h3">Bino tuzilishi</h3>
-          <ol id="layoutList" class="layout-list"></ol>
-        </div>
-        <figure class="about-photo">
-          <img src="img/lobbi/lobbi-resepshn.jpg" alt="Lobby va resepshn (namunaviy surat)" width="1024" height="768" loading="lazy">
-          <figcaption>Lobby va resepshn</figcaption>
-        </figure>
+    <section class="wrap blok">
+      <div class="blok-bosh"><h2>Mehmonxona bo'ylab</h2></div>
+      <div class="bento">
+        <a class="bento-katta" href="bino.html">
+          <img src="img/bino/asosiy-surat.jpg" alt="" width="1400" height="935" loading="lazy">
+          <span class="bento-matn"><b>Bino va qavatlar</b><span>Har bir qavat kim uchunligini ko'ring: oilalar, juftliklar, Suite qavati.</span></span>
+        </a>
+        <a href="kutib-olish.html">
+          <img src="img/kutib-olish/1-eshik-oldida.jpg" alt="" width="1200" height="800" loading="lazy">
+          <span class="bento-matn"><b>Kutib olish</b><span>Eshik oldidan xonagacha besh bosqich va valet.</span></span>
+        </a>
+        <a href="qulayliklar.html">
+          <img src="img/restoran/nonushta-shved-stoli.jpg" alt="" width="800" height="533" loading="lazy">
+          <span class="bento-matn"><b>Qulayliklar</b><span>Restoran, nonushta, avtoturargoh, zallar.</span></span>
+        </a>
+        <a href="suratlar.html">
+          <img src="img/lobbi/lobbi-shisha-tom.jpg" alt="" width="1400" height="949" loading="lazy">
+          <span class="bento-matn"><b>Suratlar</b><span>Lobby, restoran, yashil hudud.</span></span>
+        </a>
+        <a href="manzil.html">
+          <img src="img/xiyobon/xiyobon-yolagi.jpg" alt="" width="800" height="533" loading="lazy">
+          <span class="bento-matn"><b>Manzil</b><span>Xarita va yaqin joylargacha masofa.</span></span>
+        </a>
       </div>
     </section>
 
-    <section class="section alt" id="facilities">
-      <div class="section-head"><h2>Qulayliklar va xizmatlar</h2>
-        <p class="muted">Avtoturargoh, ovqatlanish, oilalar va nogironligi bo'lgan mehmonlar uchun imkoniyatlar.</p></div>
-      <div id="facilityGrid" class="fac-grid"></div>
-    </section>
-
-    <!-- ===== Suratlar galereyasi: bo'limlar bo'yicha (GET /api/hotel -> gallery) ===== -->
-    <section class="section" id="gallery">
-      <div class="section-head"><h2>Mehmonxona suratlari</h2>
-        <p class="muted">Lobby, yo'laklar, restoran va oshxona, zallar, yashil hududlar va atrofdagi xiyobon.</p></div>
-      <div id="galleryTabs" class="gal-tabs" role="tablist"></div>
-      <div id="galleryGrid" class="gal-grid"></div>
-    </section>
-
-    <!-- ===== Balkondan ko'rinish ===== -->
-    <section class="section alt" id="balcony">
-      <div class="section-head"><h2>Balkondan ko'rinish</h2><p class="muted" id="balconySub"></p></div>
-      <figure class="balcony-fig">
-        <img id="balconyImg" src="img/balkon/balkondan-korinish.jpg" alt="Balkondan shahar ko'rinishi (namunaviy surat)" width="1600" height="1067" loading="lazy">
-        <figcaption>Namunaviy surat: balkondan shahar ko'rinishiga misol</figcaption>
-      </figure>
-      <ul id="balconyList" class="distance-list"></ul>
-    </section>
-
-    <section class="section alt" id="staff">
-      <div class="section-head"><h2>Xodimlar va xizmat</h2>
-        <p class="muted">Barcha xodimlar mehmonxona formasida va ismi yozilgan nishon bilan ishlaydi: eshik oldi va yuk tashuvchilar — qizil forma, oq qo'lqop; boshqalar — to'q yashil/qora.</p></div>
-      <ol id="valetSteps" class="valet-steps"></ol>
-      <div id="staffGrid" class="staff-grid"></div>
-    </section>
-
-    <section class="section" id="location">
-      <div class="section-head"><h2>Joylashuv</h2><p class="muted" id="addressLine"></p></div>
-      <div class="loc-grid">
-        <div class="map-box"><iframe id="mapFrame" title="Mehmonxona joylashuvi (OpenStreetMap)" loading="lazy" referrerpolicy="no-referrer"></iframe>
-          <p class="muted small" id="coords"></p></div>
-        <ul id="distanceList" class="distance-list"></ul>
+    <section class="wrap blok qisqa">
+      <div>
+        <h2>Mehmonxona haqida qisqacha</h2>
+        <p class="qisqa-matn" data-h="tagline">Toshkent markazidagi zamonaviy 4 yulduzli shahar mehmonxonasi</p>
+        <dl class="faktlar" id="faktlar"></dl>
       </div>
-      <p><a id="mapLink" class="btn btn-ghost-green" target="_blank" rel="noopener">🗺️ Xaritada ochish (OpenStreetMap)</a></p>
-    </section>
-
-    <section class="section" id="documents">
-      <div class="section-head"><h2>Bron uchun hujjatlar</h2><p class="muted" id="docNote"></p></div>
-      <div id="docGrid" class="doc-grid"></div>
-      <p class="muted small" id="docSource"></p>
-    </section>
-
-    <section class="section alt" id="policies">
-      <div class="section-head"><h2>Shartlar</h2></div>
-      <dl id="policyList" class="policy-list"></dl>
-    </section>
-
-    <!-- ===== Mening bronlarim ===== -->
-    <section class="section" id="mybookings">
-      <div class="section-head">
-        <h2>Mening bronlarim</h2>
-        <p class="muted">Bron qilgan email manzilingizni va bron kodini kiriting (kod bron tasdiqlanganda beriladi, masalan SR-2026-00001).</p>
+      <div class="qadamlar-blok">
+        <h2>Bron qilish uch qadamda</h2>
+        <ol class="qadamlar">
+          <li><b>Xonani tanlang</b><span>Sana va mehmonlar sonini kiriting, bo'sh xonalardan birini oching.</span></li>
+          <li><b>Hujjat ma'lumotini yozing</b><span>Pasport yoki ID-karta raqami kerak. Er-xotinlardan nikoh guvohnomasi raqami so'raladi.</span></li>
+          <li><b>Bron kodini saqlang</b><span>Masalan SR-2026-00001. U bilan bronni ko'rasiz, o'zgartirasiz yoki bekor qilasiz.</span></li>
+        </ol>
+        <a class="havola" href="qoidalar.html">Bron qoidalari va kerakli hujjatlar</a>
       </div>
-      <form id="myForm" class="inline-form" style="flex-wrap:wrap;max-width:760px">
-        <input type="email" id="myEmail" placeholder="email@misol.com" required autocomplete="email" style="flex:1 1 220px">
-        <input type="text" id="myCode" placeholder="Bron kodi: SR-2026-00001" required maxlength="20" autocomplete="off"
-               pattern="[Ss][Rr]-[0-9]{4}-[0-9]{1,9}" title="Bron kodi, masalan SR-2026-00001" style="flex:1 1 220px">
-        <button class="btn" type="submit">Ko'rsatish</button>
-      </form>
-      <div id="myList" class="booking-list"></div>
     </section>
+
   </main>
 
-  <footer class="footer">
-    <p>© 2026 Silk Road Grand Hotel · Toshkent</p>
-    <p class="muted small" id="demoNote"></p>
-    <p class="muted small">Rasmlar namunaviy, haqiqiy mehmonxona emas (Pexels/Pixabay, bepul litsenziya): <span id="credits"></span></p>
-    <p class="muted" id="aiStatus"></p>
+  <footer class="pastki">
+    <div class="naqsh" aria-hidden="true"></div>
+    <div class="wrap pastki-ichki">
+      <div class="pastki-brend">
+        <a class="logo" href="index.html"><img src="img/belgi.svg" alt="" width="34" height="34"><span>Silk Road <b>Grand</b></span></a>
+        <p class="pastki-matn">Toshkent markazidagi to'rt yulduzli shahar mehmonxonasi.</p>
+      </div>
+      <div>
+        <h2 class="pastki-sarlavha">Aloqa</h2>
+        <ul class="aloqa">
+          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg><span data-h="address">Toshkent sh., Mirobod tumani, Amir Temur xiyoboni yaqinida</span></li>
+          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><a data-h="phone" href="tel:+998710000000">+998 71 000 00 00</a></li>
+          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><a data-h="email" href="mailto:info@silkroad-grand.example">info@silkroad-grand.example</a></li>
+          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Check-in <b data-h="check_in">14:00</b> dan, check-out <b data-h="check_out">12:00</b> gacha</span></li>
+        </ul>
+      </div>
+      <nav aria-label="Sahifalar">
+        <h2 class="pastki-sarlavha">Sahifalar</h2>
+        <ul class="pastki-havolalar">
+          <li><a href="xonalar.html">Xonalar</a></li><li><a href="bino.html">Bino</a></li><li><a href="kutib-olish.html">Kutib olish</a></li><li><a href="qulayliklar.html">Qulayliklar</a></li><li><a href="suratlar.html">Suratlar</a></li><li><a href="manzil.html">Manzil</a></li><li><a href="qoidalar.html">Qoidalar</a></li>
+          <li><a href="bronlarim.html">Bronlarim</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="wrap pastki-izoh">
+      <p data-h="demo_note">Namunaviy (o'quv) mehmonxona: manzil, narx va xizmatlar loyiha parametrlari.</p>
+      <p>Suratlar namunaviy (Pexels, Pixabay — bepul litsenziya). <a href="img/MUALLIFLAR.md">Suratlar mualliflari</a> · <a href="admin.html">Xodimlar uchun</a></p>
+      <p id="aiHolat"></p>
+    </div>
   </footer>
 
-  <!-- ===== AI chat (pastki o'ng burchak) ===== -->
-  <button id="chatFab" class="chat-fab" aria-label="AI yordamchi">💬 AI yordamchi</button>
-  <aside id="chatPanel" class="chat-panel" hidden>
-    <div class="chat-head">
-      <strong>AI yordamchi</strong>
-      <button id="chatClose" aria-label="Yopish">✕</button>
-    </div>
-    <div id="chatLog" class="chat-log" role="log" aria-live="polite"></div>
-    <div class="chat-quick" id="chatQuick">
-      <button>Eng arzon xona qaysi?</button>
-      <button>Nonushta bormi?</button>
-      <button>Check-in vaqti?</button>
-      <button>Avtoturargoh bormi?</button>
-      <button>Nikoh guvohnomasi kerakmi?</button>
-      <button>Valet xizmati qanday?</button>
-      <button>Kutib olish xizmati qanday?</button>
-    </div>
-    <form id="chatForm" class="chat-form">
-      <input id="chatInput" type="text" maxlength="500" placeholder="Savolingizni yozing..." autocomplete="off" aria-label="Savolingiz" required>
-      <button class="btn" type="submit" aria-label="Yuborish">➤</button>
-    </form>
-  </aside>
-
-  <!-- ===== Xona oynasi: tavsif + bron + sharhlar ===== -->
-  <dialog id="roomDialog">
-    <button class="dlg-close" id="dlgClose" aria-label="Yopish">✕</button>
-    <div id="dlgBody"></div>
-  </dialog>
-
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <button id="toTop" class="to-top" type="button" aria-label="Tepaga qaytish" title="Tepaga qaytish">↑</button>
-
   <script src="config.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="js/umumiy.js" defer></script>
+  <script src="js/xona.js" defer></script>
+  <script src="js/bosh.js" defer></script>
 </body>
 </html>

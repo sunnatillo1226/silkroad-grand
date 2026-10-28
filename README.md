@@ -17,13 +17,31 @@ Mehmonxona xonalarini onlayn bron qilish sayti. Sun'iy intellekt (Hugging Face) 
 - **Xodimlar va forma**, valet xizmati (mashinani olib borish va olib kelish)
 - **"Kimlar uchun?"** filtri: yolg'iz, er-xotin, do'stlar, oila, biznes, nogironligi bo'lgan mehmonlar, VIP
 - Mehmonxona haqida: bino tuzilishi, joylashuv, qulayliklar, avtoturargoh, **bron uchun hujjatlar** (bronda pasport/ID turi va raqami majburiy; er-xotinlardan nikoh guvohnomasi raqami so'raladi)
-- Xonani bron qilish (tur bo'yicha "Qolgan: N xona"), bronni email + bron kodi orqali ko'rish, o'zgartirish (xona turi, sana, mehmonlar soni, telefon) va bekor qilish
+- Xonani bron qilish: har kartada "N ta bo'sh" belgisi, xona oynasida **bandlik kalendari** (4 oy oldinga: yashil — bo'sh, sariq — oz qoldi, qizil — band; kunni bosib sana tanlanadi) va sanani tanlaganda darhol "shu turdan N ta xona bo'sh" xabari
+- **Bitta mehmon cheklovi:** bir xil email yoki hujjat raqami bilan bir xil sanalarga ko'pi bilan 3 ta xona, jami 5 ta faol bron (guruh — resepshn orqali; `.env` da `MAX_XONA_BIR_SANAGA`, `MAX_FAOL_BRON`)
+- Bronni email + bron kodi orqali ko'rish, o'zgartirish (xona turi, sana, mehmonlar soni, telefon) va bekor qilish
 - **AI chat yordamchi:** narx, nonushta, check-in vaqti va boshqa savollarga javob beradi. Ko'p tilli: AI yoqilganda (HF_TOKEN) istalgan tilda javob beradi, jumladan O'rta Osiyo tillari (qozoq, qirg'iz, tojik, turkman, qoraqalpoq, uyg'ur) va xitoy, arab, turk, nemis, fransuz, ispan, koreys, yapon, hind; "qozoq tilida javob ber" deyish kifoya. AI'siz zaxira rejimda to'liq javob uz/ru/en tillarida, qolganlarida shu tilda izoh + rus yoki ingliz tilidagi javob
 - Sharh qoldirish — **AI sharh ijobiy yoki salbiy ekanini avtomatik aniqlaydi**
 
-**Real hayotga yaqin qoidalar:** bron kodi (`SR-2026-00001`), shu turdagi barcha xonalar band bo'lsa bron qilib bo'lmaydi (lekin bir mehmon chiqqan kuni ikkinchisi kirishi mumkin), eng ko'pi 30 kecha, eng ko'pi 1 yil oldin, sig'imdan ko'p mehmon mumkin emas.
+**Real hayotga yaqin qoidalar:** bron kodi (`SR-2026-00001`), shu turdagi barcha xonalar band bo'lsa bron qilib bo'lmaydi (lekin bir mehmon chiqqan kuni ikkinchisi kirishi mumkin), eng ko'pi 30 kecha, eng ko'pi 1 yil oldin, sig'imdan ko'p mehmon mumkin emas, bitta mehmon bir xil sanalarga ko'pi bilan 3 ta xona (emailni almashtirsa ham hujjat raqami bo'yicha taniladi).
+
+**Google uchun (SEO):** har sahifada alohida sarlavha va tavsif, `canonical` havola, ijtimoiy tarmoqlar uchun ko'rinish (Open Graph, `img/ulashish.jpg`), `sitemap.xml`, `robots.txt`; admin, bronlarim va 404 sahifalari indekslanmaydi.
 
 **Admin uchun** (`admin.html`): bronlar soni, tushum, bugungi bandlik foizi, sharhlar kayfiyati, barcha bronlar ro'yxati.
+
+**Sayt sahifalari** (har bo'lim alohida sahifa, hammasida bir xil menyu, pastki qism va AI chat):
+
+| Sahifa | Nima bor |
+|---|---|
+| `index.html` — Bosh sahifa | Qidiruv (sana, mehmonlar), AI qidiruv, mehmonlar eng ko'p tanlagan xonalar, bo'limlarga havolalar, qisqa ma'lumot |
+| `xonalar.html` — Xonalar | Filtrlar, "Kimlar uchun?", AI qidiruv, saralash, xona oynasi (suratlar, ma'lumot, **bron qilish**, sharhlar) |
+| `bino.html` — Bino | Qavatlar kesimi (bosiladi), har qavatda nima borligi, kirish va favvora, balkondan ko'rinish |
+| `kutib-olish.html` — Kutib olish | 5 bosqich (suratlar bilan), valet xizmati, xodimlar va forma |
+| `qulayliklar.html` — Qulayliklar | Restoran, avtoturargoh, zallar, oilalar va nogironligi bo'lgan mehmonlar uchun imkoniyatlar |
+| `suratlar.html` — Suratlar | Bo'limlar bo'yicha galereya, katta ko'rish oynasi (← → tugmalari) |
+| `manzil.html` — Manzil | OpenStreetMap xaritasi, aloqa, yaqin joylargacha masofa |
+| `qoidalar.html` — Qoidalar | Bron uchun hujjatlar, check-in/check-out, bekor qilish shartlari |
+| `bronlarim.html` — Bronlarim | Bronni email + kod bilan ko'rish, o'zgartirish, bekor qilish |
 
 ## 2. Texnologiyalar va nima uchun
 
@@ -56,16 +74,21 @@ silkroad-grand/
 │   ├── baza_tayyorlash.py   ← server yonganda: jadvallarni yaratish, boshlang'ich ma'lumot
 │   ├── database.py          ← bazaga ulanish
 │   ├── umumiy.py            ← bron kodi, bronni email + kod bilan topish
-│   ├── tests/               ← avtomatik testlar (pytest, 69 ta)
+│   ├── tests/               ← avtomatik testlar (pytest, 74 ta)
 │   ├── benchmark.py         ← tezlikni o'lchash skripti
 │   ├── requirements.txt, requirements-dev.txt, Procfile, .env.example
 └── frontend/                ← sayt qismi
-    ├── index.html, app.js, style.css   ← mehmon sayti (qidiruv, bron, chat, bino, galereya)
-    ├── admin.html, admin.js            ← admin panel
+    ├── index.html, xonalar.html, bino.html, kutib-olish.html, qulayliklar.html,
+    │   suratlar.html, manzil.html, qoidalar.html, bronlarim.html, admin.html, 404.html   ← sahifalar
+    ├── style.css            ← butun saytning ko'rinishi (ranglar, sahifalar, telefon/planshet moslashuvi)
+    ├── js/
+    │   ├── umumiy.js        ← hamma sahifada: backend bilan aloqa (api), menyu, AI chat, pastki qism
+    │   ├── xona.js          ← xona kartasi va xona oynasi: suratlar, bron formasi, sharhlar
+    │   └── bosh.js, xonalar.js, bino.js, ... ← har sahifaning o'z fayli (nomi sahifa nomi bilan bir xil)
     ├── img/                 ← suratlar mavzu bo'yicha papkalarda: bino, lobbi, xonalar, hammom, restoran...
     ├── config.js            ← backend manzili (deploydan keyin o'zgartiriladi)
     ├── robots.txt, sitemap.xml
-    ├── tests/smoke.js       ← sayt testi (55 tekshiruv)
+    ├── tests/sayt_testi.js  ← sayt testi haqiqiy brauzerda (3 o'lcham, 140+ tekshiruv)
     └── netlify.toml         ← Netlify sozlamasi (kesh va xavfsizlik sarlavhalari)
 ```
 
@@ -74,9 +97,7 @@ silkroad-grand/
 
 ## 4. Lokal kompyuterda ishga tushirish
 
-**Eng oson yo'l (PyCharm):** `main.py` ni oching va yashil ▶ (Run) tugmasini bosing — u kutubxonalarni o'zi o'rnatadi, backend (8000) va saytni (5500) yoqadi va brauzerda ochadi. To'xtatish: qizil ■. (Windows'da `ishga_tushir.bat` ham xuddi shuni qiladi.) Quyida qo'lda bajarish yo'li:
-
-**Eng oson yo'l (Windows):** loyiha papkasidagi `ishga_tushir.bat` fayliga ikki marta bosing — u kutubxonalarni o'rnatadi, ikkala serverni yoqadi va saytni brauzerda ochadi (PyCharm'ning `.venv` muhiti kerak). Qo'lda ishga tushirish quyida.
+**Eng oson yo'l (PyCharm):** `main.py` ni oching va yashil ▶ (Run) tugmasini bosing — u kutubxonalarni o'zi o'rnatadi, backend (8000) va saytni (5500) yoqadi va brauzerda ochadi. To'xtatish: qizil ■. Quyida qo'lda bajarish yo'li:
 
 **Birinchi terminal (backend):**
 ```bash
@@ -107,10 +128,16 @@ Token bo'lmasa ham sayt to'liq ishlaydi: AI o'rniga oddiy qoidalarga asoslangan 
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-pytest -v              # 69 ta avtomatik test
+pytest -v              # 74 ta avtomatik test
 python benchmark.py    # tezlik o'lchovi (150 xona, 3000 bron)
 ```
-Sayt testlari (backend ishlab turganda): `cd frontend/tests && npm install jsdom && node smoke.js`
+Sayt testi haqiqiy brauzerda (backend va sayt lokal ishlab turganda):
+```bash
+cd frontend/tests
+npm install playwright && npx playwright install chromium
+node sayt_testi.js
+```
+U har sahifani telefon (390px), planshet (820px) va kompyuter (1440px) o'lchamida ochadi va asosiy jarayonlarni bosib tekshiradi: qidiruv, bron, bronni o'zgartirish va bekor qilish, AI qidiruv, chat, galereya, menyu.
 
 Tezlik uchun: ko'p so'rov bittaga birlashtirilgan (N+1 muammosi yo'q — `services.rooms_to_dicts`), bazada indekslar, gzip siqish.
 
@@ -128,7 +155,7 @@ Tezlik uchun: ko'p so'rov bittaga birlashtirilgan (N+1 muammosi yo'q — `servic
 
 **Frontend → Netlify**
 1. `frontend/config.js` ichida `API_URL` ni Render manzilingizga almashtiring.
-2. netlify.com → *Add new site* → GitHub'dan import qiling, **Base directory = `frontend`**. (Yoki `frontend` papkasini sudrab tashlash orqali ham joylash mumkin.)
+2. netlify.com → *Add new project* → GitHub'dan import qiling, **Base directory = `frontend`**, Build command bo'sh. Shunda har `git push` dan keyin sayt o'zi yangilanadi.
 3. `frontend/netlify.toml` dagi `connect-src` ichida ham xuddi shu Render manzili turishi kerak.
 4. Netlify bergan manzilni Render'dagi `ALLOWED_ORIGINS` ga yozing (CORS shuni talab qiladi).
 
@@ -152,7 +179,7 @@ Har xona turidan bir nechta bor (`quantity`). `services.py` → `peak_occupancy`
 `hf_chat` xato bo'lsa `None` qaytaradi, dastur esa `chatbot.py` ga o'tadi: u tilni aniqlaydi (o'zbek/rus/ingliz), savol mavzusini ball bilan tanlaydi, xona nomi aytilsa shu xona haqida javob beradi, "va qavati?" kabi qisqa savolda oldingi xonani eslaydi, "2 kishi, 100$ gacha" kabi talabda xona tavsiya qiladi va har javobdan keyin 3 ta keyingi savol tugmasini qaytaradi. Pasport/karta raqami yozilsa, uni AI'ga yubormaydi va ogohlantiradi. Sayt hech qachon AI sababli to'xtamaydi.
 
 **Frontend backend bilan qanday gaplashadi?**
-`app.js` dagi `api()` funksiyasi `fetch` bilan backendga so'rov yuboradi, backend JSON qaytaradi. Backend manzili `config.js` da turadi.
+`js/umumiy.js` dagi `api()` funksiyasi `fetch` bilan backendga so'rov yuboradi, backend JSON qaytaradi. Backend manzili `config.js` da turadi. Har sahifa o'z faylida (`js/xonalar.js`, `js/bino.js`...) shu `api()` dan foydalanadi.
 
 **Xavfsizlik qanday?**
 - Kiruvchi ma'lumot Pydantic bilan tekshiriladi (email shakli, sana, mehmonlar soni, reyting 1–5).
@@ -168,7 +195,7 @@ Har xona turidan bir nechta bor (`quantity`). `services.py` → `peak_occupancy`
 Eng muhimi — N+1 muammosini bartaraf etish: oldin har xona uchun alohida so'rov ketardi, endi hammasi 2 ta so'rovda (`services.rooms_to_dicts`). Bundan tashqari: bazada indekslar (`models.py`), gzip siqish (`main.py`), AI uchun kutish chegarasi (`ai.py`), saytda yuklanish "skeleti" va brauzer keshi (`netlify.toml`).
 
 **Qulaylik uchun nima qilindi?**
-Telefonga moslashuvchan dizayn, klaviatura bilan boshqarish (Tab, Esc), fokus ramkasi, o'qiladigan kontrast, tushunarli xato xabarlari, sana va narxni avtomatik hisoblash, yuklanish holati, avtomatik to'ldirish (`autocomplete`) maydonlari.
+Har bo'lim alohida sahifada (qisqa va tushunarli), telefon/planshet/kompyuterga moslashuvchan dizayn (telefonda ochiladigan menyu), klaviatura bilan boshqarish (Tab, Esc, ← →), fokus ramkasi, o'qiladigan kontrast, tushunarli xato xabarlari, sana va narxni avtomatik hisoblash, yuklanish holati, avtomatik to'ldirish (`autocomplete`) maydonlari, harakatni kamaytirish sozlamasini hurmat qilish (`prefers-reduced-motion`).
 
 **Mehmonxona real standartlarga mosmi?**
 Bu o'quv (namunaviy) mehmonxona. U Hotelstars Union 4 yulduz mezonlari va O'z DSt 3296:2018 ga *moslab loyihalangan*, lekin rasmiy sertifikatlanmagan. Batafsil, mezonma-mezon jadval: `docs/05-mehmonxona-standartlari.md`.

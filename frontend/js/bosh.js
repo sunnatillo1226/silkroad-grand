@@ -1,0 +1,51 @@
+/* bosh.js — Bosh sahifa (index.html): qidiruv formasi, mehmonlar eng ko'p tanlagan xonalar, qisqa ma'lumot.
+   Qidiruv formasi Xonalar sahifasiga o'tadi (xonalar.html?kirish=...&chiqish=...&mehmon=...). */
+
+// Eski (bitta sahifali) saytdagi havolalar, masalan index.html#rooms, endi alohida sahifaga olib boradi
+const ESKI_HAVOLALAR = { "#rooms": "xonalar.html", "#featured": "xonalar.html", "#building": "bino.html", "#welcome": "kutib-olish.html",
+  "#staff": "kutib-olish.html", "#facilities": "qulayliklar.html", "#about": "bino.html", "#gallery": "suratlar.html", "#balcony": "bino.html",
+  "#location": "manzil.html", "#documents": "qoidalar.html", "#policies": "qoidalar.html", "#mybookings": "bronlarim.html" };
+if (ESKI_HAVOLALAR[location.hash]) location.replace(ESKI_HAVOLALAR[location.hash]);
+
+// Sanalar: ertadan boshlab 2 kecha
+sanalarniBogla($("kirish"), $("chiqish"), isoSana(kunQosh(new Date(), 1)), isoSana(kunQosh(new Date(), 3)));
+
+$("qidiruv").addEventListener("submit", (e) => {
+  if ($("chiqish").value <= $("kirish").value) {
+    e.preventDefault();
+    xabarcha("Chiqish sanasi kirish sanasidan keyin bo'lishi kerak", true);
+  }
+});
+
+// Mehmonlar eng ko'p tanlagan 4 xona: bahosi yuqori, teng bo'lsa sharhi ko'p, keyin arzoni
+let barchaXonalar = [];
+(async () => {
+  const tor = $("tanlangan");
+  tor.innerHTML = skeletlar(4);
+  try {
+    // Ertadan 2 kecha uchun: har kartada nechta xona bo'shligi ko'rinadi
+    const kirish = isoSana(kunQosh(new Date(), 1)), chiqish = isoSana(kunQosh(new Date(), 3));
+    barchaXonalar = await xonalarRoyxati({ check_in: kirish, check_out: chiqish });
+    $("tanlanganIzoh").textContent = `Bo'sh xonalar soni ${chiroyliSana(kirish)} — ${chiroyliSana(chiqish)} uchun ko'rsatilgan. Boshqa sana uchun yuqoridagi qidiruvdan foydalaning.`;
+    const eng = [...barchaXonalar]
+      .sort((a, b) => (b.avg_rating || 0) - (a.avg_rating || 0) || b.review_count - a.review_count || a.price_per_night - b.price_per_night)
+      .slice(0, 4);
+    tor.innerHTML = eng.map(xonaKarta).join("");
+  } catch (err) {
+    tor.innerHTML = `<p class="bosh-holat">${esc(err.message)}</p>`;
+  }
+})();
+kartalarniUla($("tanlangan"), (id) => barchaXonalar.find((x) => x.id === id));
+
+// Qisqa ma'lumot (GET /api/hotel)
+mehmonxona().then((h) => {
+  const faktlar = [
+    ["Toifa", `${h.stars} yulduzli mehmonxona`],
+    ["Bino", `${h.floors_above} qavat va ${h.floors_below} yer osti qavat, ${h.elevators} ta lift`],
+    ["Xonalar", `${h.rooms_total} ta xona, ${h.room_types} xil tur`],
+    ["Kirish va chiqish", `${h.check_in} dan, ${h.check_out} gacha`],
+    ["Xodimlar tillari", h.languages.join(", ")],
+    ["Resepshn", "kecha-kunduz ishlaydi"],
+  ];
+  $("faktlar").innerHTML = faktlar.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+}).catch(() => {});

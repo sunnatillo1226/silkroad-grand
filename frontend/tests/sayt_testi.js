@@ -1,0 +1,184 @@
+// sayt_testi.js — saytni HAQIQIY brauzerda (Playwright, Chromium) sinaydi: 3 o'lchamda (telefon, planshet, kompyuter).
+//   1) Har bir sahifa: JavaScript xatosi yo'qligi, sahifa ekrandan gorizontal toshib chiqmasligi.
+//   2) Asosiy jarayonlar: qidiruv -> xonalar -> xona oynasi -> bron -> Bronlarim (ko'rish, o'zgartirish, bekor qilish),
+//      AI qidiruv, filtrlar, saralash, Bino qavatlari, Suratlar (katta ko'rish), menyu, AI chat, admin panel.
+// Ishga tushirish (backend va sayt lokal ishlab turganda: main.py ni Run qiling yoki 8000 va 5500 portlarni yoqing):
+//   cd frontend/tests
+//   npm install playwright && npx playwright install chromium
+//   node sayt_testi.js                      (admin tekshiruvi uchun: ADMIN_KEY=kalit node sayt_testi.js)
+// Diqqat: test bazaga sinov bronini yozadi (keyin bekor qiladi) — internetdagi saytda emas, lokalda ishlating.
+const { chromium } = require("playwright");
+const BASE = process.env.SAYT || "http://127.0.0.1:5500/";
+const ADMIN_KEY = process.env.ADMIN_KEY || "";
+const SAHIFALAR = ["index", "xonalar", "bino", "kutib-olish", "qulayliklar", "suratlar", "manzil", "qoidalar", "bronlarim", "admin", "404"];
+const OLCHAMLAR = [[390, 844], [820, 1180], [1440, 900]];
+let fails = 0;
+const ok = (name, cond, extra = "") => { console.log((cond ? "OK   " : "XATO ") + name + (extra ? " — " + extra : "")); if (!cond) fails++; };
+
+async function sahifalarniTekshir(browser, W, H) {
+  const ctx = await browser.newContext({ viewport: { width: W, height: H } });
+  for (const s of SAHIFALAR) {
+    const page = await ctx.newPage();
+    const xatolar = [];
+    page.on("pageerror", (e) => xatolar.push(e.message));
+    await page.goto(BASE + s + ".html", { waitUntil: "networkidle" });
+    const toshish = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    ok(`${W}px ${s}: xatosiz, ekrandan toshmaydi`, !xatolar.length && toshish <= 1, xatolar.join(" | ") || (toshish > 1 ? toshish + "px" : ""));
+    await page.close();
+  }
+  await ctx.close();
+}
+
+async function jarayonlar(browser, W, H) {
+  const ctx = await browser.newContext({ viewport: { width: W, height: H } });
+  const page = await ctx.newPage();
+  const errs = [];
+  page.on("pageerror", (e) => errs.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error" && !/401/.test(m.text())) errs.push(m.text()); });   // 401 — ataylab noto'g'ri admin kaliti
+  page.on("dialog", (d) => d.accept());
+
+  // 1) Bosh sahifa qidiruvi -> Xonalar
+  await page.goto(BASE + "index.html", { waitUntil: "networkidle" });
+  ok(`${W}px bosh: 4 ta mashhur xona`, (await page.locator("#tanlangan .xona").count()) === 4);
+  ok(`${W}px bosh: faktlar chizildi`, (await page.locator("#faktlar dt").count()) === 6);
+  await page.selectOption("#mehmon", "3");
+  await page.click("#qidiruv button[type=submit]");
+  await page.waitForURL(/xonalar\.html\?/);
+  await page.waitForSelector("#xonaRoyxat .xona");
+  const n = await page.locator("#xonaRoyxat .xona").count();
+  ok(`${W}px xonalar: sana bo'yicha natija (3 kishilik)`, n >= 3 && n < 8, n + " ta");
+  ok(`${W}px xonalar: bo'sh xona belgisi`, (await page.locator(".xona-holat").count()) > 0);
+  ok(`${W}px xonalar: sarlavha`, /Tanlangan sanalar/.test(await page.textContent("#natijaSarlavha")));
+  // saralash
+  await page.selectOption("#saralash", "arzon");
+  const narxlar = await page.$$eval("#xonaRoyxat .narx", (els) => els.map((e) => parseInt(e.textContent.replace(/\D/g, ""))));
+  ok(`${W}px xonalar: arzon bo'yicha saralash`, narxlar.every((v, i) => i === 0 || narxlar[i - 1] <= v), narxlar.join(","));
+  // Kimlar uchun
+  await page.click('[data-kim="family"]');
+  await page.waitForTimeout(800);
+  ok(`${W}px xonalar: 'Oilalar' filtri`, (await page.locator('[data-kim="family"][aria-pressed="true"]').count()) === 1 && !(await page.isHidden("#kimIzoh")));
+  await page.click("#fTozala");
+  await page.waitForTimeout(800);
+  ok(`${W}px xonalar: tozalash -> 8 xona`, (await page.locator("#xonaRoyxat .xona").count()) === 8);
+  ok(`${W}px xonalar: AI natija qutisi yashirin`, await page.isHidden("#aiTushundi"));
+
+  // 2) AI qidiruv
+  await page.fill("#aiMatn", "oilam bilan 4 kishi, balkonli, 160$ gacha");
+  await page.click("#aiForma button");
+  await page.waitForSelector("#aiTushundi:not([hidden])");
+  ok(`${W}px AI qidiruv: tushungan filtrlar`, /4 kishi/.test(await page.textContent("#aiTushundi")), (await page.textContent("#aiTushundi")).slice(0, 80));
+
+  // 3) Xona oynasi va bron
+  await page.goto(BASE + "xonalar.html?kirish=2027-04-10&chiqish=2027-04-13&mehmon=2", { waitUntil: "networkidle" });
+  await page.click("#xonaRoyxat .xona >> nth=1 >> h3 a");
+  await page.waitForSelector("#xonaOynasi[open]");
+  ok(`${W}px oyna: ochildi va manzilda ?xona=`, /xona=\d+/.test(page.url()));
+  ok(`${W}px oyna: suratlar (kichik rasmlar)`, (await page.locator("#oynaKichik button").count()) >= 2);
+  ok(`${W}px oyna: jami narx 3 kecha`, /3 kecha/.test(await page.textContent("#kechaMatn")), await page.textContent("#kechaMatn"));
+  // noto'g'ri hujjat
+  await page.fill('#bronForma [name=guest_name]', "Sinov Mehmon");
+  await page.fill('#bronForma [name=guest_email]', "sinov@example.com");
+  await page.fill('#bronForma [name=doc_number]', "12");
+  await page.click("#bronForma button[type=submit]");
+  ok(`${W}px bron: noto'g'ri pasport xabari`, /Pasport raqami/.test(await page.textContent("#bronXabar")));
+  await page.fill('#bronForma [name=doc_number]', "ab1234567");
+  ok(`${W}px bron: hujjat raqami kattalashdi`, (await page.inputValue('#bronForma [name=doc_number]')) === "AB1234567");
+  await page.check('#bronForma [name=is_couple]');
+  ok(`${W}px bron: er-xotin -> guvohnoma maydoni`, await page.isVisible("#guvohnomaQuti"));
+  await page.click("#bronForma button[type=submit]");
+  ok(`${W}px bron: guvohnoma talab qilinadi`, /Nikoh guvohnomasi/.test(await page.textContent("#bronXabar")));
+  await page.fill('#bronForma [name=marriage_cert_number]', "I-TN 123456");
+  await page.click("#bronForma button[type=submit]");
+  await page.waitForSelector("#bronXabar.yaxshi", { timeout: 15000 });
+  const kod = (await page.textContent("#bronXabar")).match(/SR-\d{4}-\d+/)?.[0];
+  ok(`${W}px bron: tasdiqlandi, kod berildi`, !!kod, kod);
+  await page.keyboard.press("Escape");
+  ok(`${W}px oyna: Esc bilan yopildi`, (await page.locator("#xonaOynasi[open]").count()) === 0);
+  // Bir xonaning barcha nusxalarini band qilish shart emas — qo'sh bron tekshiruvi backend testlarida
+
+  // 4) Bronlarim
+  await page.click('a[href="bronlarim.html"] >> nth=0').catch(async () => { await page.goto(BASE + "bronlarim.html"); });
+  if (!page.url().includes("bronlarim")) await page.goto(BASE + "bronlarim.html");
+  await page.waitForLoadState("networkidle");
+  ok(`${W}px bronlarim: email va kod o'zi to'ldirildi`, (await page.inputValue("#bKod")) === kod);
+  await page.click("#bronForma button");
+  await page.waitForSelector(".bron");
+  ok(`${W}px bronlarim: bron ko'rindi`, /Tasdiqlangan/.test(await page.textContent(".bron")));
+  await page.click("[data-ochish]");
+  await page.fill(".ozgartirish [name=check_out]", "2027-04-14");
+  await page.click(".ozgartirish button[type=submit]");
+  await page.waitForTimeout(1500);
+  ok(`${W}px bronlarim: o'zgartirildi (4 kecha narxi)`, /14-aprel/.test(await page.textContent(".bron")), (await page.textContent(".bron-malumot")).replace(/\s+/g, " "));
+  await page.click("[data-bekor]");
+  await page.waitForTimeout(1500);
+  ok(`${W}px bronlarim: bekor qilindi`, /Bekor qilingan/.test(await page.textContent(".bron")));
+
+  // 5) Suratlar: katta ko'rish
+  await page.goto(BASE + "suratlar.html", { waitUntil: "networkidle" });
+  ok(`${W}px suratlar: 8 bo'lim`, (await page.locator("#tablar [role=tab]").count()) === 8);
+  await page.click('#tablar [data-bolim="Lobby"]');
+  ok(`${W}px suratlar: Lobby suratlari`, (await page.locator("#galereya button").count()) >= 3);
+  await page.click("#galereya button >> nth=0");
+  await page.waitForSelector("#korgich[open]");
+  const birinchi = await page.getAttribute("#korgichSurat", "src");
+  await page.keyboard.press("ArrowRight");
+  ok(`${W}px suratlar: o'ng strelka keyingi surat`, (await page.getAttribute("#korgichSurat", "src")) !== birinchi);
+  await page.keyboard.press("Escape");
+  ok(`${W}px suratlar: Esc yopdi`, (await page.locator("#korgich[open]").count()) === 0);
+
+  // 6) Bino: qavat bosish
+  await page.goto(BASE + "bino.html", { waitUntil: "networkidle" });
+  ok(`${W}px bino: 11 qavat tugmasi`, (await page.locator("[data-qavat]").count()) === 11);
+  await page.click('[data-qavat="9"]');
+  ok(`${W}px bino: 9-qavat Prezident lyuksi havolasi`, /Prezident/.test(await page.textContent("#qavatPanel")) && (await page.locator('#qavatPanel a[href="xonalar.html?xona=8"]').count()) === 1);
+  await page.click('#qavatPanel a[href="xonalar.html?xona=8"]');
+  await page.waitForSelector("#xonaOynasi[open]");
+  ok(`${W}px bino -> xonalar: Prezident oynasi ochildi`, /Prezident/.test(await page.textContent("#oynaSarlavha")));
+
+  // 7) Menyu (telefonda) va chat
+  await page.goto(BASE + "qoidalar.html", { waitUntil: "networkidle" });
+  ok(`${W}px qoidalar: 4 hujjat va shartlar`, (await page.locator(".hujjat").count()) === 4 && (await page.locator("#shartlar div").count()) >= 4);
+  if (W <= 1180) {
+    await page.click("#menyuTugma");
+    await page.waitForTimeout(400);
+    ok(`${W}px menyu: ochildi`, await page.isVisible('#menyu a[href="manzil.html"]'));
+    await page.click('#menyu a[href="manzil.html"]');
+    await page.waitForURL(/manzil/);
+  } else {
+    await page.click('#menyu a[href="manzil.html"]');
+  }
+  await page.waitForLoadState("networkidle");
+  ok(`${W}px manzil: xarita va masofalar`, (await page.getAttribute("#xarita", "src")).includes("openstreetmap") && (await page.locator("#masofalar li").count()) === 5);
+  await page.click("#chatTugma");
+  await page.fill("#chatMatn", "Nonushta bormi?");
+  await page.click("#chatForma button");
+  await page.waitForFunction(() => document.querySelectorAll(".pufak.bot").length >= 2 && !/Yozmoqda/.test(document.querySelector(".pufak.bot:last-child")?.textContent || ""), null, { timeout: 15000 });
+  ok(`${W}px chat: javob keldi`, /nonushta/i.test(await page.textContent("#chatLog")));
+
+  // 8) Admin
+  await page.goto(BASE + "admin.html", { waitUntil: "networkidle" });
+  await page.fill("#adminKalit", "notogri");
+  await page.click("#kirishForma button");
+  await page.waitForSelector("#kirishXato:not([hidden])");
+  ok(`${W}px admin: noto'g'ri kalit rad etildi`, /noto'g'ri/.test(await page.textContent("#kirishXato")));
+  if (ADMIN_KEY) {
+    await page.fill("#adminKalit", ADMIN_KEY);
+    await page.click("#kirishForma button");
+    await page.waitForSelector("#panel:not([hidden])");
+    ok(`${W}px admin: statistika`, (await page.locator(".stat").count()) === 4 && (await page.locator("#bronQatorlar tr").count()) >= 1);
+  }
+
+  ok(`${W}px: JavaScript xatolari yo'q`, errs.length === 0, errs.join(" | "));
+  await ctx.close();
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  for (const [W, H] of OLCHAMLAR) {
+    await sahifalarniTekshir(browser, W, H);
+    await jarayonlar(browser, W, H);
+  }
+  await browser.close();
+  console.log(fails ? `\n${fails} ta XATO` : "\nHAMMASI OK");
+  process.exit(fails ? 1 : 0);
+})();

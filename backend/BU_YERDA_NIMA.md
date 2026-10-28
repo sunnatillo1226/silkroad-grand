@@ -32,7 +32,7 @@ Brauzer: POST /api/bookings
    → schemas.py                       (ma'lumotni tekshiradi: hujjat, telefon, sana)
    → services.py                      (is_room_available: shu kechalarda xona bormi?)
    → models.py + database.py          (bazaga yozadi)
-   ← JSON javob (bron kodi bilan) → frontend/app.js "Bron tasdiqlandi" ni chizadi
+   ← JSON javob (bron kodi bilan) → frontend/js/xona.js "Bron tasdiqlandi" ni chizadi
 ```
 
 ## Qayerni o'zgartiraman?
@@ -54,5 +54,5 @@ cd backend
 pip install -r requirements.txt
 uvicorn main:app --reload          # http://127.0.0.1:8000/docs
 pip install -r requirements-dev.txt
-python -m pytest -q                # 69 test
+python -m pytest -q                # 74 test
 ```

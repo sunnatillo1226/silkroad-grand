@@ -1,7 +1,7 @@
 """
 routerlar/mehmonxona.py — Silk Road Grand Hotel: profil, xonalar, bron qilish, xona sharhlari.
 
-  GET  /api/hotel, /api/rooms, /api/rooms/{id}, /api/rooms/{id}/reviews
+  GET  /api/hotel, /api/rooms, /api/rooms/{id}, /api/rooms/{id}/reviews, /api/rooms/{id}/calendar (bandlik kalendari)
   POST /api/bookings, GET /api/bookings, PATCH /api/bookings/{id}, POST /api/bookings/{id}/cancel
   POST /api/reviews
 """
@@ -19,7 +19,7 @@ import sozlamalar
 from database import get_db
 from himoya import BOOKING_LOCK, rate_limited
 from models import Booking, Review, Room
-from services import calc_total, is_room_available, room_to_dict, rooms_to_dicts
+from services import calc_total, free_by_night, guest_limit_problem, is_room_available, room_to_dict, rooms_to_dicts
 from umumiy import all_rooms, booking_to_out, find_booking
 
 router = APIRouter()
@@ -63,6 +63,7 @@ def hotel_profile(db: Session = Depends(get_db)):
         "gallery": hotel_info.GALLERY,
         "welcome": hotel_info.WELCOME,
         "balcony_view": hotel_info.BALCONY_VIEW,
+        "booking_limits": {"same_dates": sozlamalar.MAX_ROOMS_SAME_DATES, "active": sozlamalar.MAX_ACTIVE_BOOKINGS},
     }
 
 
@@ -106,6 +107,17 @@ def get_room(room_id: int, db: Session = Depends(get_db)):
     return room_to_dict(db, room)
 
 
+@router.get("/api/rooms/{room_id}/calendar")
+def room_calendar(room_id: int, start: Optional[date] = None,
+                  days: int = Query(62, ge=1, le=sozlamalar.CALENDAR_MAX_DAYS), db: Session = Depends(get_db)):
+    """Bandlik kalendari: har bir kecha uchun shu turdagi nechta xona bo'sh (sayt buni rangli kalendar qilib ko'rsatadi)."""
+    room = db.get(Room, room_id)
+    if not room:
+        raise HTTPException(404, "Xona topilmadi")
+    start = max(start or date.today(), date.today())          # o'tgan kunlar uchun bron yo'q
+    return {"room_id": room.id, "quantity": room.quantity, "start": start, "nights": free_by_night(db, room, start, days)}
+
+
 @router.get("/api/rooms/{room_id}/reviews", response_model=List[schemas.ReviewOut])
 def room_reviews(room_id: int, db: Session = Depends(get_db)):
     return db.query(Review).filter(Review.room_id == room_id).order_by(Review.created_at.desc()).all()
@@ -142,7 +154,10 @@ def create_booking(data: schemas.BookingCreate, db: Session = Depends(get_db)):
     with BOOKING_LOCK:
         db.query(Room).filter(Room.id == room.id).with_for_update().first()
         if not is_room_available(db, room.id, data.check_in, data.check_out):
-            raise HTTPException(409, "Bu xona tanlangan sanalarda band")
+            raise HTTPException(409, "Bu xona tanlangan sanalarda band. Kalendardan bo'sh kunlarni tanlang")
+        limit = guest_limit_problem(db, data.guest_email, data.doc_number, data.check_in, data.check_out)
+        if limit:
+            raise HTTPException(409, limit)
 
         booking = Booking(
             room_id=room.id,
@@ -198,6 +213,9 @@ def update_booking(booking_id: int, data: schemas.BookingUpdate, email: str = Qu
         db.query(Room).filter(Room.id == room.id).with_for_update().first()
         if not is_room_available(db, room.id, new_in, new_out, exclude_booking_id=booking.id):
             raise HTTPException(409, "Tanlangan xona shu sanalarda band. Bron o'zgarmadi")
+        limit = guest_limit_problem(db, booking.guest_email, booking.doc_number, new_in, new_out, exclude_booking_id=booking.id)
+        if limit:
+            raise HTTPException(409, limit + ". Bron o'zgarmadi")
         booking.room_id = room.id
         booking.check_in, booking.check_out, booking.guests = new_in, new_out, new_guests
         booking.total_price = calc_total(room, new_in, new_out)

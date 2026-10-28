@@ -279,6 +279,9 @@ INTENTS: Dict[str, List[str]] = {
     "accessible": ["nogiron", "aravacha", "wheelchair", "accessible", "disabled", "инвалид", "коляск"],
     "documents": ["hujjat", "pasport", "passport", "nikoh", "guvohnoma", "id karta", "id-karta", "propiska", "document", "documents", "marriage",
                   "certificate", "паспорт", "документ", "свидетельств", "брак"],
+    "limit": ["nechta xona bron", "nechta xona olsa", "nechta xona olish", "nechta xonani bron", "bir nechta xona", "ko'p xona", "ko'proq xona",
+              "ikkita xona", "uchta xona", "to'rtta xona", "beshta xona", "guruh", "guruh uchun", "group booking", "group", "several rooms",
+              "multiple rooms", "more than one room", "how many rooms can", "несколько номеров", "сколько номеров можно", "групп"],
     "cancel": ["bekor", "cancel", "qaytadimi", "qaytar", "refund", "pulni qaytar", "отмена", "отменить", "вернуть"],
     "payment": ["to'lov", "tolov", "to'lash",  "to'la", "tola", "karta", "naqd", "payment", "pay", "card", "cash", "оплат", "карт", "наличн"],
     "pets": ["hayvon", "mushuk", "kuchuk", "itim", "itimiz", "kuchugim", "mushugim", "pet", "pets", "dog", "cat", "животн", "собак", "кошк"],
@@ -403,6 +406,14 @@ ANSWERS: Dict[str, Dict[str, Optional[str]]] = {
         "Chet elliklar xalqaro pasport bilan. 18 yoshgacha bolalar kattalarsiz joylashtirilmaydi. Hujjat raqamini chatga yozmang — faqat bron formasiga.",
         "При бронировании обязательны тип и номер документа (паспорт / ID-карта / загранпаспорт); оригинал предъявляется при заселении. Для проживания как супруги нужно свидетельство о браке. Номер документа не пишите в чате — только в форме.",
         "Booking requires your ID type and number (passport / ID card / foreign passport); show the original at check-in. Couples staying together need a marriage certificate. Please don't type document numbers in chat — only in the booking form."),
+    "limit": L(
+        f"Bitta mehmon (bir xil email yoki hujjat raqami) bir xil sanalarga ko'pi bilan {hotel_info.BOOKING_LIMITS['same_dates']} ta xona bron qila oladi, "
+        f"jami esa {hotel_info.BOOKING_LIMITS['active']} ta faol bron. Har bir xona alohida bron qilinadi va har biriga o'z bron kodi beriladi. "
+        f"Ko'proq xona kerak bo'lsa (guruh, to'y, konferensiya), resepshnga murojaat qiling: {HOTEL['phone']}.",
+        f"Один гость (тот же email или документ) может забронировать не более {hotel_info.BOOKING_LIMITS['same_dates']} номеров на одни даты "
+        f"и не более {hotel_info.BOOKING_LIMITS['active']} активных броней. Для групп обратитесь на ресепшн: {HOTEL['phone']}.",
+        f"One guest (same email or ID) can book up to {hotel_info.BOOKING_LIMITS['same_dates']} rooms for the same dates and up to "
+        f"{hotel_info.BOOKING_LIMITS['active']} active bookings in total. For groups, please contact reception: {HOTEL['phone']}."),
     "cancel": L("Bronni check-in sanasidan 24 soat oldin bepul bekor qilish mumkin («Mening bronlarim» bo'limida). Kelmasangiz, ko'pi bilan 1 kecha narxi undirilishi mumkin.",
                 "Бесплатная отмена — не позднее чем за 24 часа до заезда (раздел «Мои брони»). При незаезде может быть удержана стоимость 1 ночи.",
                 "Free cancellation up to 24 hours before check-in (My bookings section). For a no-show, up to 1 night may be charged."),
@@ -456,6 +467,7 @@ FOLLOW_UPS: Dict[str, Dict[str, List[str]]] = {
         "family": ["Oilaviy xona haqida", "Oilalar qaysi qavatda?", "Nonushta bormi?"],
         "floors": ["Oilalar qaysi qavatda?", "Nogironlar uchun xona bormi?", "Balkondan nima ko'rinadi?"],
         "cancel": ["To'lov qanday?", "Qanday bron qilaman?", "Check-in vaqti?"],
+        "limit": ["Qanday bron qilaman?", "Bekor qilish shartlari?", "Konferensiya zali bormi?"],
         "pool": ["Fitnes zal bormi?", "Nonushta bormi?", "Xona narxlari qancha?"],
         "why": ["Xona narxlari qancha?", "Oilalar qaysi qavatda?", "Qanday bron qilaman?"],
         "services": ["Nonushta bormi?", "Fitnes zal bormi?", "Xona narxlari qancha?"],

@@ -7,6 +7,7 @@ Boshqa fayllar bu yerdan `sozlamalar.NOM` ko'rinishida foydalanadi (o'zgarsa, ha
 import os
 
 from database import engine          # database.py .env ni ham shu yerda yuklaydi
+import hotel_info                    # mehmonxona qoidalari (bron cheklovi shu yerda e'lon qilingan)
 
 # ---- Admin paneli
 ADMIN_KEY = os.getenv("ADMIN_KEY", "")
@@ -18,6 +19,11 @@ IS_LOCAL = engine.dialect.name == "sqlite"
 # ---- Bron qoidalari (real mehmonxona qoidalari)
 MAX_NIGHTS = 30            # bir bronda eng ko'pi bilan 30 kecha
 MAX_DAYS_AHEAD = 365       # bronni eng ko'pi bilan 1 yil oldin qilish mumkin
+# Bitta mehmon (bir xil email YOKI hujjat raqami) uchun cheklov (.env: MAX_XONA_BIR_SANAGA, MAX_FAOL_BRON).
+# Ko'proq kerak bo'lsa — guruh broni resepshn orqali. Qiymatlar hotel_info.BOOKING_LIMITS da (sayt va AI ham shuni ko'radi).
+MAX_ROOMS_SAME_DATES = hotel_info.BOOKING_LIMITS["same_dates"]     # bir kechaga eng ko'pi bilan nechta xona
+MAX_ACTIVE_BOOKINGS = hotel_info.BOOKING_LIMITS["active"]          # jami nechta faol (hali tugamagan) bron
+CALENDAR_MAX_DAYS = 120    # bandlik kalendari eng ko'pi bilan necha kunni ko'rsatadi
 
 # ---- Tezlik cheklovi (himoya.py shundan foydalanadi)
 RATE_LIMIT = int(os.getenv("RATE_LIMIT", "30"))     # daqiqasiga so'rovlar soni (har bir bo'lim uchun alohida)

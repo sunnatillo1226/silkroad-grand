@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<!-- bino.html — Bino: 9 qavat va 2 yer osti qavat, har bir qavatda nima borligi, kirish va balkondan ko'rinish
+     Umumiy qism (menyu, pastki qism, chat): js/umumiy.js · Ko'rinish: style.css · Backend manzili: config.js -->
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bino va qavatlar — Silk Road Grand Hotel</title>
+  <meta name="description" content="9 qavat va 2 yer osti qavat: har bir qavat kim uchun, kirish, favvora, valet va balkondan ko'rinish.">
+  <link rel="canonical" href="https://amor-grand-hotel.netlify.app/bino.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Silk Road Grand Hotel">
+  <meta property="og:locale" content="uz_UZ">
+  <meta property="og:title" content="Bino va qavatlar — Silk Road Grand Hotel">
+  <meta property="og:description" content="9 qavat va 2 yer osti qavat: har bir qavat kim uchun, kirish, favvora, valet va balkondan ko'rinish.">
+  <meta property="og:url" content="https://amor-grand-hotel.netlify.app/bino.html">
+  <meta property="og:image" content="https://amor-grand-hotel.netlify.app/img/ulashish.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#1e3a6e">
+  <link rel="icon" href="img/belgi.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="">
+  <a class="otish" href="#asosiy">Asosiy qismga o'tish</a>
+  <noscript><p class="noscript">Sayt to'liq ishlashi uchun brauzerda JavaScript yoqilgan bo'lishi kerak.</p></noscript>
+
+  <header class="yuqori">
+    <div class="wrap yuqori-ichki">
+      <a class="logo" href="index.html" aria-label="Silk Road Grand Hotel — bosh sahifa">
+        <img src="img/belgi.svg" alt="" width="34" height="34">
+        <span>Silk Road <b>Grand</b></span>
+      </a>
+      <nav class="menyu" id="menyu" aria-label="Asosiy menyu">
+        <a href="xonalar.html">Xonalar</a>
+        <a href="bino.html" aria-current="page">Bino</a>
+        <a href="kutib-olish.html">Kutib olish</a>
+        <a href="qulayliklar.html">Qulayliklar</a>
+        <a href="suratlar.html">Suratlar</a>
+        <a href="manzil.html">Manzil</a>
+        <a href="qoidalar.html">Qoidalar</a>
+        <a href="bronlarim.html" class="menyu-bron">Bronlarim</a>
+      </nav>
+      <a class="btn btn-zar yuqori-cta" href="xonalar.html">Bron qilish</a>
+      <button class="menyu-tugma" id="menyuTugma" type="button" aria-expanded="false" aria-controls="menyu" aria-label="Menyuni ochish">
+        <svg class="i i-ochish" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="i i-yopish" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="sahifa-bosh">
+    <div class="wrap">
+      <nav class="yol" aria-label="Siz shu yerdasiz"><a href="index.html">Bosh sahifa</a><span aria-hidden="true">/</span><span>Bino</span></nav>
+      <h1>Bino va qavatlar</h1>
+      <p class="sahifa-izoh">9 qavat va 2 yer osti qavat. Qavatlar toifalar bo'yicha ajratilgan: qavatni tanlang, u yerda nima borligini ko'rasiz.</p>
+    </div>
+  </section>
+  <div class="naqsh" aria-hidden="true"></div>
+
+  <main id="asosiy" tabindex="-1">
+    <section class="wrap blok bino">
+      <div class="bino-kesim">
+        <h2 class="yashirin">Qavatlar</h2>
+        <ol class="qavatlar" id="qavatlar" aria-label="Qavatlar (yuqoridan pastga)"></ol>
+        <p class="izoh">Yuqoridan pastga: 9-qavat eng yuqori, −2 eng pastki yer osti qavat.</p>
+      </div>
+      <article class="qavat-panel" id="qavatPanel" aria-live="polite">
+        <p class="izoh">Qavat ma'lumoti yuklanmoqda...</p>
+      </article>
+    </section>
+
+    <section class="wrap blok ikki-ustun">
+      <figure class="surat-blok">
+        <img src="img/bino/bosh-fasad.jpg" alt="Mehmonxonaning bosh fasadi (namunaviy surat)" width="800" height="533" loading="lazy">
+        <figcaption>Bosh fasad (namunaviy surat)</figcaption>
+      </figure>
+      <div>
+        <h2>Kirish va favvora</h2>
+        <ul class="belgili-royxat" id="kirish"></ul>
+      </div>
+    </section>
+
+    <section class="wrap blok ikki-ustun ikki-ustun--teskari">
+      <figure class="surat-blok">
+        <img src="img/balkon/balkondan-korinish.jpg" alt="Balkondan shahar ko'rinishi (namunaviy surat)" width="1600" height="1067" loading="lazy">
+        <figcaption>Balkondan ko'rinish (namunaviy surat)</figcaption>
+      </figure>
+      <div>
+        <h2>Balkondan ko'rinish</h2>
+        <p id="balkonIzoh"></p>
+        <ul class="belgili-royxat" id="balkon"></ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="pastki">
+    <div class="naqsh" aria-hidden="true"></div>
+    <div class="wrap pastki-ichki">
+      <div class="pastki-brend">
+        <a class="logo" href="index.html"><img src="img/belgi.svg" alt="" width="34" height="34"><span>Silk Road <b>Grand</b></span></a>
+        <p class="pastki-matn">Toshkent markazidagi to'rt yulduzli shahar mehmonxonasi.</p>
+      </div>
+      <div>
+        <h2 class="pastki-sarlavha">Aloqa</h2>
+        <ul class="aloqa">
+          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg><span data-h="address">Toshkent sh., Mirobod tumani, Amir Temur xiyoboni yaqinida</span></li>
+          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><a data-h="phone" href="tel:+998710000000">+998 71 000 00 00</a></li>
+          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><a data-h="email" href="mailto:info@silkroad-grand.example">info@silkroad-grand.example</a></li>
+          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Check-in <b data-h="check_in">14:00</b> dan, check-out <b data-h="check_out">12:00</b> gacha</span></li>
+        </ul>
+      </div>
+      <nav aria-label="Sahifalar">
+        <h2 class="pastki-sarlavha">Sahifalar</h2>
+        <ul class="pastki-havolalar">
+          <li><a href="xonalar.html">Xonalar</a></li><li><a href="bino.html">Bino</a></li><li><a href="kutib-olish.html">Kutib olish</a></li><li><a href="qulayliklar.html">Qulayliklar</a></li><li><a href="suratlar.html">Suratlar</a></li><li><a href="manzil.html">Manzil</a></li><li><a href="qoidalar.html">Qoidalar</a></li>
+          <li><a href="bronlarim.html">Bronlarim</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="wrap pastki-izoh">
+      <p data-h="demo_note">Namunaviy (o'quv) mehmonxona: manzil, narx va xizmatlar loyiha parametrlari.</p>
+      <p>Suratlar namunaviy (Pexels, Pixabay — bepul litsenziya). <a href="img/MUALLIFLAR.md">Suratlar mualliflari</a> · <a href="admin.html">Xodimlar uchun</a></p>
+      <p id="aiHolat"></p>
+    </div>
+  </footer>
+
+  <script src="config.js" defer></script>
+  <script src="js/umumiy.js" defer></script>
+  <script src="js/bino.js" defer></script>
+</body>
+</html>
