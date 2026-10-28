@@ -2,6 +2,8 @@
 
 > Bu — **mustaqil loyiha**: o'z backend'i, o'z bazasi va o'z sayti bor. Mehmonxonalar katalogi (IpakYo'li platformasi) alohida loyiha.
 
+**Jonli sayt:** https://amor-grand-hotel.netlify.app · **Backend (API):** https://silkroad-grand.onrender.com/api/health · Baza: Neon (PostgreSQL), loyiha `silkroad-grand`.
+
 Mehmonxona xonalarini onlayn bron qilish sayti. Sun'iy intellekt (Hugging Face) 3 joyda ishlaydi.
 
 ## 1. Loyiha nima qiladi?

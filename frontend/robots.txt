@@ -3,4 +3,4 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
-Sitemap: https://silkroad-grand-hotel.netlify.app/sitemap.xml
+Sitemap: https://amor-grand-hotel.netlify.app/sitemap.xml
