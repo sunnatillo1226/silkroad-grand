@@ -1,0 +1,29 @@
+# Netlify sozlamasi: sayt oddiy statik fayllardan iborat, build kerak emas.
+[build]
+  publish = "."
+
+# CSS/JS har safar serverdan o'zgargan-o'zgarmaganini so'raydi (o'zgarmasa 304, tez ochiladi).
+# Shunda yangilangan saytni ko'rishda eski fayl keshda qolib, sayt buzilmaydi.
+[[headers]]
+  for = "/*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Xavfsizlik sarlavhalari
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    # HSTS: brauzer saytga faqat https orqali ulanadi (1 yil)
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    # Brauzerning keraksiz imkoniyatlari (joylashuv, kamera, mikrofon, to'lov, USB) o'chiriladi
+    Permissions-Policy = "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
+    # CSP: sahifa faqat o'z fayllari, Google Fonts, OpenStreetMap xaritasi va Render'dagi backend bilan ishlaydi.
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://silkroad-grand.onrender.com; frame-src https://www.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"

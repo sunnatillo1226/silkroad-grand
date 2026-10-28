@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- admin.html — ADMIN panel (faqat xodim uchun): bronlar soni, tushum, bugungi bandlik, sharhlar kayfiyati, barcha bronlar.
+     Backend'ga X-Admin-Key sarlavhasi bilan murojaat qiladi (kalit — backend/.env dagi ADMIN_KEY). Ko'rinish: style.css -->
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin panel — Silk Road Grand Hotel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="index.html">Silk Road <span>Grand Hotel</span></a>
+    <nav><a href="index.html">← Saytga qaytish</a></nav>
+  </header>
+
+  <main class="section">
+    <div class="section-head"><h2>Admin panel</h2><p class="muted">Statistika va barcha bronlar.</p></div>
+
+    <!-- Kirish -->
+    <form id="loginForm" class="inline-form">
+      <input type="password" id="adminKey" placeholder="Admin kaliti" required>
+      <button class="btn" type="submit">Kirish</button>
+    </form>
+    <p id="loginErr" class="msg err" hidden></p>
+
+    <div id="dash" hidden>
+      <div class="stats" id="stats"></div>
+
+      <div class="panel"><h3>Xonalar bo'yicha bronlar</h3><div id="byRoom"></div></div>
+      <div class="panel"><h3>Sharhlar kayfiyati (AI tahlili)</h3><div id="sentiments"></div></div>
+
+      <div class="panel">
+        <h3>So'nggi bronlar</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Mehmon</th><th>Xona</th><th>Sanalar</th><th>Summa</th><th>Holat</th></tr></thead>
+            <tbody id="bookingRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

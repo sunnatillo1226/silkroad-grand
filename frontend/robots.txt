@@ -1,0 +1,6 @@
+# robots.txt — qidiruv robotlari uchun qoidalar.
+# Netlify manzilingiz boshqacha bo'lsa, oxirgi qatordagi manzilni almashtiring.
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Sitemap: https://silkroad-grand.netlify.app/sitemap.xml

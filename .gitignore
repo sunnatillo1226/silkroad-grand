@@ -1,0 +1,9 @@
+hotel.db
+hotel.db.eski-*
+.env
+__pycache__/
+*.pyc
+.venv/
+.idea/
+node_modules/
+_github_*/

@@ -1,0 +1,23 @@
+# GitHub'ga har safar kod yuklanganda (push) backend testlarini AVTOMATIK yurgizadi.
+# Natijani GitHub'da "Actions" bo'limida ko'rasiz: yashil ✓ = hammasi joyida, qizil ✗ = nimadir buzilgan.
+name: Testlar
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - name: Kutubxonalarni o'rnatish
+        run: pip install -r backend/requirements-dev.txt
+      - name: pytest
+        working-directory: backend
+        run: python -m pytest -q
