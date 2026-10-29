@@ -25,7 +25,7 @@ Mehmonxona xonalarini onlayn bron qilish sayti. Sun'iy intellekt (Hugging Face) 
 
 **Real hayotga yaqin qoidalar:** bron kodi (`SR-2026-00001`), shu turdagi barcha xonalar band bo'lsa bron qilib bo'lmaydi (lekin bir mehmon chiqqan kuni ikkinchisi kirishi mumkin), eng ko'pi 30 kecha, eng ko'pi 1 yil oldin, sig'imdan ko'p mehmon mumkin emas, bitta mehmon bir xil sanalarga ko'pi bilan 3 ta xona (emailni almashtirsa ham hujjat raqami bo'yicha taniladi).
 
-**Google uchun (SEO):** har sahifada alohida sarlavha va tavsif, `canonical` havola, ijtimoiy tarmoqlar uchun ko'rinish (Open Graph, `img/ulashish.jpg`), `sitemap.xml`, `robots.txt`; admin, bronlarim va 404 sahifalari indekslanmaydi.
+**Google uchun (SEO):** har sahifada alohida sarlavha va tavsif, `canonical` havola, ijtimoiy tarmoqlar uchun ko'rinish (Open Graph, `img/ulashish.jpg`), `sitemap.xml`, `robots.txt`; admin, bronlarim va 404 sahifalari indekslanmaydi. Google Search Console tasdiqlash fayli: `frontend/google350fbbbc71c6b05c.html` (o'chirmang).
 
 **Admin uchun** (`admin.html`): bronlar soni, tushum, bugungi bandlik foizi, sharhlar kayfiyati, barcha bronlar ro'yxati.
 
