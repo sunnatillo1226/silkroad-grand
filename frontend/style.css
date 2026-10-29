@@ -8,6 +8,8 @@
     16) Telefon va planshet uchun moslash
    Rang g'oyasi: Samarqand koshinlari — lojuvard (to'q ko'k), firuza va zarg'aldoq (oltin). */
 
+/* Eslatma: "dvh" (telefondagi haqiqiy ekran balandligi) dan oldin har doim "vh" ham yozilgan — eski brauzerlar shuni ishlatadi. */
+
 /* ============ 1) Ranglar va o'lchamlar ============ */
 :root {
   --lojuvard: #1e3a6e;        /* asosiy to'q ko'k: menyu, sarlavha fonlari */
@@ -255,7 +257,7 @@ input:user-invalid, textarea:user-invalid { border-color: var(--anor); }
 
 /* Xona oynasi (dialog) */
 .oyna {
-  width: min(1080px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: var(--r-katta);
+  width: min(1080px, calc(100% - 32px)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: var(--r-katta);
   background: var(--oq); color: var(--siyoh); box-shadow: 0 30px 80px rgba(10, 20, 45, .45); overflow: auto; overscroll-behavior: contain;
 }
 .oyna::backdrop { background: rgba(14, 26, 54, .6); }
@@ -429,7 +431,7 @@ input:user-invalid, textarea:user-invalid { border-color: var(--anor); }
 .korgich[open] { display: grid; place-items: center; }
 .korgich::backdrop { background: rgba(8, 14, 30, .95); }
 .korgich figure { margin: 0; padding: 60px 80px; max-width: 1300px; }
-.korgich img { max-height: calc(100dvh - 170px); width: auto; margin: 0 auto; border-radius: 8px; }
+.korgich img { max-height: calc(100vh - 170px); max-height: calc(100dvh - 170px); width: auto; margin: 0 auto; border-radius: 8px; }
 .korgich figcaption { text-align: center; margin-top: 12px; color: #dbe3f1; }
 .korgich-tugma, .korgich-yopish { position: fixed; border: 0; background: rgba(255, 255, 255, .14); color: #fff; cursor: pointer; border-radius: 50%; width: 52px; height: 52px; font-size: 2rem; line-height: 1; }
 .korgich-tugma:hover, .korgich-yopish:hover { background: rgba(255, 255, 255, .28); }
@@ -484,7 +486,7 @@ input:user-invalid, textarea:user-invalid { border-color: var(--anor); }
 .bosh:not(.pastga) .chat-tugma { opacity: 0; pointer-events: none; }
 .chat-tugma[hidden] { display: none; }
 .chat-panel {
-  position: fixed; right: 20px; bottom: 20px; z-index: 60; width: min(400px, calc(100vw - 24px)); height: min(600px, calc(100dvh - 40px));
+  position: fixed; right: 20px; bottom: 20px; z-index: 60; width: min(400px, calc(100vw - 24px)); height: min(600px, calc(100vh - 40px)); height: min(600px, calc(100dvh - 40px));
   display: flex; flex-direction: column; background: var(--oq); border-radius: var(--r-katta); box-shadow: 0 24px 60px rgba(10, 20, 45, .35); overflow: hidden;
 }
 .chat-panel[hidden] { display: none; }
@@ -537,7 +539,7 @@ th { color: var(--kulrang); font-weight: 600; }
   .menyu {
     position: fixed; inset: var(--yuqori-balandlik) 0 auto 0; flex-direction: column; align-items: stretch; gap: 0; margin: 0;
     padding: 8px 20px 20px; background: var(--lojuvard); border-top: 1px solid rgba(255, 255, 255, .1);
-    max-height: calc(100dvh - var(--yuqori-balandlik)); overflow-y: auto; box-shadow: 0 20px 40px rgba(0, 0, 0, .3);
+    max-height: calc(100vh - var(--yuqori-balandlik)); max-height: calc(100dvh - var(--yuqori-balandlik)); overflow-y: auto; box-shadow: 0 20px 40px rgba(0, 0, 0, .3);
     visibility: hidden; opacity: 0; transform: translateY(-8px); transition: opacity .18s, transform .18s, visibility .18s;
   }
   .menyu-ochiq .menyu { visibility: visible; opacity: 1; transform: none; }
@@ -617,7 +619,7 @@ th { color: var(--kulrang); font-weight: 600; }
   .pastki-ichki { grid-template-columns: 1fr; gap: 26px; }
   .chat-tugma { right: 14px; bottom: 14px; width: 56px; height: 56px; padding: 0; }
   .chat-tugma span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .chat-panel { right: 0; bottom: 0; width: 100%; height: 100dvh; border-radius: 0; }
+  .chat-panel { right: 0; bottom: 0; width: 100%; height: 100vh; height: 100dvh; border-radius: 0; }
   .tepaga { left: 14px; bottom: 14px; }
   .bosqich-matn { padding-left: 62px; }
   .bosqich-matn::before { width: 46px; height: 46px; }

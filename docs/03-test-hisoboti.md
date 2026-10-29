@@ -72,7 +72,7 @@ Ishga tushirish:
 | HF tokeni qo'yilganda sayt pastida "AI faol" yozuvi chiqadi | ☐ |
 
 ## 3.6. Hali sinalmagan narsalar (halol aytiladi)
-- Ko'rinish haqiqiy Chromium'da 3 o'lchamda (390, 820, 1440 px) skrinshot bilan ko'rib chiqildi: rasmlar yuklanadi, gorizontal aylanish yo'q. Safari/Firefox va haqiqiy telefonda alohida sinalmagan.
+- Ko'rinish haqiqiy Chromium'da 3 o'lchamda (390, 820, 1440 px) skrinshot bilan ko'rib chiqildi: rasmlar yuklanadi, gorizontal aylanish yo'q. Safari/Firefox'da qo'lda sinalmagan, lekin CSS avtomatik moslik tekshiruvidan o'tkazildi (doiuse: Safari/iOS 15.4+, Firefox 102+, Samsung Internet 18+, Chrome/Edge 100+): jiddiy muammo yo'q; eski Android brauzerlari uchun `dvh` oldidan `vh` zaxira qiymati qo'shildi. Qolgan farqlar faqat bezak (iOS'da matn maydonini cho'zish, aylantirish chizig'i rangi).
 - Haqiqiy Hugging Face modeli (token kerak) — testlar zaxira rejimda o'tgan.
 - Jonli saytda (Netlify + Render + Neon) qo'lda sinaldi: xonalar, bron, bekor qilish, chat; avtomatik test lokal nusxada ishlatiladi (jonli bazaga sinov bronlari yozilmasligi uchun).
 
