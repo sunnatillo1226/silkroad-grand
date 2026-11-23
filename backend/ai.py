@@ -36,9 +36,12 @@ HF_SENTIMENT_MODEL = os.getenv("HF_SENTIMENT_MODEL", "cardiffnlp/twitter-xlm-rob
 HF_SENTIMENT_URL = f"https://router.huggingface.co/hf-inference/models/{HF_SENTIMENT_MODEL}"
 # Groq: bepul tarifi bor (karta shart emas), OpenAI bilan bir xil formatda ishlaydi
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
-GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+# Bir nechta model: Groq'da daqiqalik limit HAR MODELGA ALOHIDA. Birinchisi limitga urilsa, savol keyingisiga ketadi.
+GROQ_MODELS = [m.strip() for m in os.getenv("GROQ_MODELS", "openai/gpt-oss-120b,openai/gpt-oss-20b").split(",") if m.strip()]
+GROQ_MODEL = GROQ_MODELS[0]
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-_chat_paused_until = 0.0     # chat modeli pullik/limitda (402/429) bo'lsa, shu vaqtgacha so'rov yubormaymiz
+_chat_paused_until = 0.0     # kredit tugagan (402) bo'lsa, shu vaqtgacha HECH QAYSI modelga so'rov yubormaymiz
+_model_paused_until: Dict[str, float] = {}   # daqiqalik limit (429): shu model qachongacha dam oladi
 
 # Mehmonxona ma'lumoti bitta joyda turadi: hotel_info.py (sayt ham, AI ham shundan oladi)
 
@@ -50,12 +53,12 @@ has_word = chatbot.has_word      # bitta joyda yozilgan (chatbot.py), bu yerda h
 # ---------------------------------------------------------------------------
 # Past darajadagi funksiya: AI xizmatiga (Groq yoki Hugging Face) so'rov yuborish
 # ---------------------------------------------------------------------------
-def chat_provider() -> Optional[Dict[str, str]]:
+def chat_provider() -> Optional[Dict]:
     """Hozir qaysi AI xizmati ishlatiladi: avval Groq, keyin Hugging Face. Kalit yo'q bo'lsa None."""
     if GROQ_API_KEY:
-        return {"name": "Groq", "url": GROQ_URL, "key": GROQ_API_KEY, "model": GROQ_MODEL}
+        return {"name": "Groq", "url": GROQ_URL, "key": GROQ_API_KEY, "models": GROQ_MODELS}
     if HF_TOKEN:
-        return {"name": "Hugging Face", "url": HF_URL, "key": HF_TOKEN, "model": HF_MODEL}
+        return {"name": "Hugging Face", "url": HF_URL, "key": HF_TOKEN, "models": [HF_MODEL]}
     return None
 
 
@@ -64,43 +67,42 @@ def ai_chat(messages: List[Dict], max_tokens: int = 400, temperature: float = 0.
     AI'dan javob oladi. Xato bo'lsa None qaytaradi (dastur yiqilmaydi).
     timeout — AI javobini kutish chegarasi (soniya). Oshib ketsa, zaxira rejimga o'tiladi,
     shunda mehmon uzoq kutib qolmaydi.
+    Model limitga urilsa (429), ro'yxatdagi keyingi model sinab ko'riladi.
     """
     global _chat_paused_until
     provider = chat_provider()
     if not provider or time.time() < _chat_paused_until:
         return None
-    body = {"model": provider["model"], "messages": messages, "max_tokens": max_tokens, "temperature": temperature}
-    if provider["model"].startswith("openai/gpt-oss"):
-        # gpt-oss avval ichida "o'ylaydi" va bu ham max_tokens dan sarflanadi: o'ylashni qisqa qilamiz va zaxira joy beramiz
-        body["reasoning_effort"] = "low"
-        body["max_tokens"] = max_tokens + 300
-    try:
-        for urinish in range(2):
+    for model in provider["models"]:
+        if time.time() < _model_paused_until.get(model, 0.0):
+            continue                                        # bu model hozir limitda — keyingisi
+        body = {"model": model, "messages": messages, "max_tokens": max_tokens, "temperature": temperature}
+        if model.startswith("openai/gpt-oss"):
+            # gpt-oss avval ichida "o'ylaydi" va bu ham max_tokens dan sarflanadi: o'ylashni qisqa qilamiz va zaxira joy beramiz
+            body["reasoning_effort"] = "low"
+            body["max_tokens"] = max_tokens + 300
+        try:
             resp = requests.post(
                 provider["url"],
                 headers={"Authorization": f"Bearer {provider['key']}"},
                 json=body,
                 timeout=(4, timeout),   # (ulanish uchun 4 s, javob uchun `timeout` s)
             )
-            if resp.status_code != 429:
-                break
-            # Daqiqalik limit (429): xizmat necha soniya kutishni aytadi (Retry-After).
-            kutish = _retry_after(resp)
-            if urinish == 0 and kutish <= 5:               # qisqa bo'lsa — kutib, BIR marta qayta urinamiz
-                time.sleep(kutish)
+            if resp.status_code == 429:                     # daqiqalik limit: model Retry-After soniya dam oladi (ko'pi bilan 1 daqiqa)
+                _model_paused_until[model] = time.time() + min(_retry_after(resp), 60)
+                print(f"[AI] {provider['name']} {model}: limit (429), keyingi modelga o'tamiz")
                 continue
-            _chat_paused_until = time.time() + min(kutish, 60)   # uzoq bo'lsa — shu vaqtgacha zaxira rejim (ko'pi bilan 1 daqiqa)
-            break
-        if resp.status_code == 402:                        # kredit tugagan: 10 daqiqa urinmaymiz (mehmon kutmasin)
-            _chat_paused_until = time.time() + 600
-        resp.raise_for_status()
-        text = resp.json()["choices"][0]["message"]["content"] or ""
-        # Ba'zi modellar "o'ylash" qismini <think>...</think> ichida yozadi — uni olib tashlaymiz
-        text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
-        return text or None
-    except (requests.RequestException, KeyError, IndexError, ValueError) as e:  # tarmoq, kalit, limit, kutilmagan javob
-        print(f"[AI] {provider['name']} xatosi: {e}")
-        return None
+            if resp.status_code == 402:                     # kredit tugagan: 10 daqiqa urinmaymiz (mehmon kutmasin)
+                _chat_paused_until = time.time() + 600
+            resp.raise_for_status()
+            text = resp.json()["choices"][0]["message"]["content"] or ""
+            # Ba'zi modellar "o'ylash" qismini <think>...</think> ichida yozadi — uni olib tashlaymiz
+            text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
+            return text or None
+        except (requests.RequestException, KeyError, IndexError, ValueError) as e:  # tarmoq, kalit, kutilmagan javob
+            print(f"[AI] {provider['name']} {model} xatosi: {e}")
+            return None
+    return None                                             # hamma model limitda — zaxira rejim
 
 
 def _retry_after(resp) -> float:
@@ -119,9 +121,9 @@ def ai_enabled() -> bool:
 
 
 def active_model() -> Optional[str]:
-    """Health sahifasi uchun: "Groq: openai/gpt-oss-120b" kabi. AI o'chiq bo'lsa None."""
+    """Health sahifasi uchun: "Groq: openai/gpt-oss-120b, openai/gpt-oss-20b" kabi. AI o'chiq bo'lsa None."""
     p = chat_provider()
-    return f"{p['name']}: {p['model']}" if p else None
+    return f"{p['name']}: {', '.join(p['models'])}" if p else None
 
 
 # ---------------------------------------------------------------------------

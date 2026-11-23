@@ -834,9 +834,10 @@ def test_groq_is_used_first_and_gets_reasoning_budget(monkeypatch):
     monkeypatch.setattr(ai, "GROQ_API_KEY", "gsk_test")
     monkeypatch.setattr(ai, "HF_TOKEN", "hf_test")
     monkeypatch.setattr(ai, "_chat_paused_until", 0.0)
+    monkeypatch.setattr(ai, "_model_paused_until", {})
     monkeypatch.setattr(ai.requests, "post", soxta_post)
     assert ai.ai_enabled() is True
-    assert ai.active_model() == "Groq: openai/gpt-oss-120b"
+    assert ai.active_model() == "Groq: openai/gpt-oss-120b, openai/gpt-oss-20b"
     assert ai.ai_chat([{"role": "user", "content": "salom"}], max_tokens=100) == "Salom!"
     assert sent["url"] == ai.GROQ_URL and sent["auth"] == "Bearer gsk_test"
     assert sent["body"]["max_tokens"] == 400 and sent["body"]["reasoning_effort"] == "low"
@@ -845,10 +846,10 @@ def test_groq_is_used_first_and_gets_reasoning_budget(monkeypatch):
     assert ai.active_model().startswith("Hugging Face")
 
 
-def test_rate_limit_waits_short_and_pauses_briefly(monkeypatch):
-    """429 (daqiqalik limit): qisqa bo'lsa kutib qayta urinadi; uzoq bo'lsa AI 10 daqiqaga emas, ko'pi bilan 1 daqiqaga to'xtaydi."""
+def test_rate_limit_switches_to_next_model(monkeypatch):
+    """429 (daqiqalik limit): savol keyingi modelga ketadi; hamma model limitda bo'lsa — zaxira, ko'pi bilan 1 daqiqaga."""
     import ai
-    javoblar = []
+    javoblar, modellar = [], []
 
     class Javob:
         def __init__(self, kod, kutish=None):
@@ -858,14 +859,24 @@ def test_rate_limit_waits_short_and_pauses_briefly(monkeypatch):
                 raise ai.requests.HTTPError(str(self.status_code))
         def json(self): return {"choices": [{"message": {"content": "Javob"}}]}
 
+    def soxta_post(url, headers, json, timeout):
+        modellar.append(json["model"])
+        return javoblar.pop(0)
+
     monkeypatch.setattr(ai, "GROQ_API_KEY", "gsk_test")
+    monkeypatch.setattr(ai, "GROQ_MODELS", ["model-a", "model-b"])
     monkeypatch.setattr(ai, "_chat_paused_until", 0.0)
-    monkeypatch.setattr(ai.time, "sleep", lambda s: None)
-    monkeypatch.setattr(ai.requests, "post", lambda *a, **k: javoblar.pop(0))
+    monkeypatch.setattr(ai, "_model_paused_until", {})
+    monkeypatch.setattr(ai.requests, "post", soxta_post)
 
-    javoblar[:] = [Javob(429, "2"), Javob(200)]                # 2 soniya kutib, qayta urinadi
+    javoblar[:] = [Javob(429, "40"), Javob(200)]                # a limitda -> b javob beradi
     assert ai.ai_chat([{"role": "user", "content": "salom"}]) == "Javob"
+    assert modellar == ["model-a", "model-b"]
 
-    javoblar[:] = [Javob(429, "40")]                            # 40 soniya: hozir zaxira, 40 s dan keyin yana AI
+    modellar.clear(); javoblar[:] = [Javob(200)]                # a dam olyapti -> to'g'ridan-to'g'ri b
+    assert ai.ai_chat([{"role": "user", "content": "salom"}]) == "Javob"
+    assert modellar == ["model-b"]
+
+    javoblar[:] = [Javob(429, "500")]                           # b ham limitda -> zaxira; dam olish 60 s dan oshmaydi
     assert ai.ai_chat([{"role": "user", "content": "salom"}]) is None
-    assert ai._chat_paused_until - ai.time.time() <= 41
+    assert ai._model_paused_until["model-b"] - ai.time.time() <= 61
