@@ -1,12 +1,15 @@
 """
-ai.py — sun'iy intellekt qismi (Hugging Face).
+ai.py — sun'iy intellekt qismi (Groq yoki Hugging Face).
 
 Bu faylda 3 ta AI funksiya bor:
   1. chat_answer()       — mehmonxona yordamchisi (savol-javob chat)
   2. parse_request()     — "2 kishi, balkonli, 80$ gacha" kabi matndan filtrlarni ajratib oladi
   3. analyze_sentiment() — sharh ijobiy/salbiy ekanini aniqlaydi
 
-Hugging Face tokeni (HF_TOKEN) bo'lmasa yoki internet ishlamasa, dastur TO'XTAMAYDI:
+Qaysi AI xizmati ishlatiladi (kalit .env yoki Render'dagi Environment'dan o'qiladi):
+  GROQ_API_KEY bo'lsa  -> Groq (bepul tarif, kunlik limit bilan), model: GROQ_MODEL
+  bo'lmasa HF_TOKEN    -> Hugging Face, model: HF_MODEL
+Kalit bo'lmasa, limit tugasa yoki internet ishlamasa, dastur TO'XTAMAYDI:
 oddiy qoidalarga asoslangan zaxira (fallback) javoblar ishlaydi. Shuning uchun sayt doim ishlaydi.
 """
 import json
@@ -31,6 +34,10 @@ HF_URL = "https://router.huggingface.co/v1/chat/completions"
 # Sharh kayfiyati uchun BEPUL tasniflash modeli (Hugging Face'ning o'z serverida, ko'p tilli XLM-RoBERTa)
 HF_SENTIMENT_MODEL = os.getenv("HF_SENTIMENT_MODEL", "cardiffnlp/twitter-xlm-roberta-base-sentiment")
 HF_SENTIMENT_URL = f"https://router.huggingface.co/hf-inference/models/{HF_SENTIMENT_MODEL}"
+# Groq: bepul tarifi bor (karta shart emas), OpenAI bilan bir xil formatda ishlaydi
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 _chat_paused_until = 0.0     # chat modeli pullik/limitda (402/429) bo'lsa, shu vaqtgacha so'rov yubormaymiz
 
 # Mehmonxona ma'lumoti bitta joyda turadi: hotel_info.py (sayt ham, AI ham shundan oladi)
@@ -41,27 +48,37 @@ has_word = chatbot.has_word      # bitta joyda yozilgan (chatbot.py), bu yerda h
 
 
 # ---------------------------------------------------------------------------
-# Past darajadagi funksiya: Hugging Face'ga so'rov yuborish
+# Past darajadagi funksiya: AI xizmatiga (Groq yoki Hugging Face) so'rov yuborish
 # ---------------------------------------------------------------------------
-def hf_chat(messages: List[Dict], max_tokens: int = 400, temperature: float = 0.4, timeout: int = 20) -> Optional[str]:
+def chat_provider() -> Optional[Dict[str, str]]:
+    """Hozir qaysi AI xizmati ishlatiladi: avval Groq, keyin Hugging Face. Kalit yo'q bo'lsa None."""
+    if GROQ_API_KEY:
+        return {"name": "Groq", "url": GROQ_URL, "key": GROQ_API_KEY, "model": GROQ_MODEL}
+    if HF_TOKEN:
+        return {"name": "Hugging Face", "url": HF_URL, "key": HF_TOKEN, "model": HF_MODEL}
+    return None
+
+
+def ai_chat(messages: List[Dict], max_tokens: int = 400, temperature: float = 0.4, timeout: int = 20) -> Optional[str]:
     """
-    Hugging Face'dan javob oladi. Xato bo'lsa None qaytaradi (dastur yiqilmaydi).
+    AI'dan javob oladi. Xato bo'lsa None qaytaradi (dastur yiqilmaydi).
     timeout — AI javobini kutish chegarasi (soniya). Oshib ketsa, zaxira rejimga o'tiladi,
     shunda mehmon uzoq kutib qolmaydi.
     """
     global _chat_paused_until
-    if not HF_TOKEN or time.time() < _chat_paused_until:
+    provider = chat_provider()
+    if not provider or time.time() < _chat_paused_until:
         return None
+    body = {"model": provider["model"], "messages": messages, "max_tokens": max_tokens, "temperature": temperature}
+    if provider["model"].startswith("openai/gpt-oss"):
+        # gpt-oss avval ichida "o'ylaydi" va bu ham max_tokens dan sarflanadi: o'ylashni qisqa qilamiz va zaxira joy beramiz
+        body["reasoning_effort"] = "low"
+        body["max_tokens"] = max_tokens + 600
     try:
         resp = requests.post(
-            HF_URL,
-            headers={"Authorization": f"Bearer {HF_TOKEN}"},
-            json={
-                "model": HF_MODEL,
-                "messages": messages,
-                "max_tokens": max_tokens,
-                "temperature": temperature,
-            },
+            provider["url"],
+            headers={"Authorization": f"Bearer {provider['key']}"},
+            json=body,
             timeout=(4, timeout),   # (ulanish uchun 4 s, javob uchun `timeout` s)
         )
         if resp.status_code in (402, 429):                 # kredit tugagan yoki limit: 10 daqiqa urinmaymiz (mehmon kutmasin)
@@ -71,13 +88,22 @@ def hf_chat(messages: List[Dict], max_tokens: int = 400, temperature: float = 0.
         # Ba'zi modellar "o'ylash" qismini <think>...</think> ichida yozadi — uni olib tashlaymiz
         text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
         return text or None
-    except (requests.RequestException, KeyError, IndexError, ValueError) as e:  # tarmoq, token, limit, kutilmagan javob
-        print(f"[AI] Hugging Face xatosi: {e}")
+    except (requests.RequestException, KeyError, IndexError, ValueError) as e:  # tarmoq, kalit, limit, kutilmagan javob
+        print(f"[AI] {provider['name']} xatosi: {e}")
         return None
 
 
+hf_chat = ai_chat      # eski nom (oldingi kod bilan moslik uchun)
+
+
 def ai_enabled() -> bool:
-    return bool(HF_TOKEN)
+    return chat_provider() is not None
+
+
+def active_model() -> Optional[str]:
+    """Health sahifasi uchun: "Groq: openai/gpt-oss-120b" kabi. AI o'chiq bo'lsa None."""
+    p = chat_provider()
+    return f"{p['name']}: {p['model']}" if p else None
 
 
 # ---------------------------------------------------------------------------
@@ -125,7 +151,7 @@ def build_system_prompt(rooms: list) -> str:
 def chat_answer(messages: List[Dict], rooms: list) -> Tuple[str, str, List[str]]:
     """
     Chatga javob qaytaradi: (javob, manba, keyingi savol takliflari). Manba: 'ai' yoki 'fallback'.
-    Avval Hugging Face AI; u ishlamasa chatbot.py dagi ball tizimi javob beradi.
+    Avval AI (Groq yoki Hugging Face); u ishlamasa chatbot.py dagi ball tizimi javob beradi.
     """
     last_user = next((m["content"] for m in reversed(messages) if m["role"] == "user"), "")
     fallback_text, suggestions = chatbot.reply(last_user, messages, rooms)
@@ -133,7 +159,7 @@ def chat_answer(messages: List[Dict], rooms: list) -> Tuple[str, str, List[str]]
     if chatbot.contains_personal_data(last_user):
         return fallback_text, "fallback", suggestions
     history = [{"role": m["role"], "content": m["content"]} for m in messages[-8:]]
-    answer = hf_chat([{"role": "system", "content": build_system_prompt(rooms)}] + history, max_tokens=350)
+    answer = ai_chat([{"role": "system", "content": build_system_prompt(rooms)}] + history, max_tokens=350)
     if answer:
         return answer, "ai", suggestions
     return fallback_text, "fallback", suggestions
@@ -196,7 +222,7 @@ def parse_request(text: str) -> dict:
         f"amenities faqat shulardan bo'lsin: {', '.join(KNOWN_AMENITIES)}.\n"
         f"So'rov: {text}"
     )
-    raw = hf_chat([{"role": "user", "content": prompt}], max_tokens=200, temperature=0.0, timeout=8)
+    raw = ai_chat([{"role": "user", "content": prompt}], max_tokens=200, temperature=0.0, timeout=8)
     if raw:
         try:
             match = re.search(r"\{.*\}", raw, flags=re.DOTALL)
@@ -292,7 +318,7 @@ def analyze_sentiment(comment: str, rating: int) -> Tuple[str, float]:
         "Mehmonxona sharhining kayfiyatini aniqla. Faqat bitta so'z qaytar: positive, neutral yoki negative.\n"
         f"Sharh: {comment}"
     )
-    raw = hf_chat([{"role": "user", "content": prompt}], max_tokens=10, temperature=0.0, timeout=8)
+    raw = ai_chat([{"role": "user", "content": prompt}], max_tokens=10, temperature=0.0, timeout=8)
     if raw:
         word = raw.strip().lower()
         for label, score in (("positive", 0.8), ("negative", -0.8), ("neutral", 0.0)):

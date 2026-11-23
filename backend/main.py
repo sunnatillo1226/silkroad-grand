@@ -54,7 +54,7 @@ async def add_process_time(request, call_next):
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "ai_enabled": ai.ai_enabled(), "model": ai.HF_MODEL if ai.ai_enabled() else None}
+    return {"status": "ok", "ai_enabled": ai.ai_enabled(), "model": ai.active_model()}
 
 
 for modul in (mehmonxona, yordamchi_ai, admin):

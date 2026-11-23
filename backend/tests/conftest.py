@@ -10,6 +10,7 @@ import tempfile
 _tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
 os.environ["DATABASE_URL"] = f"sqlite:///{_tmp.name}"
 os.environ["HF_TOKEN"] = ""
+os.environ["GROQ_API_KEY"] = ""          # testlar haqiqiy AI'ga murojaat qilmasin
 os.environ["ADMIN_KEY"] = "test-key"
 os.environ["RATE_LIMIT"] = "100000"
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

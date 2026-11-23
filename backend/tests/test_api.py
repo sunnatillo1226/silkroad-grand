@@ -317,6 +317,7 @@ def test_env_file_token_is_loaded_before_ai_module(tmp_path):
     backend = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     for name in ("ai.py", "chatbot.py", "hotel_info.py"):
         shutil.copy(os.path.join(backend, name), tmp_path / name)
+    shutil.copytree(os.path.join(backend, "suhbat"), tmp_path / "suhbat")     # chatbot.py interfeysi suhbat/ paketini ishlatadi
     (tmp_path / ".env").write_text("HF_TOKEN=hf_sinov_token\n", encoding="utf-8")
     env = {k: v for k, v in os.environ.items() if k != "HF_TOKEN"}
     out = subprocess.run([sys.executable, "-c", "import ai; print(ai.HF_TOKEN, ai.ai_enabled())"],
@@ -814,3 +815,31 @@ def test_chat_explains_room_limit_per_guest(client):
     for q in ("Bitta odam nechta xona bron qila oladi?", "Guruh uchun 6 ta xona kerak", "How many rooms can I book?"):
         answer = client.post("/api/ai/chat", json={"messages": [{"role": "user", "content": q}]}).json()["answer"]
         assert "3" in answer and ("resepshn" in answer or "reception" in answer), (q, answer)
+
+
+def test_groq_is_used_first_and_gets_reasoning_budget(monkeypatch):
+    """GROQ_API_KEY bo'lsa so'rov Groq'ga ketadi (HF emas); gpt-oss uchun o'ylashga zaxira joy beriladi."""
+    import ai
+    sent = {}
+
+    class Javob:
+        status_code = 200
+        def raise_for_status(self): pass
+        def json(self): return {"choices": [{"message": {"content": "Salom!"}}]}
+
+    def soxta_post(url, headers, json, timeout):
+        sent.update(url=url, auth=headers["Authorization"], body=json)
+        return Javob()
+
+    monkeypatch.setattr(ai, "GROQ_API_KEY", "gsk_test")
+    monkeypatch.setattr(ai, "HF_TOKEN", "hf_test")
+    monkeypatch.setattr(ai, "_chat_paused_until", 0.0)
+    monkeypatch.setattr(ai.requests, "post", soxta_post)
+    assert ai.ai_enabled() is True
+    assert ai.active_model() == "Groq: openai/gpt-oss-120b"
+    assert ai.ai_chat([{"role": "user", "content": "salom"}], max_tokens=100) == "Salom!"
+    assert sent["url"] == ai.GROQ_URL and sent["auth"] == "Bearer gsk_test"
+    assert sent["body"]["max_tokens"] == 700 and sent["body"]["reasoning_effort"] == "low"
+
+    monkeypatch.setattr(ai, "GROQ_API_KEY", "")          # Groq kaliti yo'q -> Hugging Face
+    assert ai.active_model().startswith("Hugging Face")
