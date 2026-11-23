@@ -839,7 +839,33 @@ def test_groq_is_used_first_and_gets_reasoning_budget(monkeypatch):
     assert ai.active_model() == "Groq: openai/gpt-oss-120b"
     assert ai.ai_chat([{"role": "user", "content": "salom"}], max_tokens=100) == "Salom!"
     assert sent["url"] == ai.GROQ_URL and sent["auth"] == "Bearer gsk_test"
-    assert sent["body"]["max_tokens"] == 700 and sent["body"]["reasoning_effort"] == "low"
+    assert sent["body"]["max_tokens"] == 400 and sent["body"]["reasoning_effort"] == "low"
 
     monkeypatch.setattr(ai, "GROQ_API_KEY", "")          # Groq kaliti yo'q -> Hugging Face
     assert ai.active_model().startswith("Hugging Face")
+
+
+def test_rate_limit_waits_short_and_pauses_briefly(monkeypatch):
+    """429 (daqiqalik limit): qisqa bo'lsa kutib qayta urinadi; uzoq bo'lsa AI 10 daqiqaga emas, ko'pi bilan 1 daqiqaga to'xtaydi."""
+    import ai
+    javoblar = []
+
+    class Javob:
+        def __init__(self, kod, kutish=None):
+            self.status_code, self.headers = kod, ({"retry-after": kutish} if kutish else {})
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise ai.requests.HTTPError(str(self.status_code))
+        def json(self): return {"choices": [{"message": {"content": "Javob"}}]}
+
+    monkeypatch.setattr(ai, "GROQ_API_KEY", "gsk_test")
+    monkeypatch.setattr(ai, "_chat_paused_until", 0.0)
+    monkeypatch.setattr(ai.time, "sleep", lambda s: None)
+    monkeypatch.setattr(ai.requests, "post", lambda *a, **k: javoblar.pop(0))
+
+    javoblar[:] = [Javob(429, "2"), Javob(200)]                # 2 soniya kutib, qayta urinadi
+    assert ai.ai_chat([{"role": "user", "content": "salom"}]) == "Javob"
+
+    javoblar[:] = [Javob(429, "40")]                            # 40 soniya: hozir zaxira, 40 s dan keyin yana AI
+    assert ai.ai_chat([{"role": "user", "content": "salom"}]) is None
+    assert ai._chat_paused_until - ai.time.time() <= 41

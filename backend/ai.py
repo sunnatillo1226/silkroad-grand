@@ -73,15 +73,25 @@ def ai_chat(messages: List[Dict], max_tokens: int = 400, temperature: float = 0.
     if provider["model"].startswith("openai/gpt-oss"):
         # gpt-oss avval ichida "o'ylaydi" va bu ham max_tokens dan sarflanadi: o'ylashni qisqa qilamiz va zaxira joy beramiz
         body["reasoning_effort"] = "low"
-        body["max_tokens"] = max_tokens + 600
+        body["max_tokens"] = max_tokens + 300
     try:
-        resp = requests.post(
-            provider["url"],
-            headers={"Authorization": f"Bearer {provider['key']}"},
-            json=body,
-            timeout=(4, timeout),   # (ulanish uchun 4 s, javob uchun `timeout` s)
-        )
-        if resp.status_code in (402, 429):                 # kredit tugagan yoki limit: 10 daqiqa urinmaymiz (mehmon kutmasin)
+        for urinish in range(2):
+            resp = requests.post(
+                provider["url"],
+                headers={"Authorization": f"Bearer {provider['key']}"},
+                json=body,
+                timeout=(4, timeout),   # (ulanish uchun 4 s, javob uchun `timeout` s)
+            )
+            if resp.status_code != 429:
+                break
+            # Daqiqalik limit (429): xizmat necha soniya kutishni aytadi (Retry-After).
+            kutish = _retry_after(resp)
+            if urinish == 0 and kutish <= 5:               # qisqa bo'lsa — kutib, BIR marta qayta urinamiz
+                time.sleep(kutish)
+                continue
+            _chat_paused_until = time.time() + min(kutish, 60)   # uzoq bo'lsa — shu vaqtgacha zaxira rejim (ko'pi bilan 1 daqiqa)
+            break
+        if resp.status_code == 402:                        # kredit tugagan: 10 daqiqa urinmaymiz (mehmon kutmasin)
             _chat_paused_until = time.time() + 600
         resp.raise_for_status()
         text = resp.json()["choices"][0]["message"]["content"] or ""
@@ -91,6 +101,14 @@ def ai_chat(messages: List[Dict], max_tokens: int = 400, temperature: float = 0.
     except (requests.RequestException, KeyError, IndexError, ValueError) as e:  # tarmoq, kalit, limit, kutilmagan javob
         print(f"[AI] {provider['name']} xatosi: {e}")
         return None
+
+
+def _retry_after(resp) -> float:
+    """429 javobidagi "Retry-After" (soniya). Bo'lmasa yoki noto'g'ri bo'lsa — 20 soniya."""
+    try:
+        return max(0.5, float(resp.headers.get("retry-after", 20)))
+    except (TypeError, ValueError):
+        return 20.0
 
 
 hf_chat = ai_chat      # eski nom (oldingi kod bilan moslik uchun)
