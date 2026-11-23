@@ -22,7 +22,7 @@ Cheklov: `dependencies=[rate_limited("nom")]`; faqat admin uchun `dependencies=[
 
 ## 6. Internetga chiqarish ro'yxati (har safar)
 - [ ] `cd backend && python -m pytest -q` — hammasi o'tdimi (GitHub'da ham avtomatik: `.github/workflows/test.yml`)
-- [ ] Render → Environment: `ADMIN_KEY`, `DATABASE_URL`, `HF_TOKEN` (ixtiyoriy), `ALLOWED_ORIGINS`
+- [ ] Render → Environment: `ADMIN_KEY`, `DATABASE_URL`, `GROQ_API_KEY` (ixtiyoriy), `ALLOWED_ORIGINS`
 - [ ] `frontend/config.js` dagi `API_URL` va `frontend/netlify.toml` dagi Render manzili bir xilmi
 - [ ] Netlify'da saytni oching, Ctrl+F5
 

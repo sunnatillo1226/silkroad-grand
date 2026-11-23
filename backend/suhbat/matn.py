@@ -34,7 +34,8 @@ def detect_lang(text: str) -> str:
                 "room", "rooms", "price", "cost", "much", "breakfast", "parking", "book", "booking", "need", "want",
                 "please", "hello", "hi", "thanks", "thank", "check", "pets", "wifi", "airport", "cancel", "documents"]
     uz_words = ["bormi", "qancha", "qanday", "kerak", "xona", "narx", "nima", "qayerda", "necha", "uchun", "va",
-                "bilan", "mi", "emas", "bor", "yo'q", "iltimos", "salom", "rahmat", "menga", "bizga"]
+                "bilan", "mi", "emas", "bor", "yo'q", "iltimos", "salom", "rahmat", "menga", "bizga",
+                "soat", "nechada", "nechida", "qachon", "bo'ladimi", "mumkinmi", "kerakmi", "beriladimi", "kiradimi"]
     words = re.findall(r"[a-z']+", t)
     en = sum(w in en_words for w in words)
     uz = sum(w in uz_words for w in words)

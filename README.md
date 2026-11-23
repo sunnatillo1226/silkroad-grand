@@ -4,7 +4,7 @@
 
 **Jonli sayt:** https://amor-grand-hotel.netlify.app · **Backend (API):** https://silkroad-grand.onrender.com/api/health · Baza: Neon (PostgreSQL), loyiha `silkroad-grand`.
 
-Mehmonxona xonalarini onlayn bron qilish sayti. Sun'iy intellekt (Hugging Face) 3 joyda ishlaydi.
+Mehmonxona xonalarini onlayn bron qilish sayti. Sun'iy intellekt (Groq orqali ochiq `gpt-oss` modellari) 3 joyda ishlaydi.
 
 ## 1. Loyiha nima qiladi?
 
@@ -20,7 +20,7 @@ Mehmonxona xonalarini onlayn bron qilish sayti. Sun'iy intellekt (Hugging Face) 
 - Xonani bron qilish: har kartada "N ta bo'sh" belgisi, xona oynasida **bandlik kalendari** (4 oy oldinga: yashil — bo'sh, sariq — oz qoldi, qizil — band; kunni bosib sana tanlanadi) va sanani tanlaganda darhol "shu turdan N ta xona bo'sh" xabari
 - **Bitta mehmon cheklovi:** bir xil email yoki hujjat raqami bilan bir xil sanalarga ko'pi bilan 3 ta xona, jami 5 ta faol bron (guruh — resepshn orqali; `.env` da `MAX_XONA_BIR_SANAGA`, `MAX_FAOL_BRON`)
 - Bronni email + bron kodi orqali ko'rish, o'zgartirish (xona turi, sana, mehmonlar soni, telefon) va bekor qilish
-- **AI chat yordamchi:** narx, nonushta, check-in vaqti va boshqa savollarga javob beradi. Ko'p tilli: AI yoqilganda (HF_TOKEN) istalgan tilda javob beradi, jumladan O'rta Osiyo tillari (qozoq, qirg'iz, tojik, turkman, qoraqalpoq, uyg'ur) va xitoy, arab, turk, nemis, fransuz, ispan, koreys, yapon, hind; "qozoq tilida javob ber" deyish kifoya. AI'siz zaxira rejimda to'liq javob uz/ru/en tillarida, qolganlarida shu tilda izoh + rus yoki ingliz tilidagi javob
+- **AI chat yordamchi:** narx, nonushta, check-in vaqti va boshqa savollarga javob beradi. Ko'p tilli: AI yoqilganda (GROQ_API_KEY) istalgan tilda javob beradi, jumladan O'rta Osiyo tillari (qozoq, qirg'iz, tojik, turkman, qoraqalpoq, uyg'ur) va xitoy, arab, turk, nemis, fransuz, ispan, koreys, yapon, hind; "qozoq tilida javob ber" deyish kifoya. AI'siz zaxira rejimda to'liq javob uz/ru/en tillarida, qolganlarida shu tilda izoh + rus yoki ingliz tilidagi javob
 - Sharh qoldirish — **AI sharh ijobiy yoki salbiy ekanini avtomatik aniqlaydi**
 
 **Real hayotga yaqin qoidalar:** bron kodi (`SR-2026-00001`), shu turdagi barcha xonalar band bo'lsa bron qilib bo'lmaydi (lekin bir mehmon chiqqan kuni ikkinchisi kirishi mumkin), eng ko'pi 30 kecha, eng ko'pi 1 yil oldin, sig'imdan ko'p mehmon mumkin emas, bitta mehmon bir xil sanalarga ko'pi bilan 3 ta xona (emailni almashtirsa ham hujjat raqami bo'yicha taniladi).
@@ -50,7 +50,7 @@ Mehmonxona xonalarini onlayn bron qilish sayti. Sun'iy intellekt (Hugging Face) 
 | Sayt (frontend) | HTML + CSS + JavaScript | **Netlify** |
 | Server (backend) | Python **FastAPI** | **Render** |
 | Baza | SQLAlchemy orqali: lokalda **SQLite**, bulutda **PostgreSQL** | **Neon** |
-| Sun'iy intellekt | **Hugging Face** Inference API (model: `Qwen/Qwen3-8B`) | Hugging Face |
+| Sun'iy intellekt | **Groq** API, OpenAI'ning ochiq modellari `gpt-oss-120b` va `gpt-oss-20b` (zaxira sifatida Hugging Face ham qo'llab-quvvatlanadi) | Groq |
 
 Frontend va backend alohida joylarda turadi. Ular bir-biri bilan `fetch` orqali JSON almashadi (REST API).
 
@@ -65,8 +65,9 @@ silkroad-grand/
 │   ├── models.py            ← baza jadvallari (Room, Booking, Review)
 │   ├── schemas.py           ← kiruvchi/chiquvchi ma'lumot shakli va tekshiruvi (Pydantic)
 │   ├── services.py          ← qoidalar: band-bo'shligini tekshirish, narx hisoblash, xonalarni baholash
-│   ├── ai.py                ← AI: Hugging Face chat, matndan filtr ajratish, sharh kayfiyati (+ zaxira rejim)
-│   ├── chatbot.py           ← suhbat mexanizmi: til aniqlash, mavzu ballari, xona haqida javob, takliflar
+│   ├── ai.py                ← AI: Groq (yoki Hugging Face) chat, matndan filtr ajratish, sharh kayfiyati (+ zaxira rejim)
+│   ├── chatbot.py           ← suhbat modulining INTERFEYSI (boshqa fayllar faqat shu orqali murojaat qiladi)
+│   ├── suhbat/              ← suhbat mexanizmi, 7 modul: matn, tillar, xonalar, mavzular, tahlil, rasmlar, javob
 │   ├── hotel_info.py        ← mehmonxona profili: bino, joylashuv, qulayliklar, hujjatlar (sayt va AI shundan oladi)
 │   ├── seed.py              ← 8 xona turi (jami 84 xona) va 6 ta sharh
 │   ├── sozlamalar.py        ← barcha sozlamalar bir joyda (.env dan)
@@ -74,7 +75,7 @@ silkroad-grand/
 │   ├── baza_tayyorlash.py   ← server yonganda: jadvallarni yaratish, boshlang'ich ma'lumot
 │   ├── database.py          ← bazaga ulanish
 │   ├── umumiy.py            ← bron kodi, bronni email + kod bilan topish
-│   ├── tests/               ← avtomatik testlar (pytest, 74 ta)
+│   ├── tests/               ← avtomatik testlar (pytest, 77 ta)
 │   ├── benchmark.py         ← tezlikni o'lchash skripti
 │   ├── requirements.txt, requirements-dev.txt, Procfile, .env.example
 └── frontend/                ← sayt qismi
@@ -82,7 +83,7 @@ silkroad-grand/
     │   suratlar.html, manzil.html, qoidalar.html, bronlarim.html, admin.html, 404.html   ← sahifalar
     ├── style.css            ← butun saytning ko'rinishi (ranglar, sahifalar, telefon/planshet moslashuvi)
     ├── js/
-    │   ├── umumiy.js        ← hamma sahifada: backend bilan aloqa (api), menyu, AI chat, pastki qism
+    │   ├── umumiy/          ← hamma sahifada ishlaydigan 4 modul: yordamchi.js, aloqa.js (api), sahifa.js (menyu, pastki qism), chat.js
     │   ├── xona.js          ← xona kartasi va xona oynasi: suratlar, bron formasi, sharhlar
     │   └── bosh.js, xonalar.js, bino.js, ... ← har sahifaning o'z fayli (nomi sahifa nomi bilan bir xil)
     ├── img/                 ← suratlar mavzu bo'yicha papkalarda: bino, lobbi, xonalar, hammom, restoran...
@@ -93,7 +94,7 @@ silkroad-grand/
 ```
 
 **`docs/`** papkasi — "Dasturiy injiniringga kirish" fani uchun hujjatlar:
-`01-talablar.md` (SRS, jarayon modeli, xavflar) · `02-loyihalash.md` (arxitektura, use-case, ER, ketma-ketlik) · `03-test-hisoboti.md` · `04-samaradorlik-hisoboti.md` · `05-mehmonxona-standartlari.md` (xona turlari, standartlar, hujjatlar) · `06-fayllar-xaritasi.md` · `07-kengaytirish-qollanma.md`
+`01-talablar.md` (SRS, jarayon modeli, xavflar) · `02-loyihalash.md` (arxitektura, use-case, ER, ketma-ketlik) · `03-test-hisoboti.md` · `04-samaradorlik-hisoboti.md` · `05-mehmonxona-standartlari.md` (xona turlari, standartlar, hujjatlar) · `06-fayllar-xaritasi.md` · `07-kengaytirish-qollanma.md` · `08-modullar.md` (modul fayllari, interfeys, qo'shimcha obyektlar)
 
 ## 4. Lokal kompyuterda ishga tushirish
 
@@ -117,18 +118,19 @@ python -m http.server 5500
 Brauzerda oching: `http://localhost:5500`
 
 **Haqiqiy AI'ni yoqish (ixtiyoriy):**
-1. https://huggingface.co/settings/tokens da yangi token yarating (ruxsat: *Make calls to Inference Providers*).
-2. `backend/.env.example` faylini `.env` deb nusxalang va `HF_TOKEN=` dan keyin tokenni yozing.
+1. https://console.groq.com/keys da bepul kalit yarating (karta shart emas).
+2. `backend/.env.example` faylini `.env` deb nusxalang va `GROQ_API_KEY=` dan keyin kalitni yozing.
+   (Hugging Face PRO akkaunti bo'lsa, uning o'rniga `HF_TOKEN` ham ishlaydi.)
 3. Serverni qayta ishga tushiring. Sayt pastida "AI faol" yozuvi chiqadi.
 
-Token bo'lmasa ham sayt to'liq ishlaydi: AI o'rniga oddiy qoidalarga asoslangan **zaxira rejim** ishlaydi (chatda javob tagida "tayyor javob" yoziladi).
+Kalit bo'lmasa yoki bepul limit tugasa ham sayt to'liq ishlaydi: AI o'rniga oddiy qoidalarga asoslangan **zaxira rejim** ishlaydi (chatda javob tagida "tayyor javob" yoziladi).
 
 ## 5. Testlar va tezlik
 
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-pytest -v              # 74 ta avtomatik test
+pytest -v              # 77 ta avtomatik test
 python benchmark.py    # tezlik o'lchovi (150 xona, 3000 bron)
 ```
 Sayt testi haqiqiy brauzerda (backend va sayt lokal ishlab turganda):
@@ -147,7 +149,7 @@ Tezlik uchun: ko'p so'rov bittaga birlashtirilgan (N+1 muammosi yo'q — `servic
 1. Loyihani GitHub'ga yuklang (`.env` va `hotel.db` `.gitignore` da, yuklanmaydi).
 2. neon.tech → yangi loyiha yarating, *Connect* oynasidan `postgresql://...` manzilini nusxalang (bu `DATABASE_URL`).
 3. render.com → *New → Web Service* → GitHub repo'ni tanlang. **Root Directory = `backend`**, Build Command: `pip install -r requirements.txt`, Start Command: `uvicorn main:app --host 0.0.0.0 --port $PORT`, tarif: *Free*.
-4. *Environment* bo'limiga qo'shing: `DATABASE_URL` (Neon'dan), `ADMIN_KEY` (o'zingiz o'ylab topgan uzun parol), `PYTHON_VERSION=3.12.7`, `HF_TOKEN` (ixtiyoriy, AI uchun), `ALLOWED_ORIGINS` (Netlify manzili).
+4. *Environment* bo'limiga qo'shing: `DATABASE_URL` (Neon'dan), `ADMIN_KEY` (o'zingiz o'ylab topgan uzun parol), `PYTHON_VERSION=3.12.7`, `GROQ_API_KEY` (ixtiyoriy, AI uchun), `ALLOWED_ORIGINS` (Netlify manzili).
 5. Deploy tugagach manzil chiqadi: `https://<nom>.onrender.com`. `/api/health` ni ochib tekshiring. (Bepul tarifda server 15 daqiqa ishlatilmasa uxlaydi, birinchi so'rov ~50 soniya kutadi.)
 
 **Google'da chiqishi uchun (SEO)**
@@ -176,10 +178,10 @@ Har xona turidan bir nechta bor (`quantity`). `services.py` → `peak_occupancy`
 3. `analyze_sentiment` — sharh kayfiyatini aniqlaydi (ijobiy / neytral / salbiy), admin panelda statistika chiqadi.
 
 **AI ishlamay qolsa-chi?**
-`hf_chat` xato bo'lsa `None` qaytaradi, dastur esa `chatbot.py` ga o'tadi: u tilni aniqlaydi (o'zbek/rus/ingliz), savol mavzusini ball bilan tanlaydi, xona nomi aytilsa shu xona haqida javob beradi, "va qavati?" kabi qisqa savolda oldingi xonani eslaydi, "2 kishi, 100$ gacha" kabi talabda xona tavsiya qiladi va har javobdan keyin 3 ta keyingi savol tugmasini qaytaradi. Pasport/karta raqami yozilsa, uni AI'ga yubormaydi va ogohlantiradi. Sayt hech qachon AI sababli to'xtamaydi.
+`ai_chat` avval `gpt-oss-120b` ga so'rov yuboradi; u daqiqalik limitga urilsa (429), `gpt-oss-20b` ga o'tadi. Ikkalasi ham ishlamasa `None` qaytaradi, dastur esa `chatbot.py` (suhbat moduli) ga o'tadi: u tilni aniqlaydi (o'zbek/rus/ingliz), savol mavzusini ball bilan tanlaydi, xona nomi aytilsa shu xona haqida javob beradi, "va qavati?" kabi qisqa savolda oldingi xonani eslaydi, "2 kishi, 100$ gacha" kabi talabda xona tavsiya qiladi va har javobdan keyin 3 ta keyingi savol tugmasini qaytaradi. Pasport/karta raqami yozilsa, uni AI'ga yubormaydi va ogohlantiradi. Sayt hech qachon AI sababli to'xtamaydi.
 
 **Frontend backend bilan qanday gaplashadi?**
-`js/umumiy.js` dagi `api()` funksiyasi `fetch` bilan backendga so'rov yuboradi, backend JSON qaytaradi. Backend manzili `config.js` da turadi. Har sahifa o'z faylida (`js/xonalar.js`, `js/bino.js`...) shu `api()` dan foydalanadi.
+`js/umumiy/aloqa.js` dagi `api()` funksiyasi `fetch` bilan backendga so'rov yuboradi, backend JSON qaytaradi. Backend manzili `config.js` da turadi. Har sahifa o'z faylida (`js/xonalar.js`, `js/bino.js`...) shu `api()` dan foydalanadi.
 
 **Xavfsizlik qanday?**
 - Kiruvchi ma'lumot Pydantic bilan tekshiriladi (email shakli, sana, mehmonlar soni, reyting 1–5).

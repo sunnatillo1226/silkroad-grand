@@ -9,7 +9,7 @@ flowchart LR
     U[Mehmon / Admin<br/>brauzer] -->|HTTPS, JSON| F[Frontend<br/>HTML + CSS + JS<br/>Netlify]
     F -->|fetch /api/...| B[Backend<br/>Python FastAPI<br/>Render]
     B -->|SQLAlchemy| D[(Baza<br/>PostgreSQL / SQLite)]
-    B -->|HTTPS| H[Hugging Face<br/>AI modeli]
+    B -->|HTTPS| H[Groq<br/>AI modeli]
     H -.->|xato yoki sekin bo'lsa| Z[Zaxira rejim<br/>qoidalar asosida]
     B --- Z
 ```
@@ -39,7 +39,7 @@ flowchart TD
 flowchart LR
     G([Mehmon])
     A([Admin])
-    AI([Hugging Face AI])
+    AI([Groq AI])
 
     G --- UC1(Xonalarni ko'rish va qidirish)
     G --- UC2(AI bilan qidirish)
@@ -142,7 +142,7 @@ sequenceDiagram
     participant F as Frontend
     participant B as Backend
     participant A as ai.py
-    participant H as Hugging Face
+    participant H as Groq AI
 
     M->>F: "Oilam bilan 4 kishi, balkonli, 160$ gacha"
     F->>B: POST /api/ai/recommend

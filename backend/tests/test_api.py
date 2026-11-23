@@ -880,3 +880,11 @@ def test_rate_limit_switches_to_next_model(monkeypatch):
     javoblar[:] = [Javob(429, "500")]                           # b ham limitda -> zaxira; dam olish 60 s dan oshmaydi
     assert ai.ai_chat([{"role": "user", "content": "salom"}]) is None
     assert ai._model_paused_until["model-b"] - ai.time.time() <= 61
+
+
+def test_uzbek_question_with_english_word_stays_uzbek():
+    """"Check-in soat nechada?" — inglizcha so'z bo'lsa ham savol o'zbekcha: takliflar ham o'zbekcha bo'lishi kerak."""
+    from suhbat.matn import detect_lang
+    assert detect_lang("Check-in soat nechada?") == "uz"
+    assert detect_lang("Wi-Fi bepulmi, parking bormi?") == "uz"
+    assert detect_lang("What time is check-in?") == "en"

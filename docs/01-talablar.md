@@ -18,7 +18,7 @@ Mehmonlar mehmonxona xonalarini onlayn, tez va qulay bron qilishi uchun veb-tizi
 ## 1.3. Foydalanuvchilar (aktorlar)
 - **Mehmon** — xona qidiradi, bron qiladi, bekor qiladi, sharh yozadi, chatdan foydalanadi.
 - **Admin** — statistika va barcha bronlarni ko'radi.
-- **Tashqi tizim: Hugging Face** — AI javoblarini beradi.
+- **Tashqi tizim: Groq (AI xizmati)** — AI javoblarini beradi (`gpt-oss` modellari).
 
 ## 1.4. Funksional talablar
 | Kod | Talab |

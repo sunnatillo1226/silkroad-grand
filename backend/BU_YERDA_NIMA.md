@@ -14,7 +14,16 @@ backend/
 ├── schemas.py              ← so'rov/javob shakllari va tekshiruvlar (hujjat raqami, telefon, er-xotin qoidasi)
 ├── hotel_info.py           ← mehmonxona haqida barcha ma'lumot (bino, qavatlar, hujjatlar, qoidalar, galereya)
 ├── seed.py                 ← 8 xona turi (84 xona) va namunaviy sharhlar
-├── ai.py, chatbot.py       ← sun'iy intellekt (Hugging Face) va zaxira rejim
+├── ai.py                   ← sun'iy intellekt: Groq (gpt-oss-120b -> gpt-oss-20b) yoki Hugging Face; ishlamasa zaxira rejim
+├── chatbot.py              ← suhbat modulining INTERFEYSI: tashqariga faqat reply(), suggestions_for(), photo_images() ...
+├── suhbat/                 ← suhbat mexanizmi (AI'siz ham javob beradi), 7 modul:
+│   ├── matn.py               matnni normallashtirish, so'z qidirish, tilni aniqlash
+│   ├── tillar.py             ko'p tillilik, til almashtirish buyrug'i
+│   ├── xonalar.py            savoldan xona nomini topish
+│   ├── mavzular.py           MA'LUMOT: mavzular, tayyor javoblar, takliflar
+│   ├── tahlil.py             mavzuga ball berish, xona tavsiya qilish
+│   ├── rasmlar.py            rasm so'ralgan savollar
+│   └── javob.py              yakuniy javobni tanlash (asosiy mantiq)
 ├── sozlamalar.py           ← sozlamalar va chegaralar bir joyda (.env dan o'qiladi)
 ├── himoya.py               ← admin kaliti, tezlik cheklovi, qo'sh bronga qarshi qulf
 ├── umumiy.py               ← bron kodi (SR-2026-00001), bronni email + kod bilan topish
@@ -45,7 +54,9 @@ Brauzer: POST /api/bookings
 | bazaga yangi ustun | `models.py` + `baza_tayyorlash.py` ga `ALTER TABLE` qatori |
 | bron qoidalari (30 kecha, 1 yil) | `sozlamalar.py` |
 | so'rovlar chegarasi, admin paroli | `sozlamalar.py` / `.env` |
-| AI nimani tushunishi | `ai.py`, `chatbot.py` |
+| AI xizmati, modeli, kaliti | `ai.py` (+ Render'da `GROQ_API_KEY`) |
+| AI'siz javoblar (tayyor matnlar) | `suhbat/mavzular.py` |
+| tilni aniqlash | `suhbat/matn.py`, `suhbat/tillar.py` |
 
 ## Ishga tushirish va test
 
@@ -54,5 +65,5 @@ cd backend
 pip install -r requirements.txt
 uvicorn main:app --reload          # http://127.0.0.1:8000/docs
 pip install -r requirements-dev.txt
-python -m pytest -q                # 74 test
+python -m pytest -q                # 77 test
 ```
