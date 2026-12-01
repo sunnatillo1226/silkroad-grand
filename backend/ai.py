@@ -185,13 +185,17 @@ def chat_answer(messages: List[Dict], rooms: list) -> Tuple[str, str, List[str]]
         # Model ba'zan (masalan, moliyaviy savolda) "I'm sorry, but I can't help with that." deb inglizcha rad etadi.
         # Savol o'zbek yoki rus tilida bo'lsa — o'sha tildagi tayyor muloyim javobni beramiz.
         return fallback_text, "fallback", suggestions
-    if answer and detect_lang(last_user) == "ru" and detect_lang(answer) != "ru":
-        # Ruscha savolga model o'zbekcha/inglizcha javob bersa (kirill harflari kam) — tayyor ruscha javob.
+    if answer and detect_lang(last_user) == "ru" and (detect_lang(answer) != "ru" or UZBEK_KIRILL.search(answer)):
+        # Ruscha savolga model o'zbekcha/inglizcha javob bersa — tayyor ruscha javob.
+        # O'zbek kirill yozuvi ham ushlanadi: ў, қ, ғ, ҳ harflari rus tilida yo'q.
         return fallback_text, "fallback", suggestions
     if answer:
         return answer, "ai", suggestions
     return fallback_text, "fallback", suggestions
 
+
+# O'zbek kirill yozuvidagi, rus tilida bo'lmagan harflar
+UZBEK_KIRILL = re.compile("[ўқғҳЎҚҒҲ]")
 
 # Modelning tayyor inglizcha rad iboralari ("I'm sorry, but I can't help with that.")
 ENGLISH_REFUSAL = re.compile(

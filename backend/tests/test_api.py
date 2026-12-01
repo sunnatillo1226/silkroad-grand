@@ -945,6 +945,10 @@ def test_russian_question_gets_russian_answer(client, monkeypatch):
     monkeypatch.setattr(ai, "ai_chat", lambda *a, **k: "Uzr, bu savol mehmonxona mavzusiga tegishli emas.")
     r = client.post("/api/ai/chat", json={"messages": [{"role": "user", "content": "Стоит ли купить биткоин?"}]}).json()
     assert r["source"] == "fallback" and any("Ѐ" <= c <= "ӿ" for c in r["answer"])
+    # O'zbek kirill yozuvidagi javob ham ruscha emas (jonli saytda shunday javob kelgan edi)
+    monkeypatch.setattr(ai, "ai_chat", lambda *a, **k: "Увы, бу саволимизга жавоб бериш имконим йўқ, чунки биз фақат мехмонхона хизматлари бўйича ёрдам берамиз.")
+    r = client.post("/api/ai/chat", json={"messages": [{"role": "user", "content": "Стоит ли купить биткоин?"}]}).json()
+    assert r["source"] == "fallback" and "ў" not in r["answer"] and "қ" not in r["answer"]
     monkeypatch.setattr(ai, "ai_chat", lambda *a, **k: "Завтрак (шведский стол) с 07:00 до 10:30, Wi-Fi бесплатный.")
     r = client.post("/api/ai/chat", json={"messages": [{"role": "user", "content": "Есть ли завтрак?"}]}).json()
     assert r["source"] == "ai" and r["answer"].startswith("Завтрак")
