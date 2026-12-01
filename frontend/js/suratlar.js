@@ -11,7 +11,7 @@ function bolimniKorsat(bolim) {
   joriyRoyxat = galereya.filter((g) => g.group === bolim);
   $("galereya").innerHTML = joriyRoyxat.map((g, i) => `
     <button type="button" data-i="${i}" aria-label="${esc(g.caption)}: katta ko'rish">
-      <img src="${esc(g.src)}" alt="" width="600" height="400" loading="lazy"><span>${esc(g.caption)}</span>
+      <img src="${esc(kichikSurat(g.src))}" alt="" width="600" height="400" loading="lazy"><span>${esc(g.caption)}</span>
     </button>`).join("");
 }
 

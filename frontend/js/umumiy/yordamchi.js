@@ -24,6 +24,11 @@ const IKONLAR = {
 };
 const ikon = (nom) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IKONLAR[nom] || ""}</svg>`;
 
+// Kichik surat (kartochkalar uchun): "img/x.jpg" -> "img/x.jpg?w=640".
+// Internetda (Netlify) netlify.toml dagi qoida uni 640px kenglikka kichraytirib, WebP qilib beradi (~3-4 marta yengil).
+// Kompyuterda ?w= e'tiborsiz qoladi va asl surat ochiladi — hech narsa buzilmaydi.
+const kichikSurat = (src, kenglik = 640) => (/^\/?img\/.+\.jpe?g$/i.test(src || "") ? `${src}?w=${kenglik}` : src);
+
 // Sanalar: "2026-10-29" ko'rinishida (mahalliy vaqt bo'yicha, UTC siljishisiz)
 const isoSana = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const kunQosh = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };

@@ -23,6 +23,7 @@ from dotenv import load_dotenv
 
 import chatbot
 import hotel_info
+from suhbat.matn import detect_lang, normalize
 
 # .env faylini SHU YERDA, tokenlarni o'qishdan OLDIN yuklaymiz. (main.py bu faylni database.py dan oldin import qiladi,
 # shuning uchun .env ni faqat database.py yuklasa, HF_TOKEN bo'sh qolardi va AI hech qachon yoqilmasdi.)
@@ -180,9 +181,23 @@ def chat_answer(messages: List[Dict], rooms: list) -> Tuple[str, str, List[str]]
         return fallback_text, "fallback", suggestions
     history = [{"role": m["role"], "content": m["content"]} for m in messages[-8:]]
     answer = ai_chat([{"role": "system", "content": build_system_prompt(rooms)}] + history, max_tokens=350)
+    if answer and is_english_refusal(answer) and detect_lang(last_user) != "en":
+        # Model ba'zan (masalan, moliyaviy savolda) "I'm sorry, but I can't help with that." deb inglizcha rad etadi.
+        # Savol o'zbek yoki rus tilida bo'lsa — o'sha tildagi tayyor muloyim javobni beramiz.
+        return fallback_text, "fallback", suggestions
     if answer:
         return answer, "ai", suggestions
     return fallback_text, "fallback", suggestions
+
+
+# Modelning tayyor inglizcha rad iboralari ("I'm sorry, but I can't help with that.")
+ENGLISH_REFUSAL = re.compile(
+    r"^\W*(i'?m sorry|i am sorry|sorry,? but|i can'?t|i cannot|i'?m (not able|unable)|i am (not able|unable))\b")
+
+
+def is_english_refusal(answer: str) -> bool:
+    """Javob inglizcha rad iborasi bilan boshlanadimi (apostrofning har xil turlari ham hisobga olinadi)."""
+    return bool(ENGLISH_REFUSAL.search(normalize(answer)))
 
 
 # ---------------------------------------------------------------------------

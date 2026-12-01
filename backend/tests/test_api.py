@@ -915,3 +915,25 @@ def test_ai_recommend_uses_same_date_rules(client):
     r = client.post("/api/ai/recommend", json={"text": "2 kishi", "check_in": str(bugun - timedelta(days=2)), "check_out": str(bugun)})
     assert r.status_code == 400
     assert client.post("/api/ai/recommend", json={"text": "2 kishi", "check_in": d(10), "check_out": d(45)}).status_code == 400
+
+
+def test_english_ai_refusal_replaced_with_question_language(client, monkeypatch):
+    """Model o'zbekcha/ruscha savolga inglizcha rad javob bersa, o'sha tildagi tayyor muloyim javob qaytadi."""
+    import ai
+    monkeypatch.setattr(ai, "ai_chat", lambda *a, **k: "I’m sorry, but I can’t help with that.")
+    uz = client.post("/api/ai/chat", json={"messages": [{"role": "user", "content": "Bitcoin sotib olsam bo'ladimi?"}]}).json()
+    assert uz["source"] == "fallback" and "sorry" not in uz["answer"].lower() and "mehmonxona" in uz["answer"]
+    ru = client.post("/api/ai/chat", json={"messages": [{"role": "user", "content": "Стоит ли купить биткоин?"}]}).json()
+    assert ru["source"] == "fallback" and "sorry" not in ru["answer"].lower()
+    # Inglizcha savolga inglizcha javob — o'zgarmaydi
+    en = client.post("/api/ai/chat", json={"messages": [{"role": "user", "content": "What is the best crypto to buy?"}]}).json()
+    assert en["source"] == "ai"
+
+
+def test_normal_ai_answer_is_not_treated_as_refusal(monkeypatch):
+    import ai
+    assert ai.is_english_refusal("I'm sorry, but I can't help with that.")
+    assert ai.is_english_refusal("Sorry, but I cannot assist with that request.")
+    assert not ai.is_english_refusal("Salom! Ha, nonushta xona narxiga kiritilgan.")
+    assert not ai.is_english_refusal("Check-in soat 14:00 dan, check-out 12:00 gacha.")
+    assert not ai.is_english_refusal("Kechirasiz, bu savol mehmonxona mavzusiga kirmaydi.")

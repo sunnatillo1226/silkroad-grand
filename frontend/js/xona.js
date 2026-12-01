@@ -29,7 +29,7 @@ function xonaKarta(x) {
   return `
     <article class="xona ${x.remaining === 0 ? "band-xona" : ""}">
       <div class="xona-surat">
-        ${x.image_url ? `<img src="${esc(x.image_url)}" alt="" width="800" height="600" loading="lazy">` : ""}
+        ${x.image_url ? `<img src="${esc(kichikSurat(x.image_url))}" alt="" width="800" height="600" loading="lazy">` : ""}
         ${bandlikBelgisi(x)}
       </div>
       <div class="xona-tana">
@@ -99,7 +99,7 @@ async function xonaOynasi(x) {
     <div class="oyna-galereya">
       <figure class="oyna-asosiy"><img id="oynaSurat" src="${esc(suratlar[0].src)}" alt="${esc(suratlar[0].caption)}" width="1200" height="750"><figcaption id="oynaSuratIzoh">${esc(suratlar[0].caption)}</figcaption></figure>
       ${suratlar.length > 1 ? `<div class="oyna-kichik" id="oynaKichik" role="group" aria-label="Xona suratlari">${suratlar.map((s, i) =>
-        `<button type="button" data-i="${i}" aria-pressed="${i === 0}" aria-label="${esc(s.caption)}"><img src="${esc(s.src)}" alt=""></button>`).join("")}</div>` : ""}
+        `<button type="button" data-i="${i}" aria-pressed="${i === 0}" aria-label="${esc(s.caption)}"><img src="${esc(kichikSurat(s.src, 240))}" alt=""></button>`).join("")}</div>` : ""}
     </div>` : ""}
     <div class="oyna-ichi">
       <div>

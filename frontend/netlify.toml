@@ -7,6 +7,15 @@
   # Shuning uchun ikkalasi teng bo'lsa — har ehtimolga qarshi build qilamiz.
   ignore = "[ \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" ] && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
 
+# Kichik suratlar: "img/x.jpg?w=640" so'rovini Netlify Image CDN 640px kenglikka kichraytirib, WebP qilib beradi.
+# ?w= bo'lmasa qoida ishlamaydi va asl surat beriladi (katta ko'rish oynasi, ulashish surati).
+[[redirects]]
+  from = "/img/*"
+  query = { w = ":w" }
+  to = "/.netlify/images?url=/img/:splat&w=:w&q=78"
+  status = 200
+  force = true
+
 # Rejali funksiyalar papkasi: uygotish.mjs Render'dagi serverni kunduzi uxlatmaydi (har 10 daqiqada /api/health).
 [functions]
   directory = "funksiyalar"
@@ -22,6 +31,12 @@
   for = "/*.js"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# Suratlar kam o'zgaradi: brauzer ularni 7 kun saqlaydi (qayta kirganda serverdan qayta so'ralmaydi).
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
 
 # Xavfsizlik sarlavhalari
 [[headers]]
