@@ -7,6 +7,10 @@
   # Shuning uchun ikkalasi teng bo'lsa — har ehtimolga qarshi build qilamiz.
   ignore = "[ \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" ] && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
 
+# Rejali funksiyalar papkasi: uygotish.mjs Render'dagi serverni kunduzi uxlatmaydi (har 10 daqiqada /api/health).
+[functions]
+  directory = "funksiyalar"
+
 # CSS/JS har safar serverdan o'zgargan-o'zgarmaganini so'raydi (o'zgarmasa 304, tez ochiladi).
 # Shunda yangilangan saytni ko'rishda eski fayl keshda qolib, sayt buzilmaydi.
 [[headers]]

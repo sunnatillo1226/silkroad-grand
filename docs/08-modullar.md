@@ -6,7 +6,7 @@ Dastur bitta katta fayl emas. U vazifasi bo'yicha ajratilgan qismlardan iborat:
 |---|---|---|
 | **Loyiha (asosiy) fayli** | Butun dasturni ishga tushiradi | `main.py` (ildizda), `backend/main.py` |
 | **Modul fayllari** | Dasturning mantiqi. Har modul bitta ishni bajaradi | Backend'da 26 ta `.py`, frontend'da 15 ta `.js` |
-| **Interfeys** | Foydalanuvchi ko'radigan qism va modullar bir-biri bilan gaplashadigan "eshiklar" | 11 ta HTML sahifa + `style.css`; 14 ta API manzili; `chatbot.py`, `aloqa.js` kabi interfeys fayllari |
+| **Interfeys** | Foydalanuvchi ko'radigan qism va modullar bir-biri bilan gaplashadigan "eshiklar" | 11 ta HTML sahifa + `style.css`; 15 ta API manzili; `chatbot.py`, `aloqa.js` kabi interfeys fayllari |
 | **Qo'shimcha obyektlar** | Kod emas, lekin dastur ishlashi uchun kerak | 63 ta rasm, sozlama fayllari, baza, testlar, hujjatlar |
 
 ---
