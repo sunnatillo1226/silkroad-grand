@@ -24,7 +24,7 @@ Ustoz "bu qism qayerda?" deb so'rasa, shu jadvaldan toping. Har bir faylning yuq
 | `database.py` | Bazaga ulanish (SQLite lokal, PostgreSQL bulutda (Neon)) | "Baza qaysi? — shu yerda almashadi" |
 | `benchmark.py` | Tezlik o'lchash (150 xona, 3000 bron) | "Tezlikni shunday o'lchadik" |
 | `BU_YERDA_NIMA.md` | Backend xaritasi (yangi odam uchun) | |
-| `tests/` | `conftest.py` (toza vaqtinchalik baza) va `test_api.py` (77 test) | "Tizim ishlashini shunday tekshirdik" |
+| `tests/` | `conftest.py` (toza vaqtinchalik baza) va `test_api.py` (84 test) | "Tizim ishlashini shunday tekshirdik" |
 | `requirements.txt`, `requirements-dev.txt`, `Procfile`, `.env.example` | Kutubxonalar, Render ishga tushirish buyrug'i, maxfiy sozlamalar namunasi | "Parollar kodda emas" |
 
 ## Frontend (`frontend/`) — sayt, HTML + CSS + JavaScript
@@ -41,14 +41,15 @@ Ustoz "bu qism qayerda?" deb so'rasa, shu jadvaldan toping. Har bir faylning yuq
 | `bronlarim.html` + `js/bronlarim.js` | Bronni ko'rish, o'zgartirish, bekor qilish |
 | `admin.html` + `js/admin.js` | Admin panel |
 | `404.html` | "Sahifa topilmadi" |
-| `js/umumiy/yordamchi.js` | Hamma sahifada: `$`, `esc`, belgilar, sana funksiyalari |
+| `js/umumiy/yordamchi.js` | Hamma sahifada: `$`, `esc`, belgilar, sana funksiyalari, `kichikSurat()` (kartochka uchun kichik surat) |
 | `js/umumiy/aloqa.js` | Hamma sahifada: `api()` (backend bilan aloqa), xonalar ro'yxati, "server uyg'onmoqda" belgisi |
 | `js/umumiy/sahifa.js` | Hamma sahifada: menyu, "tepaga" tugmasi, pastki qism, AI holati |
 | `js/umumiy/chat.js` | Hamma sahifada: AI chat oynasi |
 | `js/xona.js` | Xona kartasi va xona oynasi: suratlar, bron formasi (tekshiruv, narx), sharhlar |
 | `style.css` | Butun saytning ko'rinishi (ranglar, sahifalar, telefon/planshet moslashuvi) |
 | `config.js` | Backend manzili (deploydan keyin shu yer o'zgaradi) |
-| `netlify.toml` | Netlify sozlamasi: kesh va xavfsizlik sarlavhalari |
+| `netlify.toml` | Netlify sozlamasi: kesh, xavfsizlik sarlavhalari, kichik suratlar qoidasi (`?w=` → Image CDN, WebP) |
+| `funksiyalar/uygotish.mjs` | Netlify rejali funksiyasi: har 10 daqiqada (07:00–23:00) Render serverini uyg'otib turadi |
 | `robots.txt`, `sitemap.xml` | Qidiruv tizimlari uchun |
 | `img/` | Suratlar mavzu bo'yicha papkalarda: `bino/`, `lobbi/`, `yolak/`, `restoran/`, `zallar/`, `xonalar/`, `hammom/`, `balkon/`, `xiyobon/` ... |
 | `tests/sayt_testi.js` | Sayt testi haqiqiy brauzerda (Playwright): 3 o'lcham, 140+ tekshiruv |

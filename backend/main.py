@@ -49,7 +49,17 @@ async def add_process_time(request, call_next):
     start = time.perf_counter()
     response = await call_next(request)
     response.headers["X-Process-Time"] = f"{(time.perf_counter() - start) * 1000:.1f}ms"
+    # Xavfsizlik sarlavhalari (sayt uchun ham netlify.toml da xuddi shunday bor)
+    response.headers.update(XAVFSIZLIK_SARLAVHALARI)
     return response
+
+
+XAVFSIZLIK_SARLAVHALARI = {
+    "X-Content-Type-Options": "nosniff",                  # brauzer javob turini "taxmin qilmaydi"
+    "X-Frame-Options": "DENY",                            # API'ni begona sahifa ichiga (iframe) qo'yib bo'lmaydi
+    "Referrer-Policy": "no-referrer",
+    "Strict-Transport-Security": "max-age=31536000",      # faqat https (lokalda brauzer buni e'tiborsiz qoldiradi)
+}
 
 
 @app.get("/api/health")

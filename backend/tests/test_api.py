@@ -937,3 +937,22 @@ def test_normal_ai_answer_is_not_treated_as_refusal(monkeypatch):
     assert not ai.is_english_refusal("Salom! Ha, nonushta xona narxiga kiritilgan.")
     assert not ai.is_english_refusal("Check-in soat 14:00 dan, check-out 12:00 gacha.")
     assert not ai.is_english_refusal("Kechirasiz, bu savol mehmonxona mavzusiga kirmaydi.")
+
+
+def test_russian_question_gets_russian_answer(client, monkeypatch):
+    """Ruscha savolga AI o'zbekcha javob bersa, tayyor ruscha javob qaytadi; ruscha AI javobi o'zgarmaydi."""
+    import ai
+    monkeypatch.setattr(ai, "ai_chat", lambda *a, **k: "Uzr, bu savol mehmonxona mavzusiga tegishli emas.")
+    r = client.post("/api/ai/chat", json={"messages": [{"role": "user", "content": "Стоит ли купить биткоин?"}]}).json()
+    assert r["source"] == "fallback" and any("Ѐ" <= c <= "ӿ" for c in r["answer"])
+    monkeypatch.setattr(ai, "ai_chat", lambda *a, **k: "Завтрак (шведский стол) с 07:00 до 10:30, Wi-Fi бесплатный.")
+    r = client.post("/api/ai/chat", json={"messages": [{"role": "user", "content": "Есть ли завтрак?"}]}).json()
+    assert r["source"] == "ai" and r["answer"].startswith("Завтрак")
+
+
+def test_api_security_headers(client):
+    r = client.get("/api/rooms")
+    assert r.headers["x-content-type-options"] == "nosniff"
+    assert r.headers["x-frame-options"] == "DENY"
+    assert r.headers["referrer-policy"] == "no-referrer"
+    assert client.get("/docs").status_code == 200          # Swagger hujjati ishlashda davom etadi

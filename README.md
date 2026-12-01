@@ -75,7 +75,7 @@ silkroad-grand/
 │   ├── baza_tayyorlash.py   ← server yonganda: jadvallarni yaratish, boshlang'ich ma'lumot
 │   ├── database.py          ← bazaga ulanish
 │   ├── umumiy.py            ← bron kodi, bronni email + kod bilan topish
-│   ├── tests/               ← avtomatik testlar (pytest, 77 ta)
+│   ├── tests/               ← avtomatik testlar (pytest, 84 ta)
 │   ├── benchmark.py         ← tezlikni o'lchash skripti
 │   ├── requirements.txt, requirements-dev.txt, Procfile, .env.example
 └── frontend/                ← sayt qismi
@@ -94,7 +94,7 @@ silkroad-grand/
 ```
 
 **`docs/`** papkasi — "Dasturiy injiniringga kirish" fani uchun hujjatlar:
-`01-talablar.md` (SRS, jarayon modeli, xavflar) · `02-loyihalash.md` (arxitektura, use-case, ER, ketma-ketlik) · `03-test-hisoboti.md` · `04-samaradorlik-hisoboti.md` · `05-mehmonxona-standartlari.md` (xona turlari, standartlar, hujjatlar) · `06-fayllar-xaritasi.md` · `07-kengaytirish-qollanma.md` · `08-modullar.md` (modul fayllari, interfeys, qo'shimcha obyektlar)
+`01-talablar.md` (SRS, jarayon modeli, xavflar) · `02-loyihalash.md` (arxitektura, use-case, ER, ketma-ketlik) · `03-test-hisoboti.md` · `04-samaradorlik-hisoboti.md` · `05-mehmonxona-standartlari.md` (xona turlari, standartlar, hujjatlar) · `06-fayllar-xaritasi.md` · `07-kengaytirish-qollanma.md` · `08-modullar.md` (modul fayllari, interfeys, qo'shimcha obyektlar) · `09-sifat-atributlari.md` (ISO 25010: 8 ta sifat atributi bo'yicha tekshiruv)
 
 ## 4. Lokal kompyuterda ishga tushirish
 
@@ -130,7 +130,7 @@ Kalit bo'lmasa yoki bepul limit tugasa ham sayt to'liq ishlaydi: AI o'rniga oddi
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-pytest -v              # 77 ta avtomatik test
+pytest -v              # 84 ta avtomatik test
 python benchmark.py    # tezlik o'lchovi (150 xona, 3000 bron)
 ```
 Sayt testi haqiqiy brauzerda (backend va sayt lokal ishlab turganda):

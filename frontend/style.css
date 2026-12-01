@@ -69,7 +69,7 @@ main:focus { outline: none; }
 .blok-bosh .izoh { margin: 0; flex-basis: 100%; }
 .izoh { color: var(--kulrang); font-size: .95rem; }
 .yashirin { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.havola { font-weight: 600; text-decoration: none; border-bottom: 2px solid currentColor; padding-bottom: 1px; }
+.havola { font-weight: 600; text-decoration: none; border-bottom: 2px solid currentColor; padding: 4px 0 1px; display: inline-block; }
 .otish { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--zar); color: var(--siyoh); padding: 10px 16px; border-radius: var(--r-kichik); font-weight: 600; }
 .otish:focus { top: 12px; }
 .noscript { margin: 0; padding: 14px 20px; background: var(--anor-och); color: var(--anor); text-align: center; }
@@ -159,17 +159,20 @@ input:user-invalid, textarea:user-invalid { border-color: var(--anor); }
 .aloqa li { display: flex; gap: 10px; align-items: flex-start; }
 .aloqa .i { margin-top: .25em; color: var(--zar); }
 .pastki-havolalar { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 20px; }
-.pastki-havolalar li { margin-bottom: 8px; break-inside: avoid; }
-.pastki-havolalar a { text-decoration: none; }
+.pastki-havolalar li { margin-bottom: 2px; break-inside: avoid; }
+/* Barmoq bilan bosish uchun havola balandligi kamida ~32px (WCAG 2.2: kamida 24px) */
+.pastki-havolalar a { text-decoration: none; display: inline-block; padding: 6px 0; }
 .pastki-izoh { border-top: 1px solid rgba(255, 255, 255, .12); padding-top: 18px; padding-bottom: 26px; font-size: .85rem; color: #a9b8d2; }
 .pastki-izoh p { margin: 0 0 6px; }
+.pastki-izoh a { display: inline-block; padding: 4px 0; }
 
 /* ============ 5) Ichki sahifa sarlavhasi ============ */
 .sahifa-bosh { background: var(--lojuvard); color: #fff; padding: 34px 0 40px; }
 .sahifa-bosh h1 { margin-bottom: 10px; }
 .sahifa-izoh { color: #dbe3f1; font-size: 1.08rem; max-width: 64ch; margin: 0; }
 .yol { display: flex; gap: 8px; font-size: .88rem; color: #b8c5dc; margin-bottom: 14px; }
-.yol a { color: #dbe3f1; }
+.yol { align-items: center; }
+.yol a { color: #dbe3f1; display: inline-block; padding: 4px 0; }
 
 /* ============ 6) Bosh sahifa ============ */
 .hero { position: relative; isolation: isolate; color: #fff; min-height: min(78vh, 680px); display: flex; align-items: flex-end; overflow: hidden; background: var(--lojuvard-toq); }

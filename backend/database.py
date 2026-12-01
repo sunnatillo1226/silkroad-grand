@@ -25,7 +25,10 @@ for _prefix in ("postgres://", "postgresql://"):
 # SQLite uchun qo'shimcha sozlama kerak, PostgreSQL uchun kerak emas
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 
-engine = create_engine(DATABASE_URL, connect_args=connect_args)
+# pool_pre_ping: ulanishni ishlatishdan oldin tekshiradi. Neon bazasi 5 daqiqa ishlatilmasa uxlaydi va eski
+# ulanishlarni uzadi — tekshiruvsiz keyingi so'rov 500 xato berardi (brauzerda "CORS xatosi" bo'lib ko'rinardi).
+# pool_recycle: 4 daqiqadan eski ulanishni yangisiga almashtiradi.
+engine = create_engine(DATABASE_URL, connect_args=connect_args, pool_pre_ping=True, pool_recycle=240)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 Base = declarative_base()
 
