@@ -888,3 +888,30 @@ def test_uzbek_question_with_english_word_stays_uzbek():
     assert detect_lang("Check-in soat nechada?") == "uz"
     assert detect_lang("Wi-Fi bepulmi, parking bormi?") == "uz"
     assert detect_lang("What time is check-in?") == "en"
+
+
+def test_rooms_search_uses_same_rules_as_booking(client):
+    """Xona qidiruvi bron qilish qoidalari bilan bir xil: o'tgan sana, 30 kechadan ko'p, 1 yildan uzoq — rad etiladi."""
+    bugun = date.today()
+    otgan = client.get(f"/api/rooms?check_in={bugun - timedelta(days=3)}&check_out={bugun}")
+    assert otgan.status_code == 400 and "o'tib ketgan" in otgan.json()["detail"]
+    uzun = client.get(f"/api/rooms?check_in={d(10)}&check_out={d(41)}")                # 31 kecha
+    assert uzun.status_code == 400 and "30 kecha" in uzun.json()["detail"]
+    assert client.get(f"/api/rooms?check_in={d(10)}&check_out={d(40)}").status_code == 200   # roppa-rosa 30 kecha — mumkin
+    assert client.get(f"/api/rooms?check_in={d(400)}&check_out={d(402)}").status_code == 400  # 1 yildan uzoq
+    assert client.get(f"/api/rooms?check_in={bugun}&check_out={d(1)}").status_code == 200     # bugundan — mumkin
+
+
+def test_rooms_search_rejects_bad_guests_and_price(client):
+    """Mehmonlar soni 1–10 (bron formasi bilan bir xil), narx chegarasi musbat bo'lishi kerak."""
+    for yomon in ("guests=-3", "guests=0", "guests=11", "max_price=0", "max_price=-50"):
+        assert client.get(f"/api/rooms?{yomon}").status_code == 422, yomon
+    assert client.get("/api/rooms?guests=10").status_code == 200
+    assert client.get("/api/rooms?max_price=100").status_code == 200
+
+
+def test_ai_recommend_uses_same_date_rules(client):
+    bugun = date.today()
+    r = client.post("/api/ai/recommend", json={"text": "2 kishi", "check_in": str(bugun - timedelta(days=2)), "check_out": str(bugun)})
+    assert r.status_code == 400
+    assert client.post("/api/ai/recommend", json={"text": "2 kishi", "check_in": d(10), "check_out": d(45)}).status_code == 400

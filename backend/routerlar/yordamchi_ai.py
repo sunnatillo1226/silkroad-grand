@@ -3,7 +3,7 @@ routerlar/yordamchi_ai.py — sun'iy intellekt: mehmonxona chati va AI qidiruv.
 
   POST /api/ai/chat, /api/ai/recommend
 """
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 import ai
@@ -12,7 +12,7 @@ import schemas
 from database import get_db
 from himoya import rate_limited
 from services import rank_rooms, rooms_to_dicts
-from umumiy import all_rooms
+from umumiy import all_rooms, check_dates
 
 router = APIRouter()
 
@@ -34,8 +34,8 @@ def ai_recommend(data: schemas.RecommendRequest, db: Session = Depends(get_db)):
     "2 kishi, balkonli, 100$ gacha" kabi erkin matnni tushunib, mos xonalarni topadi.
     Jarayon: matn -> AI filtrlarga ajratadi -> bazadan xonalar -> ball bo'yicha saralash.
     """
-    if data.check_in and data.check_out and data.check_out <= data.check_in:
-        raise HTTPException(400, "Chiqish sanasi kirish sanasidan keyin bo'lishi kerak")
+    if data.check_in and data.check_out:
+        check_dates(data.check_in, data.check_out)       # xona qidiruvi va bron bilan bir xil sana qoidalari
     filters = ai.parse_request(data.text)
     rooms = rooms_to_dicts(db, all_rooms(db).all(), data.check_in, data.check_out)
     if data.check_in and data.check_out:

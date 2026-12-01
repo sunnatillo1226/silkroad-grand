@@ -1,18 +1,33 @@
 """
 umumiy.py — bir nechta bo'limda kerak bo'ladigan kichik yordamchi funksiyalar
-(xonalar ro'yxati, bron kodi, bronni email + kod bo'yicha topish, bronni javobga aylantirish).
+(xonalar ro'yxati, sana qoidalari, bron kodi, bronni email + kod bo'yicha topish, bronni javobga aylantirish).
 """
 import re
+from datetime import date, timedelta
 from typing import Optional
 
+from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+import sozlamalar
 from models import Booking, Room
 
 
 def all_rooms(db: Session):
     """Mehmonxonaning barcha xona turlari: profil, AI, qavatlar shu xonalarga tayanadi."""
     return db.query(Room)
+
+
+def check_dates(check_in: date, check_out: date) -> None:
+    """Sana qoidalari. Xona qidiruvi, yangi bron va bronni o'zgartirish — hammasi shu bitta funksiyadan o'tadi."""
+    if check_in < date.today():
+        raise HTTPException(400, "Kirish sanasi o'tib ketgan")
+    if check_out <= check_in:
+        raise HTTPException(400, "Chiqish sanasi kirish sanasidan keyin bo'lishi kerak")
+    if (check_out - check_in).days > sozlamalar.MAX_NIGHTS:
+        raise HTTPException(400, f"Bir bronda eng ko'pi bilan {sozlamalar.MAX_NIGHTS} kecha qolish mumkin")
+    if check_in > date.today() + timedelta(days=sozlamalar.MAX_DAYS_AHEAD):
+        raise HTTPException(400, "Bronni eng ko'pi bilan 1 yil oldin qilish mumkin")
 
 
 def booking_code(b: Booking) -> str:

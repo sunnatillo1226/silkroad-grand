@@ -5,7 +5,7 @@ routerlar/mehmonxona.py — Silk Road Grand Hotel: profil, xonalar, bron qilish,
   POST /api/bookings, GET /api/bookings, PATCH /api/bookings/{id}, POST /api/bookings/{id}/cancel
   POST /api/reviews
 """
-from datetime import date, timedelta
+from datetime import date
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -20,7 +20,7 @@ from database import get_db
 from himoya import BOOKING_LOCK, rate_limited
 from models import Booking, Review, Room
 from services import calc_total, free_by_night, guest_limit_problem, is_room_available, room_to_dict, rooms_to_dicts
-from umumiy import all_rooms, booking_to_out, find_booking
+from umumiy import all_rooms, booking_to_out, check_dates, find_booking
 
 router = APIRouter()
 
@@ -74,15 +74,15 @@ def hotel_profile(db: Session = Depends(get_db)):
 def list_rooms(
     room_type: Optional[str] = None,
     suited_for: Optional[str] = None,
-    max_price: Optional[int] = None,
-    guests: Optional[int] = None,
+    max_price: Optional[int] = Query(None, ge=1),
+    guests: Optional[int] = Query(None, ge=1, le=10),          # bron qilishdagi kabi: 1–10 kishi
     check_in: Optional[date] = None,
     check_out: Optional[date] = None,
     only_available: bool = False,
     db: Session = Depends(get_db),
 ):
-    if check_in and check_out and check_out <= check_in:
-        raise HTTPException(400, "Chiqish sanasi kirish sanasidan keyin bo'lishi kerak")
+    if check_in and check_out:
+        check_dates(check_in, check_out)                         # o'tgan sana, 30 kechadan ko'p, 1 yildan uzoq — rad etiladi
     query = all_rooms(db)
     if room_type:
         query = query.filter(Room.room_type == room_type)
@@ -128,14 +128,7 @@ def room_reviews(room_id: int, db: Session = Depends(get_db)):
 # ----------------------------------------------------------------------------
 def check_stay(room: Room, check_in: date, check_out: date, guests: int) -> None:
     """Sana va mehmonlar soni qoidalari (yangi bron ham, bronni o'zgartirish ham shu qoidalardan o'tadi)."""
-    if check_in < date.today():
-        raise HTTPException(400, "Kirish sanasi o'tib ketgan")
-    if check_out <= check_in:
-        raise HTTPException(400, "Chiqish sanasi kirish sanasidan keyin bo'lishi kerak")
-    if (check_out - check_in).days > sozlamalar.MAX_NIGHTS:
-        raise HTTPException(400, f"Bir bronda eng ko'pi bilan {sozlamalar.MAX_NIGHTS} kecha qolish mumkin")
-    if check_in > date.today() + timedelta(days=sozlamalar.MAX_DAYS_AHEAD):
-        raise HTTPException(400, "Bronni eng ko'pi bilan 1 yil oldin qilish mumkin")
+    check_dates(check_in, check_out)
     if guests > room.capacity:
         raise HTTPException(400, f"Bu xonaga {room.capacity} kishigacha sig'adi")
 
