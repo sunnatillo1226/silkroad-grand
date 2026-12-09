@@ -57,5 +57,5 @@ mehmonxona().then((h) => {
   galereya = h.gallery;
   bolimniKorsat(galereya[0]?.group || "");
 }).catch((err) => {
-  $("galereya").innerHTML = `<p class="xabar xato">${esc(err.message)}</p>`;
+  $("galereya").innerHTML = `<p class="xabar xato" data-nosnippet>${esc(err.message)}</p>`;
 });

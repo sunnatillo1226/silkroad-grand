@@ -24,7 +24,7 @@ Ustoz "bu qism qayerda?" deb so'rasa, shu jadvaldan toping. Har bir faylning yuq
 | `database.py` | Bazaga ulanish (SQLite lokal, PostgreSQL bulutda (Neon)) | "Baza qaysi? — shu yerda almashadi" |
 | `benchmark.py` | Tezlik o'lchash (150 xona, 3000 bron) | "Tezlikni shunday o'lchadik" |
 | `BU_YERDA_NIMA.md` | Backend xaritasi (yangi odam uchun) | |
-| `tests/` | `conftest.py` (toza vaqtinchalik baza) va `test_api.py` (92 test) | "Tizim ishlashini shunday tekshirdik" |
+| `tests/` | `conftest.py` (toza vaqtinchalik baza) va `test_api.py` (93 test) | "Tizim ishlashini shunday tekshirdik" |
 | `requirements.txt`, `requirements-dev.txt`, `Procfile`, `.env.example` | Kutubxonalar, Render ishga tushirish buyrug'i, maxfiy sozlamalar namunasi | "Parollar kodda emas" |
 
 ## Frontend (`frontend/`) — sayt, HTML + CSS + JavaScript

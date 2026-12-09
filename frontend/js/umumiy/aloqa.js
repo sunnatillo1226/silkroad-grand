@@ -80,6 +80,7 @@ function serverBelgisi(korsat) {
     el.id = "serverBelgisi";
     el.className = "server-uygonmoqda";
     el.setAttribute("role", "status");
+    el.setAttribute("data-nosnippet", "");      // Google qidiruv tavsifiga tushmasin
     el.textContent = "Server uyg'onmoqda, bir necha soniya kuting...";
     document.body.appendChild(el);
   }

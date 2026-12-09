@@ -61,6 +61,10 @@ Foydalanuvchi uchun qulaymi, tushunarlimi?
   - **9-dekabr:** "Kreditim bor, qanday qaytaraman?" savoliga chat bron bekor qilish qoidasini aytardi — endi mavzudan tashqari
     deb javob beradi (`backend/suhbat/mavzular.py`); "Uy hayvoni bilan kelsam bo'ladimi?" kechasi kelish deb tushunilardi —
     endi hayvonlar qoidasi aytiladi (`backend/suhbat/javob.py`).
+  - **9-dekabr:** ichki sahifalarda sarlavha (h1) `<main>` dan tashqarida edi — endi ichida; axe tekshiruvi 11 sahifaning
+    hammasida xatosiz. Telefon maydoni qavsli yozuvni (`+998 (90) 123-45-67`) qabul qiladi, `0000000000` ni rad etadi.
+  - **9-dekabr:** Google "Kutib olish" sahifasi tavsifiga "Serverga ulanib bo'lmadi" xatosini yozib olgan edi
+    (robot kirganda server uxlagan). Endi xato xabarlarida `data-nosnippet` bor — Google ularni tavsifga olmaydi.
 
 ## 5. Security (xavfsizlik)
 Ma'lumotlar himoyalanganmi?
@@ -81,7 +85,7 @@ Ma'lumotlar himoyalanganmi?
 Kodni o'zgartirish, tuzatish osonmi?
 
 - Kod modullarga bo'lingan: `routerlar/` (API), `suhbat/` (chatbot), `services.py` (biznes qoidalar), frontendda `js/umumiy/` (4 modul). Batafsil: `08-modullar.md`.
-- **92 ta avtomatik test** (`backend/tests/`) va brauzerda 143 ta tekshiruv (`frontend/tests/sayt_testi.js`) — hammasi o'tadi (9-dekabr).
+- **93 ta avtomatik test** (`backend/tests/`) va brauzerda 143 ta tekshiruv (`frontend/tests/sayt_testi.js`) — hammasi o'tadi (9-dekabr).
 - GitHub'ga har yuborishda testlar avtomatik ishlaydi (`.github/workflows/test.yml`).
 
 ## 7. Portability (ko'chiriluvchanlik)

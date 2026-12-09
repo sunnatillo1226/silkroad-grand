@@ -57,9 +57,10 @@ function kartalarniUla(konteyner, olXona) {
   konteyner.addEventListener("click", (e) => {
     const a = e.target.closest("[data-xona]");
     if (!a) return;
-    e.preventDefault();
     const xona = olXona(Number(a.dataset.xona));
-    if (xona) xonaOynasi(xona);
+    if (!xona) return;              // ma'lumot hali kelmagan bo'lsa — oddiy havola: xonalar.html?xona=... ochiladi
+    e.preventDefault();
+    xonaOynasi(xona);
   });
 }
 
@@ -294,7 +295,7 @@ const HUJJAT_QOIDASI = {
   id_card: { re: /^([A-Z]{2}\d{7}|\d{9})$/, namuna: "AA1234567", xabar: "ID-karta raqami 2 ta harf + 7 ta raqam (AA1234567) yoki 9 ta raqam bo'lishi kerak" },
   foreign_passport: { re: /^(?=.*\d)[A-Z0-9]{6,9}$/, namuna: "AB1234567", xabar: "Xalqaro pasport raqami 6–9 ta harf yoki raqam, kamida bitta raqam bo'lishi kerak" },
 };
-const TELEFON_XABAR = "Telefon raqami noto'g'ri. Faqat raqam, bo'sh joy, tire va boshida + bo'lishi mumkin (9–15 ta raqam). Masalan: +998 90 123 45 67";
+const TELEFON_XABAR = "Telefon raqami noto'g'ri. Faqat raqam, bo'sh joy, tire, qavs va boshida + bo'lishi mumkin (9–15 ta raqam). Masalan: +998 90 123 45 67";
 
 function bronFormasiniUla(forma, x) {
   const f = forma.elements;
@@ -305,7 +306,7 @@ function bronFormasiniUla(forma, x) {
   };
   const telefonXatosi = () => {
     const v = f.guest_phone.value.trim(), soni = v.replace(/\D/g, "").length;
-    return v === "" || (/^\+?[\d\s-]+$/.test(v) && soni >= 9 && soni <= 15) ? "" : TELEFON_XABAR;
+    return v === "" || (/^\+?[\d\s\-()]+$/.test(v) && soni >= 9 && soni <= 15 && new Set(v.replace(/\D/g, "")).size > 1) ? "" : TELEFON_XABAR;
   };
   const hisobla = () => {
     const n = kechalar(f.check_in.value, f.check_out.value);

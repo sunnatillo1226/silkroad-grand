@@ -9,5 +9,5 @@ mehmonxona().then((h) => {
   $("masofalar").innerHTML = h.distances.map((m) => `
     <li><span><b>${esc(m.place)}</b>${esc(m.value)}${m.note ? `<span class="izoh">${esc(m.note)}</span>` : ""}</span></li>`).join("");
 }).catch((err) => {
-  $("masofalar").innerHTML = `<li class="xabar xato">${esc(err.message)}</li>`;
+  $("masofalar").innerHTML = `<li class="xabar xato" data-nosnippet>${esc(err.message)}</li>`;
 });

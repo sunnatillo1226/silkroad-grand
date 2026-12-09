@@ -8,5 +8,5 @@ mehmonxona().then((h) => {
       <ul>${g.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>
     </section>`).join("");
 }).catch((err) => {
-  $("qulayliklar").innerHTML = `<p class="xabar xato">${esc(err.message)}</p>`;
+  $("qulayliklar").innerHTML = `<p class="xabar xato" data-nosnippet>${esc(err.message)}</p>`;
 });

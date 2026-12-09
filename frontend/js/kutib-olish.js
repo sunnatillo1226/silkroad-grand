@@ -25,5 +25,5 @@ mehmonxona().then((h) => {
       <p class="izoh">${esc(x.does)}</p>
     </article>`).join("");
 }).catch((err) => {
-  $("bosqichlar").innerHTML = `<li class="xabar xato">${esc(err.message)}</li>`;
+  $("bosqichlar").innerHTML = `<li class="xabar xato" data-nosnippet>${esc(err.message)}</li>`;
 });

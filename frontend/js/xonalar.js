@@ -61,6 +61,7 @@ async function yukla() {
     if (meniki !== holat.sorov) return;
     $("xonaRoyxat").innerHTML = "";
     $("bosh").textContent = err.message;
+    $("bosh").setAttribute("data-nosnippet", "");
     $("bosh").hidden = false;
   }
 }

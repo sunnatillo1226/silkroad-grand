@@ -55,5 +55,5 @@ mehmonxona().then((h) => {
   $("balkon").innerHTML = [["Chap tomonda", b.left], ["O'ng tomonda", b.right], ["Eslatma", b.note]]
     .map(([t, m]) => `<li><span><b>${esc(t)}</b>${esc(m)}</span></li>`).join("");
 }).catch((err) => {
-  $("qavatPanel").innerHTML = `<p class="xabar xato">${esc(err.message)}</p>`;
+  $("qavatPanel").innerHTML = `<p class="xabar xato" data-nosnippet>${esc(err.message)}</p>`;
 });

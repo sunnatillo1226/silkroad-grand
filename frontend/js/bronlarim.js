@@ -58,7 +58,7 @@ async function bronniKorsat(email, kod) {
       ? royxat.map((b) => bronKarta(b, email)).join("")
       : '<p class="bosh-holat">Bron topilmadi. Email va bron kodini tekshiring (masalan SR-2026-00001).</p>';
   } catch (err) {
-    natija.innerHTML = `<p class="xabar xato">${esc(err.message)}</p>`;
+    natija.innerHTML = `<p class="xabar xato" data-nosnippet>${esc(err.message)}</p>`;
   }
 }
 

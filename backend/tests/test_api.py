@@ -1041,3 +1041,29 @@ def test_bring_pet_question_is_about_pets_not_late_arrival(client):
     assert "24 soat" in chat(client, "kechasi kelsam bo'ladimi?")["answer"]
     assert "24 soat" in chat(client, "kech kelsam bo'ladimi?")["answer"]
 
+
+def test_phone_allows_brackets_and_rejects_same_digit_numbers(client):
+    """"+998 (90) 123-45-67" qabul qilinadi; "0000000000" kabi hamma raqami bir xil telefon rad etiladi."""
+    assert book(client, room_id=2, guest_phone="+998 (90) 123-45-67").status_code == 200
+    for bad in ("0000000000", "+999 999 99 99", "(90) 123-45-67a"):
+        r = book(client, room_id=2, email="boshqa@mail.com", guest_phone=bad)
+        assert r.status_code == 422, bad
+
+
+def test_home_page_static_cards_and_facts_match_database(client):
+    """index.html dagi tayyor kartochkalar va faktlar (server javobisiz ko'rinadigan) bazadagi ma'lumot bilan bir xil."""
+    import re
+    from pathlib import Path
+    html = (Path(__file__).resolve().parents[2] / "frontend" / "index.html").read_text(encoding="utf-8")
+    rooms = {r["id"]: r for r in client.get("/api/rooms").json()}
+    cards = re.findall(r'data-xona="(\d+)">([^<]+)</a></h3>\s*<ul class="xona-xossa"><li>(\d+) kishigacha</li><li>(\d+) m²</li>'
+                       r'<li>([^<]+)-qavat</li></ul>\s*<div class="xona-past"><span class="narx">\$(\d+)', html)
+    assert len(cards) == 4
+    for rid_, name, cap, size, floors, price in cards:
+        r = rooms[int(rid_)]
+        assert (name, int(cap), int(size), floors, int(price)) == (r["name"], r["capacity"], r["size_m2"], r["floors"], r["price_per_night"])
+    h = client.get("/api/hotel").json()
+    for fakt in (f"{h['stars']} yulduzli", f"{h['floors_above']} qavat va {h['floors_below']} yer osti qavat, {h['elevators']} ta lift",
+                 f"{h['rooms_total']} ta xona, {h['room_types']} xil tur", f"{h['check_in']} dan, {h['check_out']} gacha", ", ".join(h["languages"])):
+        assert fakt in html, fakt
+

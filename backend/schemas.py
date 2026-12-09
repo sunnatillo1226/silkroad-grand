@@ -45,7 +45,7 @@ DOC_RULES = {
     "foreign_passport": (r"(?=.*\d)[A-Z0-9]{6,9}",
                          "Xalqaro pasport raqami 6–9 ta harf yoki raqamdan iborat bo'lib, kamida bitta raqam bo'lishi kerak"),
 }
-PHONE_MESSAGE = ("Telefon raqami noto'g'ri. Faqat raqam, bo'sh joy, tire va boshida + bo'lishi mumkin "
+PHONE_MESSAGE = ("Telefon raqami noto'g'ri. Faqat raqam, bo'sh joy, tire, qavs va boshida + bo'lishi mumkin "
                  "(9–15 ta raqam). Masalan: +998 90 123 45 67")
 
 
@@ -55,7 +55,8 @@ def clean_phone(value: str) -> str:
     if not value:
         return ""
     digits = re.sub(r"\D", "", value)
-    if not re.fullmatch(r"\+?[\d\s\-]+", value) or not 9 <= len(digits) <= 15:
+    # qavs ham mumkin: +998 (90) 123-45-67; hamma raqami bir xil (0000000000) — haqiqiy raqam emas
+    if not re.fullmatch(r"\+?[\d\s\-()]+", value) or not 9 <= len(digits) <= 15 or len(set(digits)) == 1:
         raise ValueError(PHONE_MESSAGE)
     return value
 

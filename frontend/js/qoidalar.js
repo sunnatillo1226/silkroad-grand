@@ -8,5 +8,5 @@ mehmonxona().then((h) => {
   $("hujjatManba").textContent = "Manba: " + h.documents.source;
   $("shartlar").innerHTML = h.policies.map((p) => `<div><dt>${esc(p.title)}</dt><dd>${esc(p.text)}</dd></div>`).join("");
 }).catch((err) => {
-  $("hujjatlar").innerHTML = `<p class="xabar xato">${esc(err.message)}</p>`;
+  $("hujjatlar").innerHTML = `<p class="xabar xato" data-nosnippet>${esc(err.message)}</p>`;
 });

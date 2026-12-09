@@ -20,8 +20,7 @@ $("qidiruv").addEventListener("submit", (e) => {
 // Mehmonlar eng ko'p tanlagan 4 xona: bahosi yuqori, teng bo'lsa sharhi ko'p, keyin arzoni
 let barchaXonalar = [];
 (async () => {
-  const tor = $("tanlangan");
-  tor.innerHTML = skeletlar(4);
+  const tor = $("tanlangan");      // ichida index.html dagi tayyor kartochkalar turadi; server javobi kelguncha shular ko'rinadi
   try {
     // Ertadan 2 kecha uchun: har kartada nechta xona bo'shligi ko'rinadi
     const kirish = isoSana(kunQosh(new Date(), 1)), chiqish = isoSana(kunQosh(new Date(), 3));
@@ -32,7 +31,9 @@ let barchaXonalar = [];
       .slice(0, 4);
     tor.innerHTML = eng.map(xonaKarta).join("");
   } catch (err) {
-    tor.innerHTML = `<p class="bosh-holat">${esc(err.message)}</p>`;
+    // tayyor kartochkalar o'rnida qoladi; xato faqat izohda (Google tavsifiga tushmaydi)
+    $("tanlanganIzoh").textContent = err.message;
+    $("tanlanganIzoh").setAttribute("data-nosnippet", "");
   }
 })();
 kartalarniUla($("tanlangan"), (id) => barchaXonalar.find((x) => x.id === id));
