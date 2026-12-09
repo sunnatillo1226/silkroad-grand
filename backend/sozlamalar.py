@@ -25,6 +25,9 @@ MAX_ROOMS_SAME_DATES = hotel_info.BOOKING_LIMITS["same_dates"]     # bir kechaga
 MAX_ACTIVE_BOOKINGS = hotel_info.BOOKING_LIMITS["active"]          # jami nechta faol (hali tugamagan) bron
 CALENDAR_MAX_DAYS = 120    # bandlik kalendari eng ko'pi bilan necha kunni ko'rsatadi
 
+# ---- Sayt manzili: bron QR-kodi shu manzildagi admin panelga olib boradi (Netlify manzili o'zgarsa, .env da SITE_URL)
+SITE_URL = os.getenv("SITE_URL", "https://amor-grand-hotel.netlify.app").rstrip("/")
+
 # ---- Tezlik cheklovi (himoya.py shundan foydalanadi)
 RATE_LIMIT = int(os.getenv("RATE_LIMIT", "30"))     # daqiqasiga so'rovlar soni (har bir bo'lim uchun alohida)
 RATE_WINDOW = 60                                    # soniya

@@ -20,7 +20,7 @@ from database import get_db
 from himoya import BOOKING_LOCK, rate_limited
 from models import Booking, Review, Room
 from services import calc_total, free_by_night, guest_limit_problem, is_room_available, room_to_dict, rooms_to_dicts
-from umumiy import all_rooms, booking_to_out, check_dates, find_booking
+from umumiy import all_rooms, booking_qr, booking_to_out, check_dates, find_booking
 
 router = APIRouter()
 
@@ -56,8 +56,10 @@ def hotel_profile(db: Session = Depends(get_db)):
         "staff": hotel_info.STAFF,
         "distances": hotel_info.DISTANCES,
         "facilities": hotel_info.FACILITIES,
+        "fitness": hotel_info.FITNESS,
         "documents": hotel_info.DOCUMENTS,
         "policies": hotel_info.POLICIES,
+        "cancellation": hotel_info.CANCELLATION,
         "audiences": hotel_info.AUDIENCES,
         "photo_credits": hotel_info.PHOTO_CREDITS,
         "gallery": hotel_info.GALLERY,
@@ -191,6 +193,8 @@ def update_booking(booking_id: int, data: schemas.BookingUpdate, email: str = Qu
         raise HTTPException(404, "Bron topilmadi")
     if booking.status != "confirmed":
         raise HTTPException(400, "Bekor qilingan bronni o'zgartirib bo'lmaydi")
+    if booking.checked_in_at:
+        raise HTTPException(400, "Mehmon allaqachon joylashgan: o'zgartirish faqat resepshn orqali")
     if booking.check_in < date.today():
         raise HTTPException(400, "Bu bron boshlanib bo'lgan, o'zgartirib bo'lmaydi. Resepshnga murojaat qiling")
     room = db.get(Room, data.room_id or booking.room_id)
@@ -227,10 +231,23 @@ def cancel_booking(booking_id: int, email: str = Query(...), code: str = Query(.
         raise HTTPException(404, "Bron topilmadi")
     if booking.status == "cancelled":
         raise HTTPException(400, "Bron allaqachon bekor qilingan")
+    if booking.checked_in_at:
+        raise HTTPException(400, "Mehmon allaqachon joylashgan: bronni bekor qilib bo'lmaydi, resepshnga murojaat qiling")
     booking.status = "cancelled"
     db.commit()
     db.refresh(booking)
     return booking_to_out(booking)
+
+
+@router.get("/api/bookings/{booking_id}/qr", dependencies=[rate_limited("lookup", global_limit_name="LOOKUP_GLOBAL_LIMIT")])
+def booking_qr_code(booking_id: int, email: str = Query(...), code: str = Query(...), db: Session = Depends(get_db)):
+    """Bron QR-kodi (SVG). Mehmon resepshnda ko'rsatadi; faqat email + bron kodi mos kelsa beriladi."""
+    booking = find_booking(db, email, code)
+    if not booking or booking.id != booking_id:
+        raise HTTPException(404, "Bron topilmadi")
+    if booking.status != "confirmed":
+        raise HTTPException(400, "Bekor qilingan bron uchun QR-kod berilmaydi")
+    return booking_qr(booking_to_out(booking)["code"])
 
 
 # ----------------------------------------------------------------------------

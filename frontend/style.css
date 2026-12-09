@@ -422,6 +422,21 @@ textarea[data-bir-qator] { min-height: 46px; resize: none; overflow: hidden; lin
 .qulaylik li { position: relative; padding-left: 22px; }
 .qulaylik li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 9px; height: 9px; border-radius: 2px; background: var(--firuza); transform: rotate(45deg); }
 
+/* Sport va fitnes: ayollar va erkaklar zallari */
+.fitnes-tor { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 14px; }
+.fitnes-karta { background: var(--oq); border: 1px solid var(--chiziq); border-radius: var(--r-orta); padding: 20px 22px; border-top: 4px solid var(--firuza); }
+.fitnes-karta.fitnes-ayollar { border-top-color: #b4477a; }
+.fitnes-bosh { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
+.fitnes-bosh h3 { margin: 0; font-size: 1.3rem; }
+.fitnes-bosh .izoh { margin: 2px 0 0; }
+.fitnes-belgi { font-size: 2rem; line-height: 1; }
+.fitnes-karta h4 { margin: 14px 0 8px; font-size: 1rem; color: var(--kulrang); }
+.fitnes-karta ul, .fitnes-qoida { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.fitnes-karta li, .fitnes-qoida li { position: relative; padding-left: 20px; }
+.fitnes-karta li::before, .fitnes-qoida li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 8px; height: 8px; border-radius: 2px; background: var(--firuza); transform: rotate(45deg); }
+.fitnes-qoida { margin-top: 18px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+@media (max-width: 720px) { .fitnes-tor { grid-template-columns: 1fr; } }
+
 /* ============ 12) Suratlar ============ */
 .tablar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
 .tablar [role="tab"] { min-height: 42px; padding: 8px 16px; border: 1.5px solid var(--chiziq); border-radius: 999px; background: var(--oq); color: var(--siyoh); font: 500 .95rem/1.2 var(--matn-shrift); cursor: pointer; }
@@ -463,6 +478,12 @@ textarea[data-bir-qator] { min-height: 46px; resize: none; overflow: hidden; lin
 .shartlar div { padding: 16px 0; border-bottom: 1px solid var(--chiziq); }
 .shartlar dt { font-weight: 700; margin-bottom: 4px; }
 .shartlar dd { margin: 0; color: var(--kulrang); }
+.bekor-jadval { background: var(--oq); border: 1px solid var(--chiziq); border-radius: var(--r-orta); margin: 8px 0; }
+.bekor-jadval td:first-child { font-weight: 600; width: 45%; }
+.bekor-daraja { display: inline-block; padding: 3px 10px; border-radius: 8px; }
+.bekor-daraja.bepul { background: var(--yashil-och); color: #1f5c3f; }
+.bekor-daraja.qisman { background: #fff3d6; color: #7a5300; }
+.bekor-daraja.resepshn { background: #eceff3; color: #3b4556; }
 
 .bron-qidiruv { display: grid; grid-template-columns: 1fr 1fr auto; gap: 14px; align-items: end; background: var(--oq); border: 1px solid var(--chiziq); border-radius: var(--r-orta); padding: 20px; margin-bottom: 22px; }
 .bron { background: var(--oq); border: 1px solid var(--chiziq); border-left: 5px solid var(--yashil); border-radius: var(--r-orta); padding: 20px; margin-bottom: 14px; }
@@ -472,6 +493,40 @@ textarea[data-bir-qator] { min-height: 46px; resize: none; overflow: hidden; lin
 .holat { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: .85rem; font-weight: 700; }
 .holat.confirmed { background: var(--yashil-och); color: #1f5c3f; }
 .holat.cancelled { background: var(--anor-och); color: var(--anor); }
+.holat.joylashgan { background: #dbeafe; color: #1e3a8a; }
+.holat.ketgan { background: #eceff3; color: #4a5568; }
+/* Xona oynasi: o'xshash xonalar */
+.oxshash { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.oxshash-karta { display: grid; gap: 6px; padding: 0 0 10px; border: 1px solid var(--chiziq); border-radius: var(--r-kichik); background: var(--oq);
+  text-align: left; cursor: pointer; overflow: hidden; font: inherit; color: inherit; }
+.oxshash-karta:hover { border-color: var(--firuza); }
+.oxshash-karta img { width: 100%; aspect-ratio: 3 / 2; height: auto; object-fit: cover; }
+.oxshash-karta > span { display: grid; gap: 2px; padding: 0 10px; font-size: .92rem; }
+@media (max-width: 560px) { .oxshash { grid-template-columns: 1fr; } }
+
+/* Chatdagi xarita (manzil so'ralganda) */
+.chat-xarita { margin-top: 10px; display: grid; gap: 6px; white-space: normal; }
+.chat-xarita iframe { width: 100%; height: 170px; border: 0; border-radius: 10px; background: var(--chinni); }
+.chat-xarita p { margin: 0; font-size: .9rem; }
+.chat-xarita-tugmalar { display: flex; flex-wrap: wrap; gap: 6px; }
+.chat-xarita-tugmalar a { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 10px; border: 1px solid var(--chiziq);
+  border-radius: 999px; background: var(--oq); font-size: .85rem; font-weight: 600; text-decoration: none; }
+.chat-xarita-tugmalar a:hover { border-color: var(--firuza); }
+
+/* Resepshn (admin panel) */
+.resepshn-karta { border: 1px solid var(--chiziq); border-radius: var(--r-orta); padding: 14px 16px; margin: 12px 0; background: var(--oq); }
+.resepshn-karta.ixcham { padding: 10px 12px; margin: 8px 0; }
+.resepshn-bosh { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+.resepshn-karta p { margin: 6px 0; }
+.resepshn-karta .btn { margin-top: 6px; }
+.resepshn-royxat h3 { font-size: 1.05rem; margin: 18px 0 4px; }
+/* Bron QR-kodi */
+.bron-qr { display: flex; gap: 16px; align-items: center; margin: 14px 0 4px; padding: 14px; border: 1px dashed var(--chiziq); border-radius: var(--r-orta); background: var(--oq); }
+.qr-rasm { margin: 0; flex: none; width: 150px; height: 150px; background: #fff; padding: 6px; border-radius: 8px; }
+.qr-rasm svg { width: 100%; height: 100%; display: block; }
+.bron-qr figcaption { display: grid; gap: 4px; color: var(--siyoh); }
+.bron-qr figcaption span { color: var(--kulrang); font-size: .95rem; }
+@media (max-width: 520px) { .bron-qr { flex-direction: column; text-align: center; } }
 .bron-malumot { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 14px 0; }
 .bron-malumot div { background: var(--chinni); border-radius: var(--r-kichik); padding: 10px 12px; }
 .bron-malumot dt { font-size: .8rem; color: var(--kulrang); }

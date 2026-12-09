@@ -132,6 +132,8 @@ class BookingOut(BaseModel):
     doc_type: Optional[str] = None
     doc_number_masked: Optional[str] = None     # to'liq raqam API orqali qaytarilmaydi (maxfiylik): "••••567"
     is_couple: bool = False
+    checked_in_at: Optional[datetime] = None    # resepshnda "Mehmon keldi" bosilgan vaqt
+    checked_out_at: Optional[datetime] = None   # "Mehmon ketdi" bosilgan vaqt
 
 
 class ReviewCreate(BaseModel):

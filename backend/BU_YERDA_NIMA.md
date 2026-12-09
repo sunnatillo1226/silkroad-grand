@@ -23,6 +23,7 @@ backend/
 │   ├── mavzular.py           MA'LUMOT: mavzular, tayyor javoblar, takliflar
 │   ├── tahlil.py             mavzuga ball berish, xona tavsiya qilish
 │   ├── rasmlar.py            rasm so'ralgan savollar
+│   ├── joylashuv.py          manzil so'ralsa: xarita va yo'l ko'rsatish havolalari
 │   └── javob.py              yakuniy javobni tanlash (asosiy mantiq)
 ├── sozlamalar.py           ← sozlamalar va chegaralar bir joyda (.env dan o'qiladi)
 ├── himoya.py               ← admin kaliti, tezlik cheklovi, qo'sh bronga qarshi qulf
@@ -65,5 +66,5 @@ cd backend
 pip install -r requirements.txt
 uvicorn main:app --reload          # http://127.0.0.1:8000/docs
 pip install -r requirements-dev.txt
-python -m pytest -q                # 94 test
+python -m pytest -q                # 102 test
 ```

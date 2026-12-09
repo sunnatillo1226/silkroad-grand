@@ -1069,3 +1069,130 @@ def test_home_page_static_cards_and_facts_match_database(client):
                  f"{h['rooms_total']} ta xona, {h['room_types']} xil tur", f"{h['check_in']} dan, {h['check_out']} gacha", ", ".join(h["languages"])):
         assert fakt in html, fakt
 
+
+def test_fitness_has_separate_women_and_men_gyms(client):
+    """Ayollar va erkaklar uchun alohida fitnes zallari: /api/hotel, qavatlar va AI matnida bor."""
+    h = client.get("/api/hotel").json()
+    zones = {z["key"]: z for z in h["fitness"]["zones"]}
+    assert set(zones) == {"ayollar", "erkaklar"}
+    for z in zones.values():
+        assert z["area_m2"] > 20 and len(z["equipment"]) >= 4           # Hotelstars: 20 m² dan katta, 4 dan ortiq trenajyor
+    assert any(g["group"] == "Sport va fitnes" for g in h["facilities"])
+    assert "fitnes zallari" in next(f["what"] for f in h["floors"] if f["floor"] == 2)
+    import hotel_info
+    assert "Ayollar fitnes zali" in hotel_info.hotel_text(84) and "Erkaklar fitnes zali" in hotel_info.hotel_text(84)
+
+
+def test_chat_answers_about_gym_in_three_languages(client):
+    for q, must in (("sport zal bormi?", "ayollar va erkaklar"), ("Ayollar uchun fitnes zal bormi?", "Ayollar fitnes zali"),
+                    ("Есть ли спортзал для женщин?", "для женщин"), ("Is there a gym?", "women")):
+        assert must in chat(client, q)["answer"], q
+    assert "konferensiya" in chat(client, "konferensiya zali bormi?")["answer"].lower()     # zal so'zi boshqa mavzuni buzmadi
+    assert "basseyn" in chat(client, "basseyn bormi?")["answer"]
+
+
+# ---------------- Resepshn: QR-kod va "Mehmon keldi" ----------------
+def _yangi_bron(client, start=0, end=2, email="qr@mail.com"):
+    r = book(client, room="DBL", start=start, end=end, email=email)
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_booking_qr_code_needs_email_and_code(client):
+    b = _yangi_bron(client)
+    q = {"email": b["guest_email"], "code": b["code"]}
+    r = client.get(f"/api/bookings/{b['id']}/qr", params=q)
+    assert r.status_code == 200
+    d = r.json()
+    assert d["svg"].startswith("<svg") and "<?xml" not in d["svg"]
+    assert d["url"].endswith(f"/admin.html#bron={b['code']}")
+    assert client.get(f"/api/bookings/{b['id']}/qr", params={**q, "email": "begona@mail.com"}).status_code == 404
+    client.post(f"/api/bookings/{b['id']}/cancel", params=q)
+    assert client.get(f"/api/bookings/{b['id']}/qr", params=q).status_code == 400          # bekor qilingan bronga QR yo'q
+
+
+def test_reception_find_check_in_and_check_out(client):
+    b = _yangi_bron(client)
+    assert client.get("/api/admin/bookings/find", params={"code": b["code"]}).status_code == 401      # kalitsiz — yo'q
+    f = client.get("/api/admin/bookings/find", params={"code": b["code"].lower()}, headers=ADMIN)
+    assert f.status_code == 200 and f.json()["id"] == b["id"] and f.json()["checked_in_at"] is None
+    assert client.get("/api/admin/bookings/find", params={"code": "SR-2026-99999"}, headers=ADMIN).status_code == 404
+    today = client.get("/api/admin/today", headers=ADMIN).json()
+    assert [x["id"] for x in today["arrivals"]] == [b["id"]] and today["in_house"] == []
+    assert client.post(f"/api/admin/bookings/{b['id']}/check-out", headers=ADMIN).status_code == 409   # hali kelmagan
+    r = client.post(f"/api/admin/bookings/{b['id']}/check-in", headers=ADMIN)
+    assert r.status_code == 200 and r.json()["checked_in_at"]
+    assert client.post(f"/api/admin/bookings/{b['id']}/check-in", headers=ADMIN).status_code == 409    # ikki marta emas
+    today = client.get("/api/admin/today", headers=ADMIN).json()
+    assert today["arrivals"] == [] and [x["id"] for x in today["in_house"]] == [b["id"]]
+    r = client.post(f"/api/admin/bookings/{b['id']}/check-out", headers=ADMIN)
+    assert r.status_code == 200 and r.json()["checked_out_at"]
+    assert client.get("/api/admin/today", headers=ADMIN).json()["in_house"] == []
+
+
+def test_check_in_rules_and_guest_cannot_cancel_after_arrival(client):
+    erta = _yangi_bron(client, start=5, end=7, email="erta@mail.com")
+    r = client.post(f"/api/admin/bookings/{erta['id']}/check-in", headers=ADMIN)
+    assert r.status_code == 409 and "Hali erta" in r.json()["detail"]
+    b = _yangi_bron(client)
+    q = {"email": b["guest_email"], "code": b["code"]}
+    client.post(f"/api/admin/bookings/{b['id']}/check-in", headers=ADMIN)
+    r = client.post(f"/api/bookings/{b['id']}/cancel", params=q)
+    assert r.status_code == 400 and "joylashgan" in r.json()["detail"]
+    r = client.patch(f"/api/bookings/{b['id']}", params=q, json={"guests": 1})
+    assert r.status_code == 400 and "joylashgan" in r.json()["detail"]
+    bekor = _yangi_bron(client, email="bekor@mail.com")
+    client.post(f"/api/bookings/{bekor['id']}/cancel", params={"email": bekor["guest_email"], "code": bekor["code"]})
+    assert client.post(f"/api/admin/bookings/{bekor['id']}/check-in", headers=ADMIN).status_code == 409
+
+
+def test_old_database_gets_new_columns(tmp_path):
+    """Eski bazada (checked_in_at ustunlarisiz) server yonganda ustunlar o'zi qo'shiladi, eski bronlar saqlanadi."""
+    import sqlite3
+    from sqlalchemy import create_engine, inspect
+    import baza_tayyorlash
+    fayl = tmp_path / "eski.db"
+    con = sqlite3.connect(fayl)
+    con.execute("CREATE TABLE bookings (id INTEGER PRIMARY KEY, guest_name TEXT)")
+    con.execute("INSERT INTO bookings (guest_name) VALUES ('Eski mehmon')")
+    con.commit(); con.close()
+    eng = create_engine(f"sqlite:///{fayl}")
+    asl = baza_tayyorlash.engine
+    baza_tayyorlash.engine = eng
+    try:
+        baza_tayyorlash.yangi_ustunlar_qosh()
+        baza_tayyorlash.yangi_ustunlar_qosh()            # ikkinchi marta — xato bermaydi
+    finally:
+        baza_tayyorlash.engine = asl
+    ustunlar = {c["name"] for c in inspect(eng).get_columns("bookings")}
+    assert {"checked_in_at", "checked_out_at"} <= ustunlar
+    with eng.connect() as c:
+        assert c.exec_driver_sql("SELECT guest_name FROM bookings").scalar() == "Eski mehmon"
+
+
+def test_chat_location_question_returns_map_and_directions(client):
+    """Manzil so'ralsa, javobda xarita (OpenStreetMap) va Google/Yandex, "Yo'l ko'rsatish" havolalari bo'ladi."""
+    import hotel_info
+    for q in ("Mehmonxona qayerda joylashgan?", "Lokatsiyani yuboring", "Как добраться до отеля?", "Where is the hotel?"):
+        r = client.post("/api/ai/chat", json={"messages": [{"role": "user", "content": q}]}).json()
+        joy = r["location"]
+        assert joy, q
+        assert joy["lat"] == hotel_info.HOTEL["latitude"] and joy["embed"].startswith("https://www.openstreetmap.org/export/embed.html")
+        assert [l["title"] for l in joy["links"]] == ["Google Maps", "Yandex Xaritalar", "Yo'l ko'rsatish"]
+        assert all(l["url"].startswith("https://") for l in joy["links"])
+    for q in ("fitnes zal qayerda?", "xona narxlari qancha?", "nonushta qayerda?"):
+        r = client.post("/api/ai/chat", json={"messages": [{"role": "user", "content": q}]}).json()
+        assert r["location"] is None, q
+    assert "fitnes" in chat(client, "fitnes zal qayerda?")["answer"]           # "qayerda" — zal haqida javob, manzil emas
+
+
+def test_cancellation_table_matches_policy_and_chat(client):
+    h = client.get("/api/hotel").json()
+    rows = h["cancellation"]["rows"]
+    assert rows[0]["level"] == "bepul" and "24 soat" in rows[0]["when"]
+    assert any("joylashgandan" in r["when"] for r in rows)
+    bekor = next(p for p in h["policies"] if p["title"] == "Bekor qilish")["text"]
+    assert "24 soat oldin bepul" in bekor and "1 kecha" in bekor
+    a = chat(client, "bronni bekor qilsam pul qaytadimi?")["answer"]
+    assert "24 soat oldin bepul" in a and "1 kecha" in a
+

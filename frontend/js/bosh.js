@@ -38,6 +38,42 @@ let barchaXonalar = [];
 })();
 kartalarniUla($("tanlangan"), (id) => barchaXonalar.find((x) => x.id === id));
 
+// Dam olish kunlari: eng yaqin shanba-yakshanba kechalari (bugun shanba/yakshanba bo'lsa — shu hafta oxiri)
+function damOlishSanalari() {
+  const b = new Date(), kun = b.getDay();          // 0 — yakshanba, 6 — shanba
+  if (kun === 6) return [b, kunQosh(b, 2)];
+  if (kun === 0) return [b, kunQosh(b, 1)];
+  const shanba = kunQosh(b, 6 - kun);
+  return [shanba, kunQosh(shanba, 2)];
+}
+let damOlishXonalar = [];
+(async () => {
+  try {
+    const [k, c] = damOlishSanalari().map(isoSana);
+    damOlishXonalar = (await xonalarRoyxati({ check_in: k, check_out: c }))
+      .filter((x) => x.remaining > 0).sort((a, b) => a.price_per_night - b.price_per_night).slice(0, 4);
+    if (!damOlishXonalar.length) return;
+    $("damOlish").innerHTML = damOlishXonalar.map(xonaKarta).join("");
+    $("damOlishIzoh").textContent = `${chiroyliSana(k)} — ${chiroyliSana(c)}, ${kechalar(k, c)} kecha. Eng arzon bo'sh variantlar.`;
+    $("damOlishHavola").href = `xonalar.html?kirish=${k}&chiqish=${c}`;
+    $("damOlishBlok").hidden = false;
+  } catch { /* ixtiyoriy bo'lim: server javob bermasa ko'rinmaydi */ }
+})();
+kartalarniUla($("damOlish"), (id) => damOlishXonalar.find((x) => x.id === id));
+
+// Oilalar uchun: "Kimlar uchun" ro'yxatida oilalar bor xonalar
+let oilaXonalar = [];
+(async () => {
+  try {
+    oilaXonalar = (await xonalarRoyxati()).filter((x) => (x.suited_for || []).includes("family"))
+      .sort((a, b) => a.price_per_night - b.price_per_night).slice(0, 4);
+    if (!oilaXonalar.length) return;
+    $("oila").innerHTML = oilaXonalar.map(xonaKarta).join("");
+    $("oilaBlok").hidden = false;
+  } catch { /* ixtiyoriy bo'lim */ }
+})();
+kartalarniUla($("oila"), (id) => oilaXonalar.find((x) => x.id === id));
+
 // Qisqa ma'lumot (GET /api/hotel)
 mehmonxona().then((h) => {
   const faktlar = [

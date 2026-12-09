@@ -86,3 +86,23 @@ function serverBelgisi(korsat) {
   }
   if (el) el.hidden = !korsat;
 }
+
+/* ============ Bron holati va QR-kodi (Bronlarim, xona oynasi va admin panel uchun umumiy) ============ */
+function bronHolati(b) {
+  if (b.status === "cancelled") return { matn: "Bekor qilingan", sinf: "cancelled" };
+  if (b.checked_out_at) return { matn: "Chiqib ketgan", sinf: "ketgan" };
+  if (b.checked_in_at) return { matn: "Joylashgan", sinf: "joylashgan" };
+  return { matn: "Tasdiqlangan", sinf: "confirmed" };
+}
+
+// QR-kod (SVG) serverda yasaladi va shu yerda qutiga qo'yiladi; resepshn uni telefon kamerasi bilan skanerlaydi
+async function qrniQoy(quti, id, email, kod) {
+  if (!quti) return;
+  try {
+    const q = await api(`/api/bookings/${id}/qr?email=${encodeURIComponent(email)}&code=${encodeURIComponent(kod)}`);
+    quti.innerHTML = `<figure class="qr-rasm" role="img" aria-label="Bron ${esc(q.code)} QR-kodi">${q.svg}</figure>
+      <figcaption><b>Resepshn uchun QR-kod</b><span>Kelganingizda telefoningizdan shu kodni ko'rsating — xodim skanerlab, sizni bir zumda joylashtiradi. Kod: ${esc(q.code)}</span></figcaption>`;
+    quti.hidden = false;
+  } catch { quti.hidden = true; }
+}
+

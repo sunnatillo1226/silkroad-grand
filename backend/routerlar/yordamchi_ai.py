@@ -25,7 +25,8 @@ def ai_chat(data: schemas.ChatRequest, db: Session = Depends(get_db)):
     answer, source, suggestions = ai.chat_answer(messages, rooms)
     last_user = next((m["content"] for m in reversed(messages) if m["role"] == "user"), "")
     return {"answer": answer, "source": source, "suggestions": suggestions,
-            "images": chatbot.photo_images(last_user, rooms)}         # rasm savoli bo'lsa — suratlar (chatda ko'rsatiladi)
+            "images": chatbot.photo_images(last_user, rooms),         # rasm savoli bo'lsa — suratlar (chatda ko'rsatiladi)
+            "location": chatbot.location_card(last_user)}             # manzil savoli bo'lsa — xarita va yo'l ko'rsatish
 
 
 @router.post("/api/ai/recommend", dependencies=[rate_limited("ai")])

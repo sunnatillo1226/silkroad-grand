@@ -30,7 +30,28 @@ const chat = (() => {
   document.body.append(tugma, panel);
 
   const log = $("chatLog");
-  function pufak(rol, matn, manba, suratlar) {
+  // Manzil so'ralganda: kichik xarita (OpenStreetMap) va Google/Yandex, "Yo'l ko'rsatish" tugmalari
+  function xaritaQutisi(joy) {
+    const quti = document.createElement("div");
+    quti.className = "chat-xarita";
+    const fr = document.createElement("iframe");
+    fr.src = joy.embed; fr.title = `${joy.name} xaritada`; fr.loading = "lazy"; fr.referrerPolicy = "no-referrer";
+    const manzil = document.createElement("p");
+    manzil.textContent = joy.address;
+    const tugmalar = document.createElement("div");
+    tugmalar.className = "chat-xarita-tugmalar";
+    joy.links.forEach((l) => {
+      const a = document.createElement("a");
+      a.href = l.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = l.title;
+      tugmalar.appendChild(a);
+    });
+    const izoh = document.createElement("small");
+    izoh.textContent = joy.note || "";
+    quti.append(fr, manzil, tugmalar, izoh);
+    return quti;
+  }
+
+  function pufak(rol, matn, manba, suratlar, joy) {
     const el = document.createElement("div");
     el.className = "pufak " + (rol === "user" ? "men" : "bot");
     el.textContent = matn;
@@ -47,6 +68,7 @@ const chat = (() => {
       });
       el.appendChild(tor);
     }
+    if (joy && joy.embed) el.appendChild(xaritaQutisi(joy));
     if (manba) {
       const s = document.createElement("small");
       s.textContent = manba === "ai" ? "AI javobi" : "Tayyor javob";
@@ -71,7 +93,7 @@ const chat = (() => {
     try {
       const data = await api("/api/ai/chat", { method: "POST", body: JSON.stringify({ messages: xabarlar.slice(-20) }) });
       kutish.remove();
-      pufak("assistant", data.answer, data.source, data.images);
+      pufak("assistant", data.answer, data.source, data.images, data.location);
       xabarlar.push({ role: "assistant", content: data.answer });
       saqla();
       if (data.suggestions && data.suggestions.length) takliflar(data.suggestions);

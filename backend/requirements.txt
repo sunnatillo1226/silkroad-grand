@@ -6,3 +6,4 @@ psycopg2-binary
 pydantic[email]
 requests
 python-dotenv
+qrcode>=7.4          # bron QR-kodi (SVG, qo'shimcha kutubxonasiz)

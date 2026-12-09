@@ -73,7 +73,7 @@ STAFF = [
 LAYOUT = [
     {"floor": "−2, −1", "what": "Yopiq yer osti avtoturargoh, valet saqlash joyi, elektromobil quvvatlash joylari"},
     {"floor": "1", "what": "Lobby, 24 soatlik resepshn, konsyerj, restoran va lobby-bar, konferensiya zali (80 kishilik), yuk saqlash"},
-    {"floor": "2", "what": "Moslashgan xonalar (nogironligi bo'lgan mehmonlar, liftga eng yaqin), fitnes zal va sauna"},
+    {"floor": "2", "what": "Moslashgan xonalar (nogironligi bo'lgan mehmonlar, liftga eng yaqin), ayollar va erkaklar uchun alohida fitnes zallari va saunalar"},
     {"floor": "3", "what": "Oilaviy qavat: faqat oilaviy xonalar (bolalar bilan oilalar uchun, tinch, bolalar o'yin burchagi)"},
     {"floor": "4", "what": "Yakka mehmonlar va xizmat safari: Standart yakka xonalar"},
     {"floor": "5–6", "what": "Juftliklar: Standart ikki kishilik xonalar"},
@@ -91,7 +91,7 @@ FLOORS = [
     {"floor": 5, "title": "Juftliklar qavati (1)", "what": "Faqat Standart ikki kishilik xonalar"},
     {"floor": 4, "title": "Yakka mehmonlar qavati", "what": "Faqat Standart yakka xonalar — tinch, xizmat safari uchun qulay"},
     {"floor": 3, "title": "Oilaviy qavat", "what": "Faqat oilaviy xonalar — bolalar bilan oilalar alohida qavatda, tinch; bolalar o'yin burchagi"},
-    {"floor": 2, "title": "Moslashgan xonalar", "what": "Nogironligi bo'lgan mehmonlar uchun xonalar (liftga eng yaqin), fitnes zal va sauna"},
+    {"floor": 2, "title": "Moslashgan xonalar", "what": "Nogironligi bo'lgan mehmonlar uchun xonalar (liftga eng yaqin), ayollar va erkaklar uchun alohida fitnes zallari va saunalar"},
     {"floor": 1, "title": "Lobby va xizmatlar", "what": "Kirish, 24 soatlik resepshn, restoran, lobby-bar, konferensiya zali, yuk saqlash, konsyerj"},
     {"floor": -1, "title": "Avtoturargoh (1-daraja)", "what": "Yopiq avtoturargoh, nogironlar uchun o'rinlar, 5 ta elektromobil quvvatlash joyi"},
     {"floor": -2, "title": "Avtoturargoh (2-daraja)", "what": "Yopiq avtoturargoh, valet saqlash joyi, texnik xonalar"},
@@ -253,8 +253,13 @@ FACILITIES = [
     ]},
     {"group": "Biznes va dam olish", "icon": "💼", "items": [
         "Konferensiya zali: 80 kishigacha, proyektor va ovoz tizimi",
-        "Fitnes zal (20 m² dan katta, 4 dan ortiq trenajyor) va sauna",
         "Biznes burchak: kompyuter va printer",
+    ]},
+    {"group": "Sport va fitnes", "icon": "🏋️", "items": [
+        "Ayollar va erkaklar uchun ALOHIDA fitnes zallari (2-qavat), har birida o'z kiyinish xonasi, dushi va saunasi",
+        "Har kuni 06:00–23:00, mehmonlar uchun bepul; kirish xona kalit-kartasi bilan",
+        "Yugurish yo'lakchalari, velotrenajyorlar, kuch trenajyorlari, gantellar; ayollar zalida yoga va pilates jihozlari",
+        "Murabbiylar har kuni 09:00–21:00 (ayollar zalida ayol murabbiy); shaxsiy mashg'ulot — so'rov bo'yicha",
     ]},
     {"group": "Oilalar uchun", "icon": "👨‍👩‍👧", "items": [
         "Bolalar beshigi — BEPUL (so'rov bo'yicha)",
@@ -268,6 +273,28 @@ FACILITIES = [
         "Yong'in signalizatsiyasi, evakuatsiya rejalari, video-kuzatuv",
     ]},
 ]
+
+# Sport: ayollar va erkaklar uchun alohida fitnes zallari (2-qavat). Sayt (Qulayliklar sahifasi) va AI shu yerdan oladi.
+FITNESS = {
+    "floor": 2,
+    "hours": "06:00–23:00",
+    "price": "Mehmonlar uchun bepul",
+    "zones": [
+        {"key": "ayollar", "title": "Ayollar fitnes zali", "icon": "🧘‍♀️", "area_m2": 60,
+         "for": "Faqat ayollar uchun, ayol xodimlar xizmat ko'rsatadi",
+         "equipment": ["3 ta yugurish yo'lakchasi", "2 ta velotrenajyor", "2 ta ellips trenajyor",
+                       "Multi-trenajyor (kuch mashqlari)", "Gantellar (1–15 kg)", "Yoga va pilates gilamchalari, fitbollar"],
+         "extras": ["Alohida kiyinish xonasi va dush", "Ayollar saunasi", "Ayol murabbiy: har kuni 09:00–21:00"]},
+        {"key": "erkaklar", "title": "Erkaklar fitnes zali", "icon": "🏋️‍♂️", "area_m2": 80,
+         "for": "Faqat erkaklar uchun",
+         "equipment": ["3 ta yugurish yo'lakchasi", "2 ta velotrenajyor", "Shtanga, skameyka va kuch ramasi",
+                       "6 ta kuch trenajyori", "Gantellar (2–40 kg)", "Turnik va bruslar"],
+         "extras": ["Alohida kiyinish xonasi va dush", "Erkaklar saunasi", "Erkak murabbiy: har kuni 09:00–21:00"]},
+    ],
+    "rules": ["Kirish xona kalit-kartasi bilan", "Sochiq va ichimlik suvi bepul",
+              "16 yoshdan; 12–16 yoshdagilar kattalar bilan", "Sport kiyimi va yopiq sport poyabzalida kiriladi",
+              "Shaxsiy murabbiy bilan mashg'ulot — so'rov bo'yicha, resepshn orqali"],
+}
 
 # Bron qilish va joylashish uchun hujjatlar
 DOCUMENTS = {
@@ -306,7 +333,7 @@ BOOKING_LIMITS = {
 
 POLICIES = [
     {"title": "Check-in / check-out", "text": "Joylashish 14:00 dan, chiqish 12:00 gacha. Erta kirish va kech chiqish — mavjudligiga qarab, so'rov bilan."},
-    {"title": "Bekor qilish", "text": "Check-in sanasidan 24 soat oldin bepul bekor qilish mumkin. Kelmasangiz, ko'pi bilan 1 kecha narxi undirilishi mumkin."},
+    {"title": "Bekor qilish", "text": "Check-in sanasidan 24 soat oldin bepul bekor qilish mumkin. Undan keyin bekor qilinsa yoki mehmon kelmasa, ko'pi bilan 1 kecha narxi undirilishi mumkin. Batafsil — «Bekor qilish va pul qaytarish» jadvalida."},
     {"title": "Bolalar", "text": "6 yoshgacha bolalar mavjud karavotda bepul. Qo'shimcha karavot 15$/kecha. Bolalar beshigi bepul."},
     {"title": "Uy hayvonlari", "text": "Uy hayvonlari qabul qilinmaydi (yo'lboshlovchi xizmat itlari bundan mustasno)."},
     {"title": "Chekish", "text": "Barcha xonalar chekilmaydigan. Chekish faqat belgilangan joylarda."},
@@ -315,6 +342,18 @@ POLICIES = [
      "text": f"Bitta mehmon (bir xil email yoki hujjat raqami) bir xil sanalarga ko'pi bilan {BOOKING_LIMITS['same_dates']} ta xona, "
              f"jami esa {BOOKING_LIMITS['active']} ta faol bron qila oladi. Ko'proq xona (guruh, to'y, konferensiya) — resepshn orqali."},
 ]
+
+# Bekor qilish va pul qaytarish jadvali (Qoidalar sahifasi va AI shu yerdan oladi). To'lov joylashish paytida olinadi.
+CANCELLATION = {
+    "rows": [
+        {"when": "Kirish kunidan 24 soatdan ko'proq oldin", "result": "Bepul — hech narsa undirilmaydi", "level": "bepul"},
+        {"when": "Kirish kunigacha 24 soatdan kam qolganda", "result": "Ko'pi bilan 1 kecha narxi undirilishi mumkin", "level": "qisman"},
+        {"when": "Mehmon kelmasa (no-show)", "result": "Ko'pi bilan 1 kecha narxi; qolgan kechalar bekor qilinadi", "level": "qisman"},
+        {"when": "Mehmon joylashgandan keyin", "result": "Saytdan bekor qilib bo'lmaydi — erta ketish resepshn orqali hal qilinadi", "level": "resepshn"},
+    ],
+    "how": "Bekor qilish — «Mening bronlarim» sahifasida, email va bron kodi bilan (24 soat ishlaydi).",
+    "note": "To'lov joylashish paytida olinadi (onlayn to'lov yo'q), shuning uchun bepul bekor qilishda pul qaytarish shart emas.",
+}
 
 # "Kimlar uchun qaysi xona?" — sayt filtri va AI shu yerdan foydalanadi
 AUDIENCES = [
@@ -408,8 +447,14 @@ def hotel_text(rooms_total: int) -> str:
     lines.append("Kutib olish xizmati: " + " ".join(f"{x['n']}) {x['title']} — {x['text']}" for x in WELCOME["steps"]))
     lines.append(f"Balkondan ko'rinish: balkon {BALCONY_VIEW['direction']} tomonga qaraydi; chapda {BALCONY_VIEW['left']}, o'ngda {BALCONY_VIEW['right']}.")
     lines.append("Qavatlar: " + "; ".join(f"{f['floor']}-qavat — {f['what']}" for f in FLOORS) + ".")
+    lines.append(f"Fitnes ({FITNESS['floor']}-qavat, {FITNESS['hours']}, {FITNESS['price'].lower()}): "
+                 + " ".join(f"[{z['title']}, {z['area_m2']} m², {z['for']}] Jihozlar: {', '.join(z['equipment'])}. {'; '.join(z['extras'])}."
+                            for z in FITNESS["zones"])
+                 + " Qoidalar: " + "; ".join(FITNESS["rules"]) + ".")
     lines.append("Hujjatlar: " + " ".join(f"[{c['title']}] " + " ".join(c["points"]) for c in DOCUMENTS["cards"]))
     lines.append("Shartlar: " + " ".join(f"{p['title']}: {p['text']}" for p in POLICIES))
+    lines.append("Bekor qilish jadvali: " + "; ".join(f"{r['when']} — {r['result']}" for r in CANCELLATION["rows"])
+                 + f". {CANCELLATION['how']} {CANCELLATION['note']}")
     groups = {}
     for g in GALLERY:
         groups.setdefault(g["group"], []).append(g["caption"])

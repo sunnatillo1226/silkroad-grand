@@ -26,6 +26,17 @@ Tizim kerakli ishlarni to'g'ri bajaradimi?
 - **Tuzatildi:** avval qidiruv `guests=-3`, o'tgan sana va 40 kechani xatosiz qabul qilardi. Endi mehmonlar soni 1–10, narx chegarasi musbat.
 - Email va telefon server va formada bir xil tekshiriladi (`backend/schemas.py`, `clean_phone()`): `abc`, `ali@`, `ali@mail` kabi email
   va harfli, juda qisqa yoki juda uzun telefon rad etiladi (9-dekabr jonli saytda sinaldi).
+- **9-dekabr, yangi imkoniyatlar** (hammasi testlangan):
+  - **QR-kod va resepshn:** bron tasdiqlangach mehmonga QR-kod beriladi (bron oynasi va «Mening bronlarim»). Resepshn uni telefon
+    kamerasi bilan skanerlaydi — admin panel shu bron bilan ochiladi, "Mehmon keldi" / "Mehmon ketdi" bosiladi
+    (`routerlar/admin.py`: `/api/admin/bookings/find`, `/check-in`, `/check-out`, `/api/admin/today`). Joylashgan mehmon bronni
+    saytdan bekor qila olmaydi. Bazaga `checked_in_at`, `checked_out_at` ustunlari server yonganda o'zi qo'shiladi
+    (`baza_tayyorlash.py`, PostgreSQL'da sinalgan).
+  - **Fitnes:** ayollar va erkaklar uchun alohida zallar (`hotel_info.FITNESS`) — Qulayliklar sahifasi, qavatlar va AI chat.
+  - **AI chatda joylashuv:** manzil so'ralsa javob ostida xarita va "Google Maps", "Yandex Xaritalar", "Yo'l ko'rsatish"
+    tugmalari (`suhbat/joylashuv.py`).
+  - Bosh sahifada "Dam olish kunlari bo'sh xonalar" va "Oilalar uchun", xona oynasida "O'xshash xonalar",
+    Qoidalarda "Bekor qilish va pul qaytarish" jadvali (`hotel_info.CANCELLATION`).
 - **Bo'sh xonalar soni serverdagi bazada hisoblanadi**, shuning uchun bron qilingan zahoti boshqa qurilmada ham yangilanadi.
   Jonli sinov (Prezident lyuksi, 2 ta): 2 → 1 → 0 ("Bu sanalarda band", yangi bron 409 bilan rad) → bekor qilingach yana 2.
 
@@ -88,7 +99,7 @@ Ma'lumotlar himoyalanganmi?
 Kodni o'zgartirish, tuzatish osonmi?
 
 - Kod modullarga bo'lingan: `routerlar/` (API), `suhbat/` (chatbot), `services.py` (biznes qoidalar), frontendda `js/umumiy/` (4 modul). Batafsil: `08-modullar.md`.
-- **94 ta avtomatik test** (`backend/tests/`) va brauzerda 143 ta tekshiruv (`frontend/tests/sayt_testi.js`) — hammasi o'tadi (9-dekabr).
+- **102 ta avtomatik test** (`backend/tests/`) va brauzerda 143 ta tekshiruv (`frontend/tests/sayt_testi.js`) — hammasi o'tadi (9-dekabr).
 - GitHub'ga har yuborishda testlar avtomatik ishlaydi (`.github/workflows/test.yml`).
 
 ## 7. Portability (ko'chiriluvchanlik)

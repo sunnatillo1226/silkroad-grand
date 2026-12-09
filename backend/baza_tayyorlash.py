@@ -7,7 +7,7 @@ Nima qiladi:
   3) nom/tavsif/suratlar o'zgargan bo'lsa, mavjud bazaga ham ko'chiradi (narx va xonalar soniga tegmaydi).
 YANGI USTUN qo'shsangiz (models.py): jadval eski bo'lsa, shu yerga "ALTER TABLE ... ADD COLUMN" qatorini qo'shing.
 """
-from sqlalchemy import inspect
+from sqlalchemy import inspect, text
 
 import sozlamalar
 from database import Base, SessionLocal, engine
@@ -21,6 +21,7 @@ def tayyorla() -> None:
         raise RuntimeError("Baza eski versiyada. hotel.db faylini o'chirib, serverni qayta ishga tushiring "
                            "(PostgreSQL bo'lsa, jadvallarni qayta yarating).")
     Base.metadata.create_all(bind=engine)
+    yangi_ustunlar_qosh()
     if not sozlamalar.IS_LOCAL and sozlamalar.ADMIN_KEY in sozlamalar.WEAK_ADMIN_KEYS:
         print("[OGOHLANTIRISH] ADMIN_KEY sozlanmagan yoki oson parol: admin paneli o'chiq. Render -> Environment ga uzun parol yozing.")
     db = SessionLocal()
@@ -29,3 +30,18 @@ def tayyorla() -> None:
         sync_room_display(db)
     finally:
         db.close()
+
+
+# Keyinroq qo'shilgan ustunlar: eski jadvalda bo'lmasa, qo'shiladi (SQLite va PostgreSQL ikkalasida ham ishlaydi).
+YANGI_USTUNLAR = {"bookings": {"checked_in_at": "TIMESTAMP", "checked_out_at": "TIMESTAMP"}}
+
+
+def yangi_ustunlar_qosh() -> None:
+    inspector = inspect(engine)
+    for jadval, ustunlar in YANGI_USTUNLAR.items():
+        bor = {c["name"] for c in inspector.get_columns(jadval)}
+        for nom, tur in ustunlar.items():
+            if nom not in bor:
+                with engine.begin() as conn:
+                    conn.execute(text(f"ALTER TABLE {jadval} ADD COLUMN {nom} {tur}"))
+                print(f"[BAZA] {jadval}.{nom} ustuni qo'shildi")

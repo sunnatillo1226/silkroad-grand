@@ -118,6 +118,10 @@ async function xonaOynasi(x) {
         </ul>
         ${kimUchun.length ? `<div class="oyna-bolim"><h3>Kimlar uchun</h3><div class="chiplar">${kimUchun.map((k) => `<span class="chip">${esc(k)}</span>`).join("")}</div></div>` : ""}
         <div class="oyna-bolim"><h3>Xonada</h3><div class="chiplar">${x.amenities.map((a) => `<span class="chip">${esc(QULAYLIK_NOMI[a] || a)}</span>`).join("")}</div></div>
+        <div class="oyna-bolim" id="oxshashBolim" hidden>
+          <h3>O'xshash xonalar</h3>
+          <div class="oxshash" id="oxshash"></div>
+        </div>
         <div class="oyna-bolim">
           <h3>Mehmonlar sharhlari</h3>
           <div id="sharhlar"><p class="izoh">Yuklanmoqda...</p></div>
@@ -174,7 +178,7 @@ async function xonaOynasi(x) {
         <div class="jami toliq"><span id="kechaMatn"></span><strong id="jamiMatn"></strong></div>
         <p class="izoh toliq">Check-in ${esc(h.check_in || "14:00")} dan, check-out ${esc(h.check_out || "12:00")} gacha. To'lov joylashishda. Kirishdan 24 soat oldin bepul bekor qilish mumkin.
           Bitta mehmon bir xil sanalarga ko'pi bilan ${h.booking_limits?.same_dates ?? 3} ta xona bron qila oladi (guruh uchun — resepshn orqali).</p>
-        <p class="xabar toliq" id="bronXabar" role="alert" hidden></p>
+        <div class="xabar toliq" id="bronXabar" role="alert" hidden></div>
         <button class="btn btn-zar toliq" type="submit">Bron qilish</button>
       </form>
     </div>`;
@@ -198,6 +202,7 @@ async function xonaOynasi(x) {
   bronFormasiniUla($("bronForma"), x);
   kalendarniUla($("bronForma"), x);
   sharhlarniYukla(x.id);
+  oxshashXonalar(x);
   $("sharhForma").addEventListener("submit", (e) => sharhYubor(e, x.id));
 
   // Manzil satriga ?xona=ID yoziladi: havolani nusxalab yuborish mumkin
@@ -392,8 +397,10 @@ function bronFormasiniUla(forma, x) {
       xabar.className = "xabar yaxshi toliq";
       xabar.innerHTML = `<b>Bron tasdiqlandi!</b> Bron kodingiz: <b>${esc(b.code)}</b><br>
         ${esc(b.room_name)}, ${chiroyliSana(b.check_in)} — ${chiroyliSana(b.check_out)}, jami <b>$${b.total_price}</b>.<br>
-        Kodni saqlab qo'ying. <a href="bronlarim.html">Bronlarim sahifasida ko'rish</a>`;
+        Kodni saqlab qo'ying. <a href="bronlarim.html">Bronlarim sahifasida ko'rish</a>
+        <div class="bron-qr" id="yangiBronQr" hidden></div>`;
       xabar.hidden = false;
+      qrniQoy($("yangiBronQr"), b.id, b.guest_email, b.code);
       forma.querySelectorAll("input, select").forEach((el) => (el.disabled = true));
       tugma.hidden = true;
     } catch (err) {
@@ -401,6 +408,29 @@ function bronFormasiniUla(forma, x) {
       tugma.disabled = false; tugma.textContent = "Bron qilish";
     }
   });
+}
+
+/* ============ O'xshash xonalar ============ */
+// Narxi va sig'imi yaqin, mehmon turi (kimlar uchun) mos keladigan 3 ta boshqa xona
+async function oxshashXonalar(x) {
+  try {
+    const hammasi = await xonalarRoyxati();
+    const umumiy = (a) => (a.suited_for || []).filter((k) => (x.suited_for || []).includes(k)).length;
+    const farq = (a) => Math.abs(a.price_per_night - x.price_per_night) / x.price_per_night + Math.abs(a.capacity - x.capacity) * 0.35 - umumiy(a) * 0.15;
+    const tanlov = hammasi.filter((a) => a.id !== x.id).sort((a, b) => farq(a) - farq(b)).slice(0, 3);
+    if (!tanlov.length || !$("oxshash")) return;
+    $("oxshash").innerHTML = tanlov.map((a) => `
+      <button type="button" class="oxshash-karta" data-oxshash="${a.id}">
+        ${a.image_url ? `<img src="${esc(kichikSurat(a.image_url, 240))}" alt="" width="240" height="160" loading="lazy">` : ""}
+        <span><b>${esc(a.name)}</b><span class="izoh">$${a.price_per_night} / kecha · ${a.capacity} kishigacha · ${a.size_m2} m²</span></span>
+      </button>`).join("");
+    $("oxshashBolim").hidden = false;
+    $("oxshash").onclick = (e) => {
+      const t = e.target.closest("[data-oxshash]");
+      const tanlangan = t && hammasi.find((a) => a.id === Number(t.dataset.oxshash));
+      if (tanlangan) xonaOynasi(tanlangan);
+    };
+  } catch { /* o'xshash xonalar ixtiyoriy: xato bo'lsa bo'lim ko'rinmaydi */ }
 }
 
 /* ============ 5) Sharhlar ============ */

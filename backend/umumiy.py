@@ -59,4 +59,27 @@ def booking_to_out(b: Booking) -> dict:
         "doc_type": b.doc_type or None,
         "doc_number_masked": ("•" * 4 + b.doc_number[-3:]) if b.doc_number else None,   # to'liq raqam qaytarilmaydi
         "is_couple": bool(b.is_couple),
+        "checked_in_at": b.checked_in_at, "checked_out_at": b.checked_out_at,
     }
+
+
+def booking_by_code(db: Session, code: str) -> Optional[Booking]:
+    """Bronni faqat kod bo'yicha topadi — FAQAT resepshn (admin kaliti bilan) uchun: QR-koddan kelgan kod."""
+    m = re.fullmatch(r"SR-(\d{4})-(\d{1,9})", (code or "").strip().upper())
+    if not m:
+        return None
+    booking = db.get(Booking, int(m.group(2)))
+    return booking if booking and booking_code(booking) == f"SR-{m.group(1)}-{int(m.group(2)):05d}" else None
+
+
+def booking_qr(code: str) -> dict:
+    """Bron QR-kodi: resepshn telefon kamerasi bilan skanerlasa, admin panel shu bron bilan ochiladi."""
+    import io
+    import qrcode
+    import qrcode.image.svg
+    url = f"{sozlamalar.SITE_URL}/admin.html#bron={code}"
+    img = qrcode.make(url, image_factory=qrcode.image.svg.SvgPathImage, box_size=10, border=2)
+    buf = io.BytesIO()
+    img.save(buf)
+    svg = buf.getvalue().decode("utf-8").split("?>", 1)[-1].strip()     # <?xml ...?> sarlavhasisiz, HTML ichiga qo'yish uchun
+    return {"code": code, "url": url, "svg": svg}

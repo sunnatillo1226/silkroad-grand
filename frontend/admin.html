@@ -47,7 +47,7 @@
     <div class="wrap">
       <nav class="yol" aria-label="Siz shu yerdasiz"><a href="index.html">Bosh sahifa</a><span aria-hidden="true">/</span><span>Admin</span></nav>
       <h1>Admin panel</h1>
-      <p class="sahifa-izoh">Faqat xodimlar uchun: bronlar statistikasi va ro'yxati. Kirish uchun admin kaliti kerak.</p>
+      <p class="sahifa-izoh">Faqat xodimlar uchun: resepshn (QR-kod bilan mehmonni qabul qilish), bronlar statistikasi va ro'yxati. Kirish uchun admin kaliti kerak.</p>
     </div>
   </section>
   <div class="naqsh" aria-hidden="true"></div>
@@ -59,7 +59,21 @@
         <button class="btn" type="submit">Kirish</button>
       </form>
       <p class="xabar xato" id="kirishXato" hidden></p>
+      <p class="xabar yaxshi" id="qrEslatma" hidden></p>
       <div id="panel" hidden>
+        <section class="oq-panel" id="resepshn" aria-labelledby="resepshnSarlavha">
+          <h2 id="resepshnSarlavha">Resepshn: mehmonni qabul qilish</h2>
+          <p class="izoh">Mehmonning QR-kodini telefon kamerasi bilan skanerlang (havola shu sahifani bron bilan ochadi) yoki bron kodini yozing.</p>
+          <form class="bron-qidiruv tor" id="kodForma">
+            <label>Bron kodi <input id="kodMatn" placeholder="SR-2026-00001" maxlength="30" required autocomplete="off"></label>
+            <button class="btn" type="submit">Topish</button>
+          </form>
+          <div id="topilganBron" aria-live="polite"></div>
+          <div class="ikki-panel resepshn-royxat">
+            <section><h3>Bugun keladiganlar <span class="izoh" id="kelishSoni"></span></h3><div id="keladiganlar"></div></section>
+            <section><h3>Hozir mehmonxonada <span class="izoh" id="ichkaridaSoni"></span></h3><div id="ichkarida"></div></section>
+          </div>
+        </section>
         <div class="stat-qator" id="statistika"></div>
         <div class="ikki-panel">
           <section class="oq-panel"><h2>Xonalar bo'yicha bronlar</h2><div id="xonaBoyicha"></div></section>

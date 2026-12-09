@@ -13,12 +13,14 @@ try {
 
 function bronKarta(b, email) {
   const bugun = isoSana(new Date());
-  const ozgartirsaBoladi = b.status === "confirmed" && b.check_in >= bugun;      // boshlangan bronni o'zgartirib bo'lmaydi
+  const joylashgan = Boolean(b.checked_in_at);
+  const ozgartirsaBoladi = b.status === "confirmed" && b.check_in >= bugun && !joylashgan;   // boshlangan bronni o'zgartirib bo'lmaydi
+  const holat = bronHolati(b);
   return `
     <article class="bron ${b.status}">
       <div class="bron-bosh">
         <div><h2>${esc(b.room_name)}</h2><span class="izoh">Bron kodi: <b>${esc(b.code)}</b></span></div>
-        <span class="holat ${b.status}">${b.status === "confirmed" ? "Tasdiqlangan" : "Bekor qilingan"}</span>
+        <span class="holat ${holat.sinf}">${holat.matn}</span>
       </div>
       <dl class="bron-malumot">
         <div><dt>Kirish</dt><dd>${chiroyliSana(b.check_in)}</dd></div>
@@ -26,7 +28,9 @@ function bronKarta(b, email) {
         <div><dt>Mehmonlar</dt><dd>${b.guests} kishi</dd></div>
         <div><dt>Jami narx</dt><dd>$${b.total_price}</dd></div>
       </dl>
-      ${b.status === "confirmed" ? `
+      ${b.status === "confirmed" && !b.checked_out_at ? `<div class="bron-qr" data-qr="${b.id}" data-kod="${esc(b.code)}" hidden></div>` : ""}
+      ${joylashgan ? `<p class="izoh">Siz ${chiroyliSana(b.checked_in_at.slice(0, 10))} kuni joylashgansiz. Bronni o'zgartirish faqat resepshn orqali.</p>` : ""}
+      ${b.status === "confirmed" && !joylashgan ? `
       <div class="bron-tugmalar">
         ${ozgartirsaBoladi ? `<button class="btn btn-kichik" type="button" data-ochish="${b.id}" aria-expanded="false" aria-controls="ozgartirish-${b.id}">O'zgartirish</button>` : ""}
         <button class="btn btn-xavf btn-kichik" type="button" data-bekor="${b.id}">Bekor qilish</button>
@@ -57,6 +61,7 @@ async function bronniKorsat(email, kod) {
     natija.innerHTML = royxat.length
       ? royxat.map((b) => bronKarta(b, email)).join("")
       : '<p class="bosh-holat">Bron topilmadi. Email va bron kodini tekshiring (masalan SR-2026-00001).</p>';
+    natija.querySelectorAll("[data-qr]").forEach((q) => qrniQoy(q, q.dataset.qr, email, q.dataset.kod));
   } catch (err) {
     natija.innerHTML = `<p class="xabar xato" data-nosnippet>${esc(err.message)}</p>`;
   }

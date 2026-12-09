@@ -41,6 +41,7 @@ Dastur bitta katta fayl emas. U vazifasi bo'yicha ajratilgan qismlardan iborat:
 | `suhbat/mavzular.py` | Ma'lumot: mavzular kalit so'zlari, tayyor javoblar, takliflar | `tillar` |
 | `suhbat/tahlil.py` | Mavzuga ball berish, shaxsiy ma'lumotni aniqlash, xona tavsiya qilish | `mavzular`, `tillar` |
 | `suhbat/rasmlar.py` | Rasm so'ralgan savollar | `matn`, `mavzular`, `xonalar` |
+| `suhbat/joylashuv.py` | Manzil so'ralsa: chatga xarita va "Yo'l ko'rsatish" havolalari | `matn`, `mavzular`, `tahlil` |
 | `suhbat/javob.py` | Yakuniy javobni tanlash (asosiy mantiq) | yuqoridagi hammasi |
 | `hotel_info.py` | Mehmonxona haqidagi barcha ma'lumot: bino, qavatlar, hujjatlar, qoidalar | — |
 | `himoya.py` | Admin kaliti, tezlik cheklovi, qo'sh bronga qarshi qulf | `sozlamalar` |
@@ -134,7 +135,7 @@ Sayt server bilan JSON orqali, quyidagi manzillar bo'yicha gaplashadi (to'liq hu
 | Sozlamalar | Backend manzili; Netlify va Render sozlamalari; kalitlar namunasi | `frontend/config.js`, `frontend/netlify.toml`, `backend/Procfile`, `backend/.env.example` |
 | Kutubxonalar ro'yxati | Python paketlari | `backend/requirements.txt`, `requirements-dev.txt` |
 | Qidiruv tizimlari uchun | Google'ga sahifalar ro'yxati | `frontend/robots.txt`, `frontend/sitemap.xml` |
-| Testlar | 94 ta backend testi; brauzerda 143 tekshiruv | `backend/tests/`, `frontend/tests/sayt_testi.js` |
+| Testlar | 102 ta backend testi; brauzerda 143 tekshiruv | `backend/tests/`, `frontend/tests/sayt_testi.js` |
 | Avtomatik tekshiruv | GitHub'ga har yuklashda testlar o'zi yuradi | `.github/workflows/test.yml` |
 | Hujjatlar | Talablar, loyihalash, test, tezlik, standartlar, fayllar xaritasi | `docs/`, `README.md`, `backend/BU_YERDA_NIMA.md` |
 

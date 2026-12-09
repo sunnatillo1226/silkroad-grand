@@ -70,6 +70,11 @@ def _answer(question: str, history: List[dict], rooms: list, lang: str) -> Tuple
     if len(scores) > 1 and scores[0][1] == "late_arrival" and \
             not has_word(q, ["kech", "tun", "night", "late", "поздно", "ночью", "ночь"]):
         scores = [x for x in scores if x[1] != "late_arrival"]
+    # "Fitnes zal qayerda?" — faqat umumiy "qayerda" so'zi bilan joylashuv chiqqan bo'lsa, aniq mavzu (zal, nonushta...) muhimroq
+    if len(scores) > 1 and scores[0][1] == "location":
+        from suhbat.joylashuv import only_generic_location
+        if only_generic_location(q):
+            scores = [x for x in scores if x[1] != "location"]
     top = scores[0][1] if scores else None
     named_room = find_room(q, rooms)
 
@@ -131,9 +136,9 @@ def _answer(question: str, history: List[dict], rooms: list, lang: str) -> Tuple
         ap = next((x for x in hotel_info.DISTANCES if "aeroport" in x["place"].lower()), None)
         sq_m = f"{round(sq['km'] * 1000)} м" if sq else "~270 м"
         ap_km = f"{ap['km']:.1f}" if ap else "6"
-        text = {"uz": f"{HOTEL['name']}: {HOTEL['address']}. {near}. Aniq nuqta va xarita — saytning «Manzil» bo'limida.",
-                "ru": f"{HOTEL['name']}: г. Ташкент, Мирабадский район, рядом с площадью Амира Темура (условный адрес учебного проекта). До площади Амира Темура — {sq_m} пешком (~3 мин), до метро ~500 м, до аэропорта ~{ap_km} км по прямой. Карта — в разделе «Manzil» на сайте.",
-                "en": f"{HOTEL['name']}: Tashkent, Mirabad district, near Amir Temur Square (sample address for a study project). Amir Temur Square is {sq_m.replace('м', 'm')} away (~3 min on foot), the nearest metro ~500 m, the airport ~{ap_km} km in a straight line. See the map in the Location section."}[lang]
+        text = {"uz": f"{HOTEL['name']}: {HOTEL['address']}. {near}. Xarita va yo'l ko'rsatish — quyida.",
+                "ru": f"{HOTEL['name']}: г. Ташкент, Мирабадский район, рядом с площадью Амира Темура (условный адрес учебного проекта). До площади Амира Темура — {sq_m} пешком (~3 мин), до метро ~500 м, до аэропорта ~{ap_km} км по прямой. Карта и маршрут — ниже.",
+                "en": f"{HOTEL['name']}: Tashkent, Mirabad district, near Amir Temur Square (sample address for a study project). Amir Temur Square is {sq_m.replace('м', 'm')} away (~3 min on foot), the nearest metro ~500 m, the airport ~{ap_km} km in a straight line. The map and directions are below."}[lang]
     elif top == "view":
         text = (ANSWERS["view"][lang] if lang != "uz" else
                 f"Balkonli xonalar (Deluxe, oilaviy xona, kichik lyuks, Prezident lyuksi) {hotel_info.BALCONY_VIEW['direction']} tomonga qaraydi: "

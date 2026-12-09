@@ -51,7 +51,9 @@ INTENTS: Dict[str, List[str]] = {
     "payment": ["to'lov", "tolov", "to'lash",  "to'la", "tola", "karta", "naqd", "payment", "pay", "card", "cash", "оплат", "карт", "наличн"],
     "pets": ["hayvon", "mushuk", "kuchuk", "itim", "itimiz", "kuchugim", "mushugim", "pet", "pets", "dog", "cat", "животн", "собак", "кошк"],
     "smoking": ["chekish", "sigaret", "smoking", "smoke", "курить", "курение"],
-    "facilities": ["fitnes", "fitness", "sauna", "gym", "spa", "konferensiya", "zal", "conference", "тренажер", "конференц", "сауна"],
+    "gym": ["fitnes", "fitness", "sport zal", "sportzal", "sport zali", "gym", "trenajor", "trenajyor", "trenajer", "shtanga", "gantel", "yoga", "pilates",
+            "mashq qil", "sauna", "spa", "спортзал", "спорт зал", "фитнес", "тренажер", "тренажёр", "сауна", "workout", "exercise"],
+    "facilities": ["konferensiya", "zal", "conference", "конференц"],
     "pool": ["basseyn", "baseyn", "bassein", "hovuz", "suzish", "pool", "swimming", "бассейн"],
     "why": ["nima uchun sizni", "nega sizni", "nima uchun mehmonxonangiz", "nega aynan", "nima uchun aynan", "nega sizning", "nima uchun sizning", "sizni tanlash", "afzallik", "nimasi yaxshi", "why choose", "why your hotel", "why should", "why you", "почему вы", "почему именно", "преимущества"],
     "services": ["qanday xizmat", "xizmatlar", "xizmat turlari", "qulayliklar", "imkoniyatlar", "nimalar bor", "what services", "services", "amenities", "what do you offer", "какие услуги", "услуги", "удобства"],
@@ -69,7 +71,26 @@ INTENTS: Dict[str, List[str]] = {
                "are you human", "ты бот", "ты робот", "ты человек", "вы бот", "вы робот", "вы человек"],
 }
 
+def _gym_answer() -> Dict[str, str]:
+    """Fitnes zallari haqidagi javob — hotel_info.FITNESS dan yig'iladi (ma'lumot bitta joyda)."""
+    f = hotel_info.FITNESS
+    w, m = f["zones"][0], f["zones"][1]
+    return {
+        "uz": (f"{f['floor']}-qavatda ayollar va erkaklar uchun ALOHIDA fitnes zallari bor, har kuni {f['hours']}, mehmonlar uchun bepul.\n"
+               f"• {w['title']} ({w['area_m2']} m²): {', '.join(w['equipment'][:4]).lower()}, yoga va pilates; alohida dush va sauna, ayol murabbiy 09:00–21:00.\n"
+               f"• {m['title']} ({m['area_m2']} m²): {', '.join(m['equipment'][:4]).lower()}, gantellar 2–40 kg; alohida dush va sauna, murabbiy 09:00–21:00.\n"
+               "Kirish xona kalit-kartasi bilan, sochiq va suv bepul. Shaxsiy murabbiy — resepshn orqali so'rov bilan."),
+        "ru": (f"На {f['floor']} этаже есть ОТДЕЛЬНЫЕ фитнес-залы для женщин ({w['area_m2']} м²) и для мужчин ({m['area_m2']} м²), "
+               f"ежедневно {f['hours']}, для гостей бесплатно. В каждом — беговые дорожки, велотренажёры, силовые тренажёры, гантели, "
+               "своя раздевалка, душ и сауна; в женском зале — йога и пилатес и женщина-тренер (09:00–21:00). Вход по ключ-карте номера, полотенце и вода бесплатно."),
+        "en": (f"Floor {f['floor']} has SEPARATE gyms for women ({w['area_m2']} m²) and for men ({m['area_m2']} m²), open daily {f['hours']}, free for guests. "
+               "Each has treadmills, exercise bikes, strength machines and dumbbells, its own changing room, shower and sauna; the women's gym also has yoga and pilates "
+               "gear and a female trainer (09:00–21:00). Entry with your room key card; towels and water are free."),
+    }
+
+
 ANSWERS: Dict[str, Dict[str, Optional[str]]] = {
+    "gym": _gym_answer(),
     "greeting": L(
         f"Assalomu alaykum! Men {HOTEL['name']} yordamchisiman. Xona tanlash, narxlar, bron qilish va xizmatlar bo'yicha yordam beraman. Nima qiziq?",
         f"Здравствуйте! Я помощник отеля {HOTEL['name']}. Помогу с выбором номера, ценами, бронированием и услугами. Чем могу помочь?",
@@ -96,8 +117,8 @@ ANSWERS: Dict[str, Dict[str, Optional[str]]] = {
         "Men inson emasman, sun'iy intellekt asosidagi yordamchiman. Mehmonxona ma'lumotlari bo'yicha tez javob beraman; murakkab masalalarda resepshn xodimlari yordam beradi: " + HOTEL['phone'] + ".",
         "Я не человек, а ИИ-помощник. Быстро отвечаю по данным отеля; в сложных случаях помогут сотрудники ресепшн: " + HOTEL['phone'] + ".",
         "I'm not a human — I'm an AI assistant. I answer quickly from the hotel's data; for complex matters our reception team will help: " + HOTEL['phone'] + "."),
-    "pool": L("Afsuski, mehmonxonada suzish havzasi (basseyn) yo'q. Fitnes zal va sauna 2-qavatda mavjud.", "К сожалению, бассейна в отеле нет. Есть фитнес-зал и сауна на 2 этаже.",
-              "Sorry, the hotel has no swimming pool. There is a gym and a sauna on floor 2."),
+    "pool": L("Afsuski, mehmonxonada suzish havzasi (basseyn) yo'q. 2-qavatda ayollar va erkaklar uchun alohida fitnes zallari va saunalar bor.", "К сожалению, бассейна в отеле нет. На 2 этаже есть отдельные фитнес-залы и сауны для женщин и для мужчин.",
+              "Sorry, the hotel has no swimming pool. Floor 2 has separate gyms and saunas for women and for men."),
     "why": L("Bizni tanlash sabablari: markaziy joylashuv (Amir Temur xiyobonidan 270 m), qavatlar mehmon turiga ko'ra ajratilgan (oilalar alohida, tinch qavatda), 24 soat resepshn, nonushta narxga kiritilgan, bepul yopiq avtoturargoh va valet, formadagi xodimlar kutib oladi.",
              "Почему мы: центр города, этажи по типам гостей (семьи отдельно), круглосуточный ресепшн, завтрак и парковка с валетом бесплатно, встреча гостей персоналом в форме.",
              "Why us: central location, floors separated by guest type (families on their own quiet floor), 24/7 reception, breakfast included, free covered parking with valet, uniformed greeters."),
@@ -179,9 +200,9 @@ ANSWERS: Dict[str, Dict[str, Optional[str]]] = {
         f"и не более {hotel_info.BOOKING_LIMITS['active']} активных броней. Для групп обратитесь на ресепшн: {HOTEL['phone']}.",
         f"One guest (same email or ID) can book up to {hotel_info.BOOKING_LIMITS['same_dates']} rooms for the same dates and up to "
         f"{hotel_info.BOOKING_LIMITS['active']} active bookings in total. For groups, please contact reception: {HOTEL['phone']}."),
-    "cancel": L("Bronni check-in sanasidan 24 soat oldin bepul bekor qilish mumkin («Mening bronlarim» bo'limida). Kelmasangiz, ko'pi bilan 1 kecha narxi undirilishi mumkin.",
-                "Бесплатная отмена — не позднее чем за 24 часа до заезда (раздел «Мои брони»). При незаезде может быть удержана стоимость 1 ночи.",
-                "Free cancellation up to 24 hours before check-in (My bookings section). For a no-show, up to 1 night may be charged."),
+    "cancel": L("Bronni check-in sanasidan 24 soat oldin bepul bekor qilish mumkin («Mening bronlarim» bo'limida). Undan keyin bekor qilinsa yoki kelmasangiz, ko'pi bilan 1 kecha narxi undirilishi mumkin. Joylashgandan keyin bron faqat resepshn orqali o'zgartiriladi. To'lov joylashish paytida olinadi, shuning uchun bepul bekor qilishda pul qaytarish shart emas.",
+                "Бесплатная отмена — не позднее чем за 24 часа до заезда (раздел «Мои брони»). При более поздней отмене или незаезде может быть удержана стоимость 1 ночи. После заселения изменения — только через ресепшн. Оплата при заселении.",
+                "Free cancellation up to 24 hours before check-in (My bookings section). For a later cancellation or a no-show, up to 1 night may be charged. After check-in, changes go through reception. You pay at check-in."),
     "payment": L("To'lov joylashish paytida bank kartasi yoki naqd pul bilan. Onlayn to'lov hozircha yo'q.", "Оплата при заселении картой или наличными. Онлайн-оплаты пока нет.",
                  "You pay at check-in by card or cash. Online payment is not available yet."),
     "pets": L("Uy hayvonlari qabul qilinmaydi (yo'lboshlovchi xizmat itlari bundan mustasno).", "Домашние животные не принимаются (кроме собак-поводырей).",
@@ -189,13 +210,13 @@ ANSWERS: Dict[str, Dict[str, Optional[str]]] = {
     "smoking": L("Barcha xonalar chekilmaydigan; chekish faqat belgilangan joylarda.", "Все номера для некурящих; курение — только в отведённых местах.",
                  "All rooms are non-smoking; smoking is allowed only in designated areas."),
     "services": L(
-        "Asosiy xizmatlar: 24 soat resepshn; nonushta (shved stoli) narxga kiritilgan; restoran, lobby-bar va xonaga ovqat; bepul tezkor Wi-Fi; bepul yopiq avtoturargoh va valet; kutib olish xizmati (doorman, bellboy); fitnes zal va sauna (2-qavat); konferensiya zali (80 kishigacha) va biznes burchak; bolalar o'yin burchagi va beshik; nogironlar uchun moslashgan xonalar; aeroportdan transfer (oldindan buyurtma bilan, 15$).",
-        "Основные услуги: круглосуточный ресепшн; завтрак (шведский стол) включён; ресторан, лобби-бар и еда в номер; бесплатный быстрый Wi-Fi; бесплатные крытая парковка и валет; встреча гостей (швейцар, бэллбой); фитнес-зал и сауна (2 этаж); конференц-зал до 80 человек и бизнес-уголок; детская зона и кроватка; адаптированные номера; трансфер из аэропорта по заказу (15$).",
-        "Main services: 24/7 reception; breakfast buffet included; restaurant, lobby bar and room service; free fast Wi-Fi; free covered parking and valet; welcome service (doorman, bellboy); gym and sauna (floor 2); conference hall for up to 80 and a business corner; kids' play area and cots; accessible rooms; airport transfer on pre-order (15$)."),
+        "Asosiy xizmatlar: 24 soat resepshn; nonushta (shved stoli) narxga kiritilgan; restoran, lobby-bar va xonaga ovqat; bepul tezkor Wi-Fi; bepul yopiq avtoturargoh va valet; kutib olish xizmati (doorman, bellboy); ayollar va erkaklar uchun alohida fitnes zallari va saunalar (2-qavat); konferensiya zali (80 kishigacha) va biznes burchak; bolalar o'yin burchagi va beshik; nogironlar uchun moslashgan xonalar; aeroportdan transfer (oldindan buyurtma bilan, 15$).",
+        "Основные услуги: круглосуточный ресепшн; завтрак (шведский стол) включён; ресторан, лобби-бар и еда в номер; бесплатный быстрый Wi-Fi; бесплатные крытая парковка и валет; встреча гостей (швейцар, бэллбой); отдельные фитнес-залы и сауны для женщин и мужчин (2 этаж); конференц-зал до 80 человек и бизнес-уголок; детская зона и кроватка; адаптированные номера; трансфер из аэропорта по заказу (15$).",
+        "Main services: 24/7 reception; breakfast buffet included; restaurant, lobby bar and room service; free fast Wi-Fi; free covered parking and valet; welcome service (doorman, bellboy); separate gyms and saunas for women and men (floor 2); conference hall for up to 80 and a business corner; kids' play area and cots; accessible rooms; airport transfer on pre-order (15$)."),
     "facilities": L(
-        "Fitnes zal va sauna 2-qavatda; konferensiya zali (80 kishigacha, proyektor va ovoz tizimi) 1-qavatda; biznes burchak (kompyuter, printer) ham bor. Saytdagi «Suratlar» bo'limida zallar va yashil hududlarni ko'rishingiz mumkin.",
-        "Фитнес-зал и сауна на 2 этаже, конференц-зал до 80 человек на 1 этаже, бизнес-уголок. Фото — в разделе «Suratlar».",
-        "Gym and sauna are on floor 2; a conference hall for up to 80 people is on floor 1; there's also a business corner. See photos in the gallery."),
+        "Ayollar va erkaklar uchun alohida fitnes zallari va saunalar 2-qavatda; konferensiya zali (80 kishigacha, proyektor va ovoz tizimi) 1-qavatda; biznes burchak (kompyuter, printer) ham bor. Saytdagi «Suratlar» bo'limida zallar va yashil hududlarni ko'rishingiz mumkin.",
+        "Отдельные фитнес-залы и сауны для женщин и мужчин на 2 этаже, конференц-зал до 80 человек на 1 этаже, бизнес-уголок. Фото — в разделе «Suratlar».",
+        "Separate gyms and saunas for women and men are on floor 2; a conference hall for up to 80 people is on floor 1; there's also a business corner. See photos in the gallery."),
     "view": L("{view}", "Номера с балконом (Deluxe, Family, Junior Suite, Prezident) выходят на северо-восток: слева — Ташкентская телебашня, справа — парк. См. раздел «Balkondan ko'rinish».",
               "Balcony rooms face north-east: the Tashkent TV Tower is on the left, the park on the right. See the balcony view section."),
     "contact": L(f"Resepshn 24 soat ishlaydi: tel. {HOTEL['phone']}, email {HOTEL['email']}. Tillar: o'zbek, rus, ingliz.",

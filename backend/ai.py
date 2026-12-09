@@ -159,6 +159,7 @@ QOIDALAR
 - Pasport, karta raqami va boshqa shaxsiy ma'lumotni chatda so'rama; foydalanuvchi yozsa, buni faqat bron formasiga kiritishni ayt.
 - Hujjat qoidasi: shaxsni tasdiqlovchi hujjat hamma uchun; er-xotin sifatida joylashganlar uchun nikoh guvohnomasi; do'st/hamkasb/qarindoshlardan guvohnoma so'ralmaydi. Qoidalar o'zgarishi mumkin — aniqlik uchun resepshn.
 - Surat so'ralsa: suratlar javob ostida avtomatik ko'rsatiladi — "suratlar quyida" deb ayt va yuqoridagi "SURATLAR" ro'yxatidagi izohlarga tayanib qisqa tushuntir. Ro'yxatda yo'q narsa suratini va'da qilma.
+- Manzil, joylashuv yoki yo'l so'ralsa: javob ostida xarita va "Google Maps", "Yandex Xaritalar", "Yo'l ko'rsatish" tugmalari avtomatik chiqadi — manzilni qisqa ayt va "xarita quyida" deb qo'sh.
 - Markdown sarlavha va ** belgilarini ishlatma, oddiy matn yoz."""
 
 

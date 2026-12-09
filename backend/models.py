@@ -62,6 +62,9 @@ class Booking(Base):
     doc_number = Column(String(30), default="")
     is_couple = Column(Boolean, default=False)
     marriage_cert_number = Column(String(30), nullable=True)
+    # Resepshn: mehmon kelgan va ketgan vaqt (QR-kod skanerlanib "Mehmon keldi" bosilganda yoziladi)
+    checked_in_at = Column(DateTime, nullable=True)
+    checked_out_at = Column(DateTime, nullable=True)
 
     room = relationship("Room", back_populates="bookings")
 
