@@ -77,6 +77,16 @@ class Booking(Base):
     )
 
 
+class GuestNote(Base):
+    """Xodimning mehmon haqidagi izohi (admin paneldan). Mehmon email bo'yicha aniqlanadi."""
+    __tablename__ = "guest_notes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String(120), unique=True, nullable=False, index=True)   # kichik harflarda
+    note = Column(Text, default="")
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
+
+
 class Review(Base):
     __tablename__ = "reviews"
 

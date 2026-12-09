@@ -195,6 +195,10 @@ GALLERY = [
     {"group": "Atrofdagi xiyobon", "src": "img/xiyobon/shahar-bogi.jpg", "caption": "Shahar bog'i"},
     {"group": "Atrofdagi xiyobon", "src": "img/xiyobon/xiyobon-yuqoridan.jpg", "caption": "Xiyobon va favvora — yuqoridan"},
     {"group": "Avtoturargoh", "src": "img/avtoturargoh/yopiq-avtoturargoh.jpg", "caption": "Yopiq avtoturargoh"},
+    {"group": "Sport zal", "src": "img/fitnes/ayollar-pilates.jpg", "caption": "Ayollar fitnes zali — pilates"},
+    {"group": "Sport zal", "src": "img/fitnes/ayollar-kardio.jpg", "caption": "Ayollar fitnes zali — kardio trenajyorlar"},
+    {"group": "Sport zal", "src": "img/fitnes/erkaklar-gantellar.jpg", "caption": "Erkaklar fitnes zali — gantellar"},
+    {"group": "Sport zal", "src": "img/fitnes/erkaklar-trenajyorlar.jpg", "caption": "Erkaklar fitnes zali — kuch trenajyorlari"},
 ]
 
 # Kutib olish xizmati: mehmon kelganda nima bo'ladi (bosqichma-bosqich, rasmlar bilan)
@@ -282,11 +286,15 @@ FITNESS = {
     "zones": [
         {"key": "ayollar", "title": "Ayollar fitnes zali", "icon": "🧘‍♀️", "area_m2": 60,
          "for": "Faqat ayollar uchun, ayol xodimlar xizmat ko'rsatadi",
+         "photos": [{"src": "img/fitnes/ayollar-pilates.jpg", "caption": "Ayollar zali — pilates va cho'zilish mashqlari"},
+                    {"src": "img/fitnes/ayollar-kardio.jpg", "caption": "Ayollar zali — kardio trenajyorlar"}],
          "equipment": ["3 ta yugurish yo'lakchasi", "2 ta velotrenajyor", "2 ta ellips trenajyor",
                        "Multi-trenajyor (kuch mashqlari)", "Gantellar (1–15 kg)", "Yoga va pilates gilamchalari, fitbollar"],
          "extras": ["Alohida kiyinish xonasi va dush", "Ayollar saunasi", "Ayol murabbiy: har kuni 09:00–21:00"]},
         {"key": "erkaklar", "title": "Erkaklar fitnes zali", "icon": "🏋️‍♂️", "area_m2": 80,
          "for": "Faqat erkaklar uchun",
+         "photos": [{"src": "img/fitnes/erkaklar-gantellar.jpg", "caption": "Erkaklar zali — gantellar va skameykalar"},
+                    {"src": "img/fitnes/erkaklar-trenajyorlar.jpg", "caption": "Erkaklar zali — kuch trenajyorlari"}],
          "equipment": ["3 ta yugurish yo'lakchasi", "2 ta velotrenajyor", "Shtanga, skameyka va kuch ramasi",
                        "6 ta kuch trenajyori", "Gantellar (2–40 kg)", "Turnik va bruslar"],
          "extras": ["Alohida kiyinish xonasi va dush", "Erkaklar saunasi", "Erkak murabbiy: har kuni 09:00–21:00"]},
@@ -369,6 +377,10 @@ AUDIENCES = [
 # Rasm mualliflari (Pexels litsenziyasi: bepul foydalanish). Rasmlar — namunaviy (illyustrativ).
 # "file" — frontend/img/ ichidagi yo'l (mavzu bo'yicha papkalar: bino, lobbi, xonalar, ...).
 PHOTO_CREDITS = [
+    {"file": "fitnes/ayollar-pilates.jpg", "author": "Gustavo Fring", "url": "https://www.pexels.com/photo/8769166/"},
+    {"file": "fitnes/ayollar-kardio.jpg", "author": "Denys Gromov", "url": "https://www.pexels.com/photo/4716814/"},
+    {"file": "fitnes/erkaklar-gantellar.jpg", "author": "大 董", "url": "https://www.pexels.com/photo/40371837/"},
+    {"file": "fitnes/erkaklar-trenajyorlar.jpg", "author": "大 董", "url": "https://www.pexels.com/photo/40371850/"},
     {"file": "avtoturargoh/yopiq-avtoturargoh.jpg", "author": "Boys in Bristol Photography", "url": "https://www.pexels.com/photo/photo-of-cars-staying-on-under-roof-parking-11873084/"},
     {"file": "balkon/balkon.jpg", "author": "IslandHopper X", "url": "https://www.pexels.com/photo/15210485/"},
     {"file": "bino/asosiy-surat.jpg", "author": "Pavel Danilyuk", "url": "https://www.pexels.com/photo/9119622/"},

@@ -9,7 +9,7 @@ Ustoz "bu qism qayerda?" deb so'rasa, shu jadvaldan toping. Har bir faylning yuq
 | `routerlar/mehmonxona.py` | Mehmonxona profili, xonalar, bron qilish/ko'rish/o'zgartirish/bekor qilish, xona sharhlari | "Bron qilish shu yerda" |
 | `routerlar/yordamchi_ai.py` | AI chat va AI qidiruv manzillari | "AI API'si" |
 | `routerlar/admin.py` | Admin paneli (kalit bilan) | |
-| `models.py` | Baza jadvallari: `Room`, `Booking`, `Review` + indekslar | "Baza tuzilishi shu yerda" |
+| `models.py` | Baza jadvallari: `Room`, `Booking`, `Review`, `GuestNote` (xodimning mehmon haqidagi izohi) + indekslar | "Baza tuzilishi shu yerda" |
 | `schemas.py` | Kiruvchi/chiquvchi ma'lumot shakli va tekshiruvi (Pydantic) | "Noto'g'ri ma'lumotni shu yer to'xtatadi" |
 | `services.py` | Qoidalar: band-bo'shlik (`peak_occupancy`), narx, reyting, xonalarni saralash | "Biznes mantiq" |
 | `ai.py` | AI: Groq (gpt-oss-120b, limitda gpt-oss-20b) yoki Hugging Face; matndan filtr ajratish, sharh kayfiyati | "AI xizmatiga ulanish shu faylda" |
@@ -24,7 +24,7 @@ Ustoz "bu qism qayerda?" deb so'rasa, shu jadvaldan toping. Har bir faylning yuq
 | `database.py` | Bazaga ulanish (SQLite lokal, PostgreSQL bulutda (Neon)) | "Baza qaysi? — shu yerda almashadi" |
 | `benchmark.py` | Tezlik o'lchash (150 xona, 3000 bron) | "Tezlikni shunday o'lchadik" |
 | `BU_YERDA_NIMA.md` | Backend xaritasi (yangi odam uchun) | |
-| `tests/` | `conftest.py` (toza vaqtinchalik baza) va `test_api.py` (102 test) | "Tizim ishlashini shunday tekshirdik" |
+| `tests/` | `conftest.py` (toza vaqtinchalik baza) va `test_api.py` (104 test) | "Tizim ishlashini shunday tekshirdik" |
 | `requirements.txt`, `requirements-dev.txt`, `Procfile`, `.env.example` | Kutubxonalar, Render ishga tushirish buyrug'i, maxfiy sozlamalar namunasi | "Parollar kodda emas" |
 
 ## Frontend (`frontend/`) — sayt, HTML + CSS + JavaScript

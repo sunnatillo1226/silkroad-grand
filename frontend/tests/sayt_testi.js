@@ -115,7 +115,7 @@ async function jarayonlar(browser, W, H) {
 
   // 5) Suratlar: katta ko'rish
   await page.goto(BASE + "suratlar.html", { waitUntil: "networkidle" });
-  ok(`${W}px suratlar: 8 bo'lim`, (await page.locator("#tablar [role=tab]").count()) === 8);
+  ok(`${W}px suratlar: 9 bo'lim`, (await page.locator("#tablar [role=tab]").count()) === 9);
   await page.click('#tablar [data-bolim="Lobby"]');
   ok(`${W}px suratlar: Lobby suratlari`, (await page.locator("#galereya button").count()) >= 3);
   await page.click("#galereya button >> nth=0");

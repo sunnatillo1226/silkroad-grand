@@ -61,6 +61,7 @@ flowchart LR
 erDiagram
     ROOMS ||--o{ BOOKINGS : "bron qilinadi"
     ROOMS ||--o{ REVIEWS : "sharh oladi"
+    BOOKINGS }o--o| GUEST_NOTES : "guest_email = email"
 
     ROOMS {
         int id PK
@@ -92,6 +93,18 @@ erDiagram
         int total_price
         string status "confirmed, cancelled"
         datetime created_at
+        string doc_type
+        string doc_number
+        bool is_couple
+        string marriage_cert_number
+        datetime checked_in_at "resepshn: mehmon keldi"
+        datetime checked_out_at "resepshn: mehmon ketdi"
+    }
+    GUEST_NOTES {
+        int id PK
+        string email UK "kichik harflarda"
+        text note "xodim izohi"
+        datetime updated_at
     }
     REVIEWS {
         int id PK
@@ -105,7 +118,9 @@ erDiagram
     }
 ```
 
-**Indekslar** (qidiruvni tezlashtirish uchun): `bookings(room_id, check_in, check_out)`, `bookings(guest_email)`, `reviews(room_id)`.
+**Indekslar** (qidiruvni tezlashtirish uchun): `bookings(room_id, check_in, check_out)`, `bookings(guest_email)`, `reviews(room_id)`, `guest_notes(email)` (yagona).
+
+**Mehmonlar bazasi** alohida jadvalga ko'chirilmaydi: admin panel uni bronlardan email bo'yicha yig'adi (ism, telefon, bronlar soni, jami summa), shuning uchun ma'lumot takrorlanmaydi. Faqat xodimning izohi `guest_notes` jadvalida saqlanadi.
 
 ## 2.5. Ketma-ketlik diagrammasi: bron qilish
 

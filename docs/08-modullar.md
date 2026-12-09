@@ -28,7 +28,7 @@ Dastur bitta katta fayl emas. U vazifasi bo'yicha ajratilgan qismlardan iborat:
 |---|---|---|
 | `routerlar/mehmonxona.py` | Xonalar, bron qilish/ko'rish/o'zgartirish/bekor qilish, sharhlar | `schemas`, `services`, `models`, `ai`, `himoya`, `umumiy` |
 | `routerlar/yordamchi_ai.py` | AI chat va AI qidiruv | `ai`, `chatbot`, `services` |
-| `routerlar/admin.py` | Admin paneli statistikasi | `himoya`, `models`, `schemas` |
+| `routerlar/admin.py` | Admin paneli: statistika, resepshn, mehmonlar bazasi va xodim izohlari | `himoya`, `models`, `schemas` |
 | `services.py` | Biznes qoidalar: xona bandligi (`peak_occupancy`), narx, xonalarni ball bilan saralash | `models` |
 | `models.py` | Baza jadvallari: `Room`, `Booking`, `Review` | `database` |
 | `schemas.py` | Kiruvchi/chiquvchi ma'lumotni tekshirish (Pydantic) | — |
@@ -119,6 +119,8 @@ Sayt server bilan JSON orqali, quyidagi manzillar bo'yicha gaplashadi (to'liq hu
 | POST | `/api/ai/chat` | AI chat |
 | POST | `/api/ai/recommend` | AI qidiruv |
 | GET | `/api/admin/stats`, `/api/admin/bookings` | Admin statistikasi (kalit bilan) |
+| GET | `/api/admin/guests?q=` | Mehmonlar bazasi: email bo'yicha yig'ilgan mehmonlar, bronlar tarixi, izoh (kalit bilan) |
+| PUT | `/api/admin/guests/note` | Mehmon haqida xodim izohini saqlash (kalit bilan) |
 
 ### 3.3. Tashqi interfeys — AI xizmati
 
@@ -135,7 +137,7 @@ Sayt server bilan JSON orqali, quyidagi manzillar bo'yicha gaplashadi (to'liq hu
 | Sozlamalar | Backend manzili; Netlify va Render sozlamalari; kalitlar namunasi | `frontend/config.js`, `frontend/netlify.toml`, `backend/Procfile`, `backend/.env.example` |
 | Kutubxonalar ro'yxati | Python paketlari | `backend/requirements.txt`, `requirements-dev.txt` |
 | Qidiruv tizimlari uchun | Google'ga sahifalar ro'yxati | `frontend/robots.txt`, `frontend/sitemap.xml` |
-| Testlar | 102 ta backend testi; brauzerda 143 tekshiruv | `backend/tests/`, `frontend/tests/sayt_testi.js` |
+| Testlar | 104 ta backend testi; brauzerda 143 tekshiruv | `backend/tests/`, `frontend/tests/sayt_testi.js` |
 | Avtomatik tekshiruv | GitHub'ga har yuklashda testlar o'zi yuradi | `.github/workflows/test.yml` |
 | Hujjatlar | Talablar, loyihalash, test, tezlik, standartlar, fayllar xaritasi | `docs/`, `README.md`, `backend/BU_YERDA_NIMA.md` |
 

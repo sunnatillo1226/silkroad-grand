@@ -1,17 +1,19 @@
 /* admin.js — Admin panel (admin.html, faqat xodimlar uchun): resepshn (QR-kod bilan mehmonni qabul qilish),
-   statistika va barcha bronlar. Har so'rovda "X-Admin-Key" sarlavhasi yuboriladi. Kalit — serverdagi ADMIN_KEY (Render -> Environment).
+   mehmonlar bazasi (aloqa tugmalari, xodim izohi, CSV), statistika va barcha bronlar. Har so'rovda "X-Admin-Key" sarlavhasi yuboriladi. Kalit — serverdagi ADMIN_KEY (Render -> Environment).
    QR-kod havolasi: admin.html#bron=SR-2026-00001 — kirgandan keyin shu bron o'zi ochiladi. */
 
 let adminKaliti = "";
 try { adminKaliti = sessionStorage.getItem("adminKalit") || ""; } catch { /* e'tiborsiz */ }
 
-async function adminSorov(yol, kalit = adminKaliti, method = "GET") {
-  const javob = await fetch(API + yol, { method, headers: { "X-Admin-Key": kalit } }).catch(() => null);
+async function adminSorov(yol, kalit = adminKaliti, method = "GET", tana = null) {
+  const headers = { "X-Admin-Key": kalit };
+  if (tana) headers["Content-Type"] = "application/json";
+  const javob = await fetch(API + yol, { method, headers, body: tana ? JSON.stringify(tana) : undefined }).catch(() => null);
   if (!javob) throw new Error("Serverga ulanib bo'lmadi");
   const data = await javob.json().catch(() => ({}));
   if (javob.status === 401) throw new Error("Admin kaliti noto'g'ri");
   if (javob.status === 503) throw new Error(data.detail || "Admin paneli o'chiq: serverda ADMIN_KEY sozlanmagan");
-  if (!javob.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Server xatosi");
+  if (!javob.ok) throw new Error(typeof data.detail === "string" ? data.detail : javob.status === 422 ? "Ma'lumot noto'g'ri (izoh 1000 belgidan oshmasin)" : "Server xatosi");
   return data;
 }
 
@@ -47,6 +49,102 @@ async function yukla(kalit) {
   }).join("") || '<tr><td colspan="6" class="izoh">Bronlar yo\'q</td></tr>';
 }
 
+/* ============ Mehmon bilan bog'lanish ============ */
+// Telefonni xalqaro ko'rinishga keltiradi: "90 123 45 67" -> "+998901234567" (O'zbekiston raqami bo'lsa)
+function xalqaroRaqam(tel) {
+  const r = String(tel || "").replace(/\D/g, "");
+  if (r.length === 9) return "+998" + r;
+  if (r.length >= 10 && r.length <= 15) return "+" + r;
+  return "";
+}
+
+function aloqaTugmalari(m) {
+  const raqam = xalqaroRaqam(m.phone);
+  const mavzu = `Silk Road Grand Hotel${m.code ? " — bron " + m.code : ""}`;
+  const matn = `Assalomu alaykum, ${m.name}!\n\n`;
+  const t = (href, nom, tashqi = false) =>
+    `<a class="btn btn-oddiy btn-kichik" href="${esc(href)}"${tashqi ? ' target="_blank" rel="noopener"' : ""}>${nom}</a>`;
+  return `<div class="aloqa-tugmalar">${[
+    raqam && t("tel:" + raqam, "📞 Qo'ng'iroq"),
+    raqam && t("sms:" + raqam, "💬 SMS"),
+    m.email && t(`mailto:${m.email}?subject=${encodeURIComponent(mavzu)}&body=${encodeURIComponent(matn)}`, "✉️ Email"),
+    raqam && t("https://wa.me/" + raqam.slice(1), "WhatsApp", true),
+    raqam && t("https://t.me/" + raqam, "Telegram", true),
+  ].filter(Boolean).join("")}</div>`;
+}
+
+/* ============ Mehmonlar bazasi ============ */
+let mehmonlar = [];
+
+function mehmonKarta(g) {
+  const b = g.last_booking;
+  return `
+    <article class="mehmon-karta" data-email="${esc(g.email)}">
+      <div class="resepshn-bosh"><b>${esc(g.name)}</b>${g.in_house ? '<span class="holat joylashgan">Hozir mehmonxonada</span>' : ""}</div>
+      <p class="izoh">${esc(g.email)}${g.phone ? " · " + esc(g.phone) : " · telefon yo'q"}</p>
+      <p>Bronlar: <b>${g.bookings}</b>${g.cancelled ? ` · bekor qilingan: ${g.cancelled}` : ""} · jami: <b>$${g.total_spent}</b></p>
+      <p class="izoh">Oxirgi bron: ${esc(b.code)} · ${esc(b.room_name)} · ${chiroyliSana(b.check_in)} — ${chiroyliSana(b.check_out)}</p>
+      ${aloqaTugmalari({ name: g.name, email: g.email, phone: g.phone, code: b.code })}
+      <label class="mehmon-izoh">Xodim izohi
+        <textarea rows="2" maxlength="1000" placeholder="Masalan: kechqurun qo'ng'iroq qilishni so'radi">${esc(g.note)}</textarea></label>
+      <div class="mehmon-izoh-pastki"><button class="btn btn-kichik" type="button" data-izoh-saqla>Izohni saqlash</button>
+        <span class="izoh" data-izoh-holat>${g.note_updated_at ? "Saqlangan: " + vaqt(g.note_updated_at) : ""}</span></div>
+    </article>`;
+}
+
+async function mehmonlarniYukla(q = $("mehmonQidiruv").value) {
+  const d = await adminSorov(`/api/admin/guests?q=${encodeURIComponent((q || "").trim())}`);
+  mehmonlar = d.guests;
+  $("mehmonSoni").textContent = `(${d.total})`;
+  $("mehmonRoyxat").innerHTML = d.guests.map(mehmonKarta).join("") || '<p class="izoh">Mehmon topilmadi.</p>';
+}
+
+let qidiruvTaymer;
+$("mehmonQidiruv").addEventListener("input", () => {
+  clearTimeout(qidiruvTaymer);
+  qidiruvTaymer = setTimeout(() => mehmonlarniYukla().catch((err) => {
+    $("mehmonRoyxat").innerHTML = `<p class="xabar xato">${esc(err.message)}</p>`;
+  }), 300);
+});
+
+$("mehmonRoyxat").addEventListener("click", async (e) => {
+  const t = e.target.closest("[data-izoh-saqla]");
+  if (!t) return;
+  const karta = t.closest(".mehmon-karta");
+  const holat = karta.querySelector("[data-izoh-holat]");
+  t.disabled = true;
+  try {
+    const n = await adminSorov("/api/admin/guests/note", adminKaliti, "PUT", { email: karta.dataset.email, note: karta.querySelector("textarea").value });
+    const g = mehmonlar.find((x) => x.email === n.email);
+    if (g) { g.note = n.note; g.note_updated_at = n.updated_at; }
+    holat.textContent = "Saqlandi: " + vaqt(n.updated_at);
+    xabarcha("Izoh saqlandi");
+  } catch (err) {
+    holat.textContent = err.message;
+  } finally {
+    t.disabled = false;
+  }
+});
+
+// CSV (Excel ochadi): ";" ajratgich, UTF-8 BOM; "=+-@" bilan boshlangan qiymat formula bo'lib ketmasligi uchun "'" qo'yiladi
+function csvQiymat(v) {
+  let s = String(v ?? "");
+  if (/^[=+\-@]/.test(s)) s = "'" + s;
+  return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+$("mehmonCsv").addEventListener("click", () => {
+  const sarlavha = ["Ism", "Email", "Telefon", "Bronlar", "Bekor qilingan", "Jami ($)", "Oxirgi bron", "Kirish", "Chiqish", "Bron kodlari", "Izoh"];
+  const qatorlar = mehmonlar.map((g) => [g.name, g.email, g.phone, g.bookings, g.cancelled, g.total_spent, g.last_booking.code,
+    g.last_booking.check_in, g.last_booking.check_out, g.codes.join(", "), g.note]);
+  const csv = "\ufeff" + [sarlavha, ...qatorlar].map((q) => q.map(csvQiymat).join(";")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `mehmonlar-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
 /* ============ Resepshn ============ */
 // Server vaqtni UTC'da saqlaydi — xodimga Toshkent vaqtida ko'rsatamiz
 const vaqt = (iso) => (iso ? new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(iso) ? iso : iso + "Z")
@@ -64,6 +162,7 @@ function resepshnKarta(b, ixcham = false) {
       <p>${esc(b.room_name)} · ${chiroyliSana(b.check_in)} — ${chiroyliSana(b.check_out)} · ${b.guests} kishi</p>
       ${ixcham ? "" : `<p class="izoh">${esc(b.guest_email)}${b.guest_phone ? " · " + esc(b.guest_phone) : ""}${b.doc_number_masked ? " · hujjat " + esc(b.doc_number_masked) : ""}${b.is_couple ? " · er-xotin (guvohnoma ko'riladi)" : ""}</p>`}
       ${b.checked_in_at ? `<p class="izoh">Keldi: ${vaqt(b.checked_in_at)}${b.checked_out_at ? " · Ketdi: " + vaqt(b.checked_out_at) : ""} (Toshkent vaqti)</p>` : ""}
+      ${ixcham ? "" : aloqaTugmalari({ name: b.guest_name, email: b.guest_email, phone: b.guest_phone, code: b.code })}
       <p class="xabar xato" hidden></p>
       ${tugma}
     </article>`;
@@ -103,7 +202,7 @@ $("resepshn").addEventListener("click", async (e) => {
     const b = await adminSorov(`/api/admin/bookings/${id}/${amal}`, adminKaliti, "POST");
     xabarcha(amal === "check-in" ? `${b.guest_name} joylashtirildi` : `${b.guest_name} chiqib ketdi deb belgilandi`);
     if ($("topilganBron").innerHTML.trim()) $("topilganBron").innerHTML = resepshnKarta(b);
-    await Promise.all([bugungiRoyxat(), yukla(adminKaliti)]);
+    await Promise.all([bugungiRoyxat(), yukla(adminKaliti), mehmonlarniYukla().catch(() => {})]);
   } catch (err) {
     const x = t.closest(".resepshn-karta")?.querySelector(".xabar");
     if (x) { x.textContent = err.message; x.hidden = false; }
@@ -119,7 +218,9 @@ async function panelniOch(kalit) {
   adminKaliti = kalit;
   try { sessionStorage.setItem("adminKalit", kalit); } catch { /* e'tiborsiz */ }
   $("panel").hidden = false; $("kirishForma").hidden = true; $("kirishXato").hidden = true; $("qrEslatma").hidden = true;
-  await bugungiRoyxat().catch(() => {});
+  await Promise.all([bugungiRoyxat().catch(() => {}), mehmonlarniYukla("").catch((err) => {
+    $("mehmonRoyxat").innerHTML = `<p class="xabar xato">${esc(err.message)}</p>`;
+  })]);
   if (hashKod()) kodBilanTop(hashKod());
 }
 

@@ -10,6 +10,7 @@ Suratlar Pexels (https://www.pexels.com/license/) va Pixabay saytlaridan olingan
 | `lobbi/` | Lobby va resepshn |
 | `yolak/` | Qavat yo'laklari |
 | `restoran/` | Restoran, bufet, nonushta, oshxona |
+| `fitnes/` | Ayollar va erkaklar fitnes zallari |
 | `zallar/` | Konferensiya va banket zallari |
 | `hovli/` | Yashil hudud, hovli, spa |
 | `xiyobon/` | Atrofdagi xiyobon va park |
@@ -82,3 +83,7 @@ Suratlar Pexels (https://www.pexels.com/license/) va Pixabay saytlaridan olingan
 | zallar/konferensiya-zali.jpg | Matheus Bertelli | https://www.pexels.com/photo/17056964/ |
 | balkon/balkondan-korinish.jpg | Kimpton Sawyer Hotel balkonidan (Pexels) | https://www.pexels.com/photo/18559573/ |
 | lobbi/lobbi-resepshn.jpg, lobbi/lobbi-kutish-zonasi.jpg | foydalanuvchi taqdim etgan namunalar (manba/litsenziyasi o'quv loyihasi uchun alohida tekshirilishi kerak) | — |
+| fitnes/ayollar-pilates.jpg | Gustavo Fring | https://www.pexels.com/photo/8769166/ |
+| fitnes/ayollar-kardio.jpg | Denys Gromov | https://www.pexels.com/photo/4716814/ |
+| fitnes/erkaklar-gantellar.jpg | 大 董 | https://www.pexels.com/photo/40371837/ |
+| fitnes/erkaklar-trenajyorlar.jpg | 大 董 | https://www.pexels.com/photo/40371850/ |

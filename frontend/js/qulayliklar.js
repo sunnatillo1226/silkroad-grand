@@ -9,6 +9,9 @@ mehmonxona().then((h) => {
       <article class="fitnes-karta fitnes-${esc(z.key)}">
         <div class="fitnes-bosh"><span class="fitnes-belgi" aria-hidden="true">${esc(z.icon)}</span>
           <div><h3>${esc(z.title)}</h3><p class="izoh">${esc(z.for)} · ${z.area_m2} m²</p></div></div>
+        ${(z.photos || []).length ? `<div class="fitnes-suratlar">${z.photos.map((p) => `
+          <figure><img src="${esc(kichikSurat(p.src, 640))}" alt="${esc(p.caption)}" loading="lazy" decoding="async" width="640" height="427">
+            <figcaption>${esc(p.caption)}</figcaption></figure>`).join("")}</div>` : ""}
         <h4>Jihozlar</h4>
         <ul>${z.equipment.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
         <h4>Qulayliklar</h4>

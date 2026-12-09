@@ -159,6 +159,11 @@ class ChatMessage(BaseModel):
     content: str = Field(max_length=1000)
 
 
+class GuestNoteIn(BaseModel):
+    email: str = Field(min_length=3, max_length=120)
+    note: str = Field(default="", max_length=1000)
+
+
 class ChatRequest(BaseModel):
     messages: List[ChatMessage] = Field(min_length=1, max_length=40)
 

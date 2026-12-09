@@ -1083,6 +1083,23 @@ def test_fitness_has_separate_women_and_men_gyms(client):
     assert "Ayollar fitnes zali" in hotel_info.hotel_text(84) and "Erkaklar fitnes zali" in hotel_info.hotel_text(84)
 
 
+def test_fitness_photos_exist_with_credits_and_show_in_chat(client):
+    """Har bir fitnes zalining suratlari diskda bor, muallifi ko'rsatilgan, galereyada va AI suhbatda chiqadi."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2] / "frontend"
+    h = client.get("/api/hotel").json()
+    credited = {c["file"] for c in h["photo_credits"]}
+    for z in h["fitness"]["zones"]:
+        assert len(z["photos"]) >= 2, z["key"]
+        for p in z["photos"]:
+            assert (root / p["src"]).exists(), p["src"]                       # havola buzuq emas
+            assert p["src"].removeprefix("img/") in credited                   # muallif yozilgan
+            assert p["caption"]
+    assert sum(g["group"] == "Sport zal" for g in h["gallery"]) == 4
+    r = client.post("/api/ai/chat", json={"messages": [{"role": "user", "content": "sport zal rasmlarini ko'rsating"}]}).json()
+    assert r["images"] and all(i["src"].startswith("img/fitnes/") for i in r["images"])
+
+
 def test_chat_answers_about_gym_in_three_languages(client):
     for q, must in (("sport zal bormi?", "ayollar va erkaklar"), ("Ayollar uchun fitnes zal bormi?", "Ayollar fitnes zali"),
                     ("Есть ли спортзал для женщин?", "для женщин"), ("Is there a gym?", "women")):
@@ -1196,3 +1213,31 @@ def test_cancellation_table_matches_policy_and_chat(client):
     a = chat(client, "bronni bekor qilsam pul qaytadimi?")["answer"]
     assert "24 soat oldin bepul" in a and "1 kecha" in a
 
+
+
+def test_admin_guest_base_groups_bookings_and_saves_notes(client):
+    """Mehmonlar bazasi: bronlar email bo'yicha yig'iladi, qidiriladi, xodim izohi saqlanadi; faqat admin uchun."""
+    r = book(client, room="DBL", start=40, end=42, email="Mijoz.Baza@mail.com", guest_phone="+998 90 123 45 67")
+    assert r.status_code == 200, r.text
+    b1 = r.json()
+    b2 = _yangi_bron(client, start=50, end=51, email="mijoz.baza@mail.com")
+    assert client.get("/api/admin/guests").status_code in (401, 503)                     # kalitsiz — yopiq
+    d = client.get("/api/admin/guests", params={"q": "mijoz.baza"}, headers=ADMIN).json()
+    assert d["total"] == 1
+    g = d["guests"][0]
+    assert g["email"] == "mijoz.baza@mail.com" and g["bookings"] == 2
+    assert g["total_spent"] == b1["total_price"] + b2["total_price"]
+    assert g["phone"] == "+998 90 123 45 67"                                  # yangi bronda telefon yo'q — eskisidan olinadi
+    assert client.get("/api/admin/guests", params={"q": "901234567"}, headers=ADMIN).json()["total"] == 1   # telefon bo'yicha
+    assert set(g["codes"]) == {b1["code"], b2["code"]} and g["last_booking"]["code"] == b2["code"]
+    assert client.get("/api/admin/guests", params={"q": b1["code"]}, headers=ADMIN).json()["total"] == 1   # kod bo'yicha
+    r = client.put("/api/admin/guests/note", json={"email": "MIJOZ.BAZA@mail.com", "note": "  Kechqurun qo'ng'iroq qiling  "}, headers=ADMIN)
+    assert r.status_code == 200 and r.json()["note"] == "Kechqurun qo'ng'iroq qiling"
+    g = client.get("/api/admin/guests", params={"q": "kechqurun"}, headers=ADMIN).json()["guests"][0]
+    assert g["note"] == "Kechqurun qo'ng'iroq qiling" and g["note_updated_at"]
+    assert client.put("/api/admin/guests/note", json={"email": "yoq@mail.com", "note": "x"}, headers=ADMIN).status_code == 404
+    assert client.put("/api/admin/guests/note", json={"email": "mijoz.baza@mail.com", "note": "x" * 1001}, headers=ADMIN).status_code == 422
+    for b in (b1, b2):
+        client.post(f"/api/bookings/{b['id']}/cancel", params={"email": b["guest_email"], "code": b["code"]})
+    g = client.get("/api/admin/guests", params={"q": "mijoz.baza"}, headers=ADMIN).json()["guests"][0]
+    assert g["bookings"] == 0 and g["cancelled"] == 2 and g["total_spent"] == 0

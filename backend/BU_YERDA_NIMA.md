@@ -66,5 +66,5 @@ cd backend
 pip install -r requirements.txt
 uvicorn main:app --reload          # http://127.0.0.1:8000/docs
 pip install -r requirements-dev.txt
-python -m pytest -q                # 102 test
+python -m pytest -q                # 104 test
 ```
