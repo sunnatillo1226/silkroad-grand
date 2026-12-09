@@ -997,3 +997,33 @@ def test_chat_credit_and_loan_questions_are_offtopic(client):
         assert "bekor" not in a.lower() and "24 soat oldin" not in a, q
     assert "bekor" in chat(client, "bronni bekor qilsam pul qaytadimi?")["answer"].lower()     # haqiqiy savol buzilmagan
 
+
+def test_russian_question_ukrainian_answer_is_replaced(client, monkeypatch):
+    """Ruscha savolga model ukraincha javob bersa (jonli saytda kelgan), tayyor ruscha javob qaytadi."""
+    import ai
+    monkeypatch.setattr(ai, "ai_chat", lambda *a, **k: "Семейний номер (family) коштує 130 $ за ніч.")
+    r = client.post("/api/ai/chat", json={"messages": [{"role": "user", "content": "Сколько стоит семейный номер?"}]}).json()
+    assert r["source"] == "fallback" and "ніч" not in r["answer"] and "і" not in r["answer"]
+
+
+def test_english_question_gets_english_answer(client, monkeypatch):
+    """Inglizcha savolga model o'zbekcha yoki ruscha javob bersa — tayyor inglizcha javob; inglizcha AI javobi o'zgarmaydi."""
+    import ai
+    q = {"messages": [{"role": "user", "content": "Can I bring my pet?"}]}
+    monkeypatch.setattr(ai, "ai_chat", lambda *a, **k: "Salom! Afsuski, mehmonxonamizda uy hayvonlari qabul qilinmaydi.")
+    r = client.post("/api/ai/chat", json=q).json()
+    assert r["source"] == "fallback" and "Pets" in r["answer"]
+    monkeypatch.setattr(ai, "ai_chat", lambda *a, **k: "Домашние животные не допускаются.")
+    assert client.post("/api/ai/chat", json=q).json()["source"] == "fallback"
+    monkeypatch.setattr(ai, "ai_chat", lambda *a, **k: "Sorry, pets are not allowed, but guide dogs are welcome.")
+    r = client.post("/api/ai/chat", json=q).json()
+    assert r["source"] == "ai" and r["answer"].startswith("Sorry, pets")
+
+
+def test_clearly_not_english_has_no_false_alarm_on_short_english():
+    import ai
+    assert not ai.clearly_not_english("I'm sorry, but I can't help with that.")
+    assert not ai.clearly_not_english("Standart ikki kishilik xona costs 70$ per night.")
+    assert ai.clearly_not_english("Salom! Afsuski, mehmonxonamizda uy hayvonlari qabul qilinmaydi.")
+    assert ai.clearly_not_english("Домашние животные не допускаются.")
+

@@ -187,15 +187,30 @@ def chat_answer(messages: List[Dict], rooms: list) -> Tuple[str, str, List[str]]
         return fallback_text, "fallback", suggestions
     if answer and detect_lang(last_user) == "ru" and (detect_lang(answer) != "ru" or UZBEK_KIRILL.search(answer)):
         # Ruscha savolga model o'zbekcha/inglizcha javob bersa — tayyor ruscha javob.
-        # O'zbek kirill yozuvi ham ushlanadi: ў, қ, ғ, ҳ harflari rus tilida yo'q.
+        # O'zbek va ukrain kirill yozuvi ham ushlanadi: ў, қ, ғ, ҳ, і, ї, є, ґ harflari rus tilida yo'q.
+        return fallback_text, "fallback", suggestions
+    if answer and detect_lang(last_user) == "en" and clearly_not_english(answer):
+        # Inglizcha savolga model o'zbekcha yoki ruscha javob bersa — tayyor inglizcha javob.
         return fallback_text, "fallback", suggestions
     if answer:
         return answer, "ai", suggestions
     return fallback_text, "fallback", suggestions
 
 
-# O'zbek kirill yozuvidagi, rus tilida bo'lmagan harflar
-UZBEK_KIRILL = re.compile("[ўқғҳЎҚҒҲ]")
+# Rus tilida bo'lmagan kirill harflar: o'zbek kirill (ў, қ, ғ, ҳ) va ukrain (і, ї, є, ґ) yozuvi
+UZBEK_KIRILL = re.compile("[ўқғҳЎҚҒҲіїєґІЇЄҐ]")
+CYRILLIC = re.compile("[Ѐ-ӿ]")
+# Javob aniq o'zbekcha ekanini bildiruvchi so'zlar (inglizcha javobda deyarli uchramaydi)
+UZBEK_MARKERS = {"va", "uchun", "bilan", "emas", "bor", "yo'q", "mumkin", "kerak", "mehmonxona", "mehmonxonamizda", "kechasiga",
+                 "afsuski", "salom", "qabul", "qilinmaydi", "qilinadi", "sizga", "iltimos", "ham", "faqat", "bo'ladi", "mavjud"}
+
+
+def clearly_not_english(answer: str) -> bool:
+    """Javob aniq inglizcha EMAS: kirill harfi bor yoki kamida 2 ta o'zbekcha so'z bor. Qisqa inglizcha javob bunga tushmaydi."""
+    if CYRILLIC.search(answer):
+        return True
+    words = re.findall(r"[a-z']+", normalize(answer))
+    return sum(w in UZBEK_MARKERS for w in words) >= 2
 
 # Modelning tayyor inglizcha rad iboralari ("I'm sorry, but I can't help with that.")
 ENGLISH_REFUSAL = re.compile(
