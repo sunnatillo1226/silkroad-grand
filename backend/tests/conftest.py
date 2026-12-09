@@ -13,6 +13,7 @@ os.environ["HF_TOKEN"] = ""
 os.environ["GROQ_API_KEY"] = ""          # testlar haqiqiy AI'ga murojaat qilmasin
 os.environ["ADMIN_KEY"] = "test-key"
 os.environ["RATE_LIMIT"] = "100000"
+os.environ["LOOKUP_GLOBAL_LIMIT"] = "100000"
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pytest  # noqa: E402
@@ -28,6 +29,7 @@ def client():
     """Har bir test uchun toza baza: jadvallar qayta yaratiladi va 8 ta xona turi qo'shiladi."""
     import himoya
     himoya._rate_hits.clear()
+    himoya._admin_fails.clear()
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()

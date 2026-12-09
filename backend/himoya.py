@@ -18,6 +18,7 @@ import sozlamalar
 BOOKING_LOCK = threading.Lock()      # ikki kishi bir vaqtda oxirgi xonani bron qilib qo'ymasligi uchun
 _rate_lock = threading.Lock()
 _rate_hits: dict = {}
+_admin_fails: list = []              # oxirgi daqiqadagi xato admin urinishlari (IP'dan qat'i nazar, umumiy)
 
 
 def require_admin(x_admin_key: str = Header(default="")):
@@ -26,8 +27,20 @@ def require_admin(x_admin_key: str = Header(default="")):
         if not sozlamalar.IS_LOCAL:
             raise HTTPException(status_code=503, detail="Admin paneli o'chiq: serverda ADMIN_KEY (kuchli parol) sozlanmagan")
         key = key or "admin123"                      # faqat lokal kompyuterda
+    now = time.monotonic()
+    with _rate_lock:
+        # Parolni taxmin qilib topishdan himoya: xato urinishlar ko'p bo'lsa, qisqa vaqt hamma urinish to'xtatiladi.
+        # Umumiy hisoblanadi (IP'ga qaramaydi), chunki X-Forwarded-For sarlavhasini soxtalashtirish mumkin.
+        fails = [t for t in _admin_fails if now - t < sozlamalar.RATE_WINDOW]
+        _admin_fails[:] = fails
+        if len(fails) >= sozlamalar.ADMIN_FAIL_LIMIT:
+            retry = int(sozlamalar.RATE_WINDOW - (now - fails[0])) + 1
+            raise HTTPException(status_code=429, detail=f"Juda ko'p xato urinish. {retry} soniyadan keyin qayta urinib ko'ring.",
+                                headers={"Retry-After": str(retry)})
     # hmac.compare_digest — parolni vaqt bo'yicha taxmin qilib bo'lmaydigan usulda solishtiradi
     if not hmac.compare_digest(x_admin_key.encode("utf-8"), key.encode("utf-8")):
+        with _rate_lock:
+            _admin_fails.append(now)
         raise HTTPException(status_code=401, detail="Admin kaliti noto'g'ri")
 
 
@@ -38,20 +51,30 @@ def client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-def rate_limited(bucket: str, limit_name: str = "RATE_LIMIT"):
-    """Dependency: bo'lim (bucket) bo'yicha IP'ning daqiqadagi so'rovlarini sanaydi, oshsa 429 qaytaradi."""
+def _count_hit(key: tuple, limit: int, now: float) -> None:
+    """key bo'yicha daqiqadagi so'rovlarni sanaydi; chegaradan oshsa 429. (_rate_lock ichida chaqiriladi.)"""
+    hits = [t for t in _rate_hits.get(key, []) if now - t < sozlamalar.RATE_WINDOW]
+    if len(hits) >= limit:
+        _rate_hits[key] = hits
+        retry = int(sozlamalar.RATE_WINDOW - (now - hits[0])) + 1
+        raise HTTPException(status_code=429, detail=f"Juda ko'p so'rov. {retry} soniyadan keyin qayta urinib ko'ring.",
+                            headers={"Retry-After": str(retry)})
+    hits.append(now)
+    _rate_hits[key] = hits
+
+
+def rate_limited(bucket: str, limit_name: str = "RATE_LIMIT", global_limit_name: str = None):
+    """
+    Dependency: bo'lim (bucket) bo'yicha IP'ning daqiqadagi so'rovlarini sanaydi, oshsa 429 qaytaradi.
+    global_limit_name berilsa — bo'limning UMUMIY (barcha IP) chegarasi ham tekshiriladi: sarlavhani soxtalashtirib
+    IP almashtirib turgan odam ham bu chegaradan o'ta olmaydi (masalan, bron kodini taxmin qilish).
+    """
     def check(request: Request):
         now = time.monotonic()
-        key = (bucket, client_ip(request))
         with _rate_lock:
-            hits = [t for t in _rate_hits.get(key, []) if now - t < sozlamalar.RATE_WINDOW]
-            if len(hits) >= getattr(sozlamalar, limit_name):
-                _rate_hits[key] = hits
-                retry = int(sozlamalar.RATE_WINDOW - (now - hits[0])) + 1
-                raise HTTPException(status_code=429, detail=f"Juda ko'p so'rov. {retry} soniyadan keyin qayta urinib ko'ring.",
-                                    headers={"Retry-After": str(retry)})
-            hits.append(now)
-            _rate_hits[key] = hits
+            _count_hit((bucket, client_ip(request)), getattr(sozlamalar, limit_name), now)
+            if global_limit_name:
+                _count_hit((bucket, "*"), getattr(sozlamalar, global_limit_name), now)
             if len(_rate_hits) > 5000:                       # xotira to'lib ketmasligi uchun eskilarini tozalaymiz
                 for k in [k for k, v in _rate_hits.items() if not v or now - v[-1] >= sozlamalar.RATE_WINDOW]:
                     del _rate_hits[k]

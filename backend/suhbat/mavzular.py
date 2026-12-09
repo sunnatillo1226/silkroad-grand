@@ -247,7 +247,8 @@ FOLLOW_UPS: Dict[str, Dict[str, List[str]]] = {
 }
 
 NON_HOTEL_WORDS = ["bitkoin", "bitcoin", "kripto", "crypto", "ethereum", "efirium", "dollar kurs", "valyuta kurs", "kurs valyut", "oltin narx",
-                   "gold price", "neft", "benzin", "propan", "gaz narx", "биткоин", "крипто", "курс доллар", "курс валют", "цена золота", "бензин"]
+                   "gold price", "neft", "benzin", "propan", "gaz narx", "биткоин", "крипто", "курс доллар", "курс валют", "цена золота", "бензин",
+                   "kredit", "qarz", "ssuda", "ipoteka", "loan", "mortgage", "кредит", "ипотек", "займ"]
 
 OFF_TOPIC_NOTE = {
     "uz": ("Bu savol mehmonxona xizmatlariga tegishli emas ko'rinadi, shuning uchun aniq javob bera olmayman. "

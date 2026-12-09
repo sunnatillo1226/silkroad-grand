@@ -29,7 +29,7 @@ function xonaKarta(x) {
   return `
     <article class="xona ${x.remaining === 0 ? "band-xona" : ""}">
       <div class="xona-surat">
-        ${x.image_url ? `<img src="${esc(kichikSurat(x.image_url))}" alt="" width="800" height="600" loading="lazy">` : ""}
+        ${x.image_url ? `<img src="${esc(kichikSurat(x.image_url))}" alt="${esc(x.name)} — xona fotosurati" width="800" height="600" loading="lazy">` : ""}
         ${bandlikBelgisi(x)}
       </div>
       <div class="xona-tana">

@@ -960,3 +960,40 @@ def test_api_security_headers(client):
     assert r.headers["x-frame-options"] == "DENY"
     assert r.headers["referrer-policy"] == "no-referrer"
     assert client.get("/docs").status_code == 200          # Swagger hujjati ishlashda davom etadi
+
+
+def test_admin_key_guessing_is_locked_after_too_many_failures(client, monkeypatch):
+    """Admin kalitini ko'p marta xato yuborish — 429 (to'g'ri kalit ham qisqa vaqt qulflanadi); IP almashtirib ham o'tib bo'lmaydi."""
+    import sozlamalar
+    monkeypatch.setattr(sozlamalar, "ADMIN_FAIL_LIMIT", 3)
+    for i in range(3):
+        r = client.get("/api/admin/stats", headers={"X-Admin-Key": f"xato{i}", "X-Forwarded-For": f"198.51.100.{i}"})
+        assert r.status_code == 401
+    r = client.get("/api/admin/stats", headers={"X-Admin-Key": "yana-xato", "X-Forwarded-For": "198.51.100.99"})
+    assert r.status_code == 429 and "Retry-After" in r.headers
+    assert client.get("/api/admin/stats", headers={"X-Admin-Key": "test-key"}).status_code == 429
+
+
+def test_admin_correct_key_works_and_does_not_count_as_failure(client, monkeypatch):
+    import sozlamalar
+    monkeypatch.setattr(sozlamalar, "ADMIN_FAIL_LIMIT", 2)
+    for _ in range(5):
+        assert client.get("/api/admin/stats", headers={"X-Admin-Key": "test-key"}).status_code == 200
+
+
+def test_booking_lookup_has_global_limit_even_with_spoofed_ip(client, monkeypatch):
+    """Bron kodini taxmin qilish: har so'rovda boshqa X-Forwarded-For yuborilsa ham umumiy chegara to'xtatadi."""
+    import sozlamalar
+    monkeypatch.setattr(sozlamalar, "LOOKUP_GLOBAL_LIMIT", 4)
+    codes = [client.get("/api/bookings", params={"email": "a@b.com", "code": f"SR-2026-{i:05d}"},
+                        headers={"X-Forwarded-For": f"203.0.113.{i}"}).status_code for i in range(6)]
+    assert codes[:4] == [200] * 4 and codes[4:] == [429, 429], codes
+
+
+def test_chat_credit_and_loan_questions_are_offtopic(client):
+    """"Kreditim bor, qanday qaytaraman?" bronni bekor qilish qoidasi emas, mavzudan tashqari javob olishi kerak."""
+    for q in ("Mening kreditim 500 dollar, qanday qaytaraman?", "ipoteka qarzini qanday to'layman?", "как погасить кредит?"):
+        a = chat(client, q)["answer"]
+        assert "bekor" not in a.lower() and "24 soat oldin" not in a, q
+    assert "bekor" in chat(client, "bronni bekor qilsam pul qaytadimi?")["answer"].lower()     # haqiqiy savol buzilmagan
+

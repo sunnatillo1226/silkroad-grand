@@ -172,14 +172,14 @@ def create_booking(data: schemas.BookingCreate, db: Session = Depends(get_db)):
     return booking_to_out(booking)
 
 
-@router.get("/api/bookings", response_model=List[schemas.BookingOut], dependencies=[rate_limited("lookup")])
+@router.get("/api/bookings", response_model=List[schemas.BookingOut], dependencies=[rate_limited("lookup", global_limit_name="LOOKUP_GLOBAL_LIMIT")])
 def my_bookings(email: str = Query(...), code: str = Query(...), db: Session = Depends(get_db)):
     """Bronni ko'rish uchun email VA bron kodi kerak. Mos kelmasa — bo'sh ro'yxat (bron bor-yo'qligi sezdirilmaydi)."""
     booking = find_booking(db, email, code)
     return [booking_to_out(booking)] if booking else []
 
 
-@router.patch("/api/bookings/{booking_id}", response_model=schemas.BookingOut, dependencies=[rate_limited("lookup")])
+@router.patch("/api/bookings/{booking_id}", response_model=schemas.BookingOut, dependencies=[rate_limited("lookup", global_limit_name="LOOKUP_GLOBAL_LIMIT")])
 def update_booking(booking_id: int, data: schemas.BookingUpdate, email: str = Query(...), code: str = Query(...),
                    db: Session = Depends(get_db)):
     """
@@ -219,7 +219,7 @@ def update_booking(booking_id: int, data: schemas.BookingUpdate, email: str = Qu
     return booking_to_out(booking)
 
 
-@router.post("/api/bookings/{booking_id}/cancel", response_model=schemas.BookingOut, dependencies=[rate_limited("lookup")])
+@router.post("/api/bookings/{booking_id}/cancel", response_model=schemas.BookingOut, dependencies=[rate_limited("lookup", global_limit_name="LOOKUP_GLOBAL_LIMIT")])
 def cancel_booking(booking_id: int, email: str = Query(...), code: str = Query(...), db: Session = Depends(get_db)):
     booking = find_booking(db, email, code)
     # Email yoki kod mos kelmasa ham "topilmadi" deymiz — begona bron mavjudligini bildirmaslik uchun
