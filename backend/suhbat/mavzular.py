@@ -17,6 +17,10 @@ INTENTS: Dict[str, List[str]] = {
     "bye": ["xayr", "yaxshi qoling", "yaxshi qolinglar", "salomat bo'ling", "ko'rishguncha", "bye", "goodbye", "see you", "до свидания", "пока"],
     "about_bot": ["sen kim", "siz kim", "kimsan", "kimsiz", "ismin", "who are you", "your name", "ты кто", "кто ты", "как тебя зовут",
                   "nima qila olasan", "nimalarga yordam", "what can you", "yordam ber", "help", "помощь", "что ты умеешь"],
+    "lost_code": ["kodni unutdim", "kodimni unutdim", "kodni yo'qotdim", "kodim yo'qoldi", "kod yo'qoldi", "kodni topolmayapman", "kodni topa olmayapman",
+                  "qr kod yo'qoldi", "qr-kod yo'qoldi", "qr kodni yo'qotdim", "qr-kodni yo'qotdim", "qr kodni saqlash", "qr-kodni saqlash", "bron kodini unutdim",
+                  "забыл код", "потерял код", "код брони потерял", "потерял qr", "forgot my booking code", "forgot booking code", "lost my booking code", "lost booking code",
+                  "lost my qr", "lost qr code", "save qr code"],
     "booking_how": ["qanday bron", "bron qilaman", "bron qilmoqchi", "bron qilish", "bron qilmoq", "buyurtma", "band qilmoqchi", "xona olmoq", "xona olaman", "joy olmoq",
                     "how to book", "how do i book", "book a room", "make a reservation", "reserve", "забронировать", "бронь", "бронирован", "как забронировать"],
     "price_all": ["narx", "narh", "kancha pul", "нарх", "necha pul", "qancha turadi", "price", "prices", "rates", "tarif", "цены", "цена", "стоимость", "сколько стоит"],
@@ -125,10 +129,23 @@ ANSWERS: Dict[str, Dict[str, Optional[str]]] = {
     "review": L("Sharh qoldirish uchun «Xonalar» bo'limida kerakli xonani oching — pastda sharhlar va «Sharh yozish» formasi bor. Sharhingizni AI tahlil qiladi (ijobiy/neytral/salbiy) va xonaning reytingiga qo'shiladi.",
                 "Отзыв можно оставить в карточке номера (раздел «Xonalar») — внизу есть форма отзыва; ИИ определяет тональность.",
                 "Open a room in the Rooms section and use the review form at the bottom; our AI detects the sentiment of your review."),
+    "lost_code": L(
+        "Bron kodi yoki QR-kod yo'qolsa, xavotir olmang:\n1) «Mening bronlarim» sahifasini oching — shu telefonda bron qilgan bo'lsangiz, bron ro'yxatda turadi, kodsiz ochiladi;\n"
+        "2) bo'lmasa, «Bron kodini unutdingizmi?» bo'limida email va bronda yozgan hujjat raqamini kiriting — bron kodi va QR-kodi qayta chiqadi;\n"
+        "3) QR-kod ostidagi «Rasm qilib saqlash» (telefon galereyasiga) va «Kalendarga qo'shish» (1 kun oldin eslatadi) tugmalari bilan saqlab qo'ying.\n"
+        f"Resepshnda kod o'rniga pasport/ID ham ko'rsatsangiz bo'ladi — xodim bronni topib beradi. Yordam: {HOTEL['phone']}.",
+        "Если код брони или QR-код потерян:\n1) откройте «Mening bronlarim» — если бронировали с этого устройства, бронь в списке и открывается без кода;\n"
+        "2) иначе в разделе «Bron kodini unutdingizmi?» введите email и номер документа из брони — код и QR-код появятся снова;\n"
+        "3) сохраните QR-код кнопками «Rasm qilib saqlash» (в галерею) и «Kalendarga qo'shish» (напоминание за день).\n"
+        f"На ресепшне можно показать паспорт/ID вместо кода. Помощь: {HOTEL['phone']}.",
+        "If you lost your booking code or QR code:\n1) open «Mening bronlarim» (My bookings) — bookings made on this device are listed and open without a code;\n"
+        "2) otherwise use «Bron kodini unutdingizmi?» with your email and the ID number from the booking — the code and QR code appear again;\n"
+        "3) keep the QR code with “Rasm qilib saqlash” (save image) and “Kalendarga qo'shish” (calendar, reminds a day before).\n"
+        f"At reception you may show your passport/ID instead of the code. Help: {HOTEL['phone']}."),
     "booking_how": L(
         "Bron qilish 5 qadamda:\n1) «Xonalar» bo'limida kirish va chiqish sanasi, mehmonlar sonini tanlang;\n2) mos xonada «Batafsil» tugmasini bosing;\n"
-        "3) ism, email, telefonni kiriting;\n4) shaxsni tasdiqlovchi hujjat turi va raqamini kiriting (er-xotin bo'lsangiz «Biz er-xotinmiz» belgisini qo'yib, nikoh guvohnomasi raqamini ham yozing);\n"
-        "5) «Bron qilish» ni bosing — bron kodi (masalan SR-2026-00001) beriladi. To'lov joylashish paytida.\nBronni «Mening bronlarim» bo'limida email va bron kodi orqali ko'rasiz — kodni saqlab qo'ying.",
+        "3) ism, email va telefonni kiriting (telefon majburiy — resepshn siz bilan shu raqam orqali bog'lanadi);\n4) shaxsni tasdiqlovchi hujjat turi va raqamini kiriting (er-xotin bo'lsangiz «Biz er-xotinmiz» belgisini qo'yib, nikoh guvohnomasi raqamini ham yozing);\n"
+        "5) «Bron qilish» ni bosing — bron kodi (masalan SR-2026-00001) beriladi. To'lov joylashish paytida.\nBron shu qurilmada saqlanadi va «Mening bronlarim» sahifasida kodsiz ochiladi. QR-kodni rasm qilib saqlash yoki kalendarga qo'shish mumkin; kod yo'qolsa — email va hujjat raqami bilan tiklanadi.",
         "Бронирование в 5 шагов:\n1) в разделе «Номера» выберите даты и число гостей;\n2) нажмите «Батафсил» у подходящего номера;\n3) введите имя, email, телефон;\n"
         "4) укажите тип и номер документа (для пары отметьте «Мы супруги» и введите номер свидетельства о браке);\n5) нажмите «Бронировать» — получите код брони. Оплата при заселении.",
         "Booking in 5 steps:\n1) in the Rooms section choose your dates and number of guests;\n2) open the room you like;\n3) enter name, email and phone;\n"
@@ -241,6 +258,7 @@ FOLLOW_UPS: Dict[str, Dict[str, List[str]]] = {
         "premium": ["Prezident lyuksi haqida", "Balkondan nima ko'rinadi?", "Qanday bron qilaman?"],
         "recommend": ["Qanday bron qilaman?", "Nonushta bormi?", "Qanday hujjatlar kerak?"],
         "booking_how": ["Qanday hujjatlar kerak?", "Bekor qilish shartlari?", "To'lov qanday?"],
+        "lost_code": ["Bronni qanday bekor qilaman?", "Check-in vaqti?", "Qanday hujjatlar kerak?"],
         "checkin_out": ["Nonushta bormi?", "Avtoturargoh bormi?", "Kutib olish xizmati qanday?"],
         "breakfast": ["Wi-Fi bormi?", "Check-in vaqti?", "Xona narxlari qancha?"],
         "parking": ["Valet xizmati qanday?", "Manzil qayerda?", "Kutib olish xizmati qanday?"],

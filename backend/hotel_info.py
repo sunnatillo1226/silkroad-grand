@@ -349,6 +349,9 @@ POLICIES = [
     {"title": "Bitta mehmon nechta xona bron qila oladi",
      "text": f"Bitta mehmon (bir xil email yoki hujjat raqami) bir xil sanalarga ko'pi bilan {BOOKING_LIMITS['same_dates']} ta xona, "
              f"jami esa {BOOKING_LIMITS['active']} ta faol bron qila oladi. Ko'proq xona (guruh, to'y, konferensiya) — resepshn orqali."},
+    {"title": "Bron kodi va QR-kod yo'qolsa",
+     "text": "Bron shu qurilmada saqlanadi va «Mening bronlarim» sahifasida kodsiz ochiladi. Kod yo'qolsa — o'sha sahifada email va bronda yozilgan "
+             "hujjat raqami bilan tiklanadi. QR-kodni rasm qilib saqlash yoki kalendarga qo'shish mumkin. Ism, email va telefonni bron sahifasida tuzatsa bo'ladi."},
 ]
 
 # Bekor qilish va pul qaytarish jadvali (Qoidalar sahifasi va AI shu yerdan oladi). To'lov joylashish paytida olinadi.

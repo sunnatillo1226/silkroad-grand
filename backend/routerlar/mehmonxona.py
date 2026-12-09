@@ -5,12 +5,13 @@ routerlar/mehmonxona.py — Silk Road Grand Hotel: profil, xonalar, bron qilish,
   POST /api/bookings, GET /api/bookings, PATCH /api/bookings/{id}, POST /api/bookings/{id}/cancel
   POST /api/reviews
 """
+import re
 from datetime import date
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 import ai
 import hotel_info
@@ -195,6 +196,9 @@ def update_booking(booking_id: int, data: schemas.BookingUpdate, email: str = Qu
         raise HTTPException(400, "Bekor qilingan bronni o'zgartirib bo'lmaydi")
     if booking.checked_in_at:
         raise HTTPException(400, "Mehmon allaqachon joylashgan: o'zgartirish faqat resepshn orqali")
+    if data.only_contacts():
+        # Ism, email, telefonni bron boshlangan bo'lsa ham to'g'rilash mumkin (masalan, emailda xato bo'lsa)
+        return _update_contacts(db, booking, data)
     if booking.check_in < date.today():
         raise HTTPException(400, "Bu bron boshlanib bo'lgan, o'zgartirib bo'lmaydi. Resepshnga murojaat qiling")
     room = db.get(Room, data.room_id or booking.room_id)
@@ -210,17 +214,57 @@ def update_booking(booking_id: int, data: schemas.BookingUpdate, email: str = Qu
         db.query(Room).filter(Room.id == room.id).with_for_update().first()
         if not is_room_available(db, room.id, new_in, new_out, exclude_booking_id=booking.id):
             raise HTTPException(409, "Tanlangan xona shu sanalarda band. Bron o'zgarmadi")
-        limit = guest_limit_problem(db, booking.guest_email, booking.doc_number, new_in, new_out, exclude_booking_id=booking.id)
+        new_email = (data.guest_email or booking.guest_email).lower()
+        limit = guest_limit_problem(db, new_email, booking.doc_number, new_in, new_out, exclude_booking_id=booking.id)
         if limit:
             raise HTTPException(409, limit + ". Bron o'zgarmadi")
         booking.room_id = room.id
         booking.check_in, booking.check_out, booking.guests = new_in, new_out, new_guests
         booking.total_price = calc_total(room, new_in, new_out)
-        if data.guest_phone is not None:
-            booking.guest_phone = data.guest_phone
+        _set_contacts(booking, data)
         db.commit()
         db.refresh(booking)
     return booking_to_out(booking)
+
+
+def _set_contacts(booking: Booking, data: schemas.BookingUpdate) -> None:
+    if data.guest_name is not None:
+        booking.guest_name = data.guest_name.strip()
+    if data.guest_email is not None:
+        booking.guest_email = data.guest_email.lower()
+    if data.guest_phone is not None:
+        booking.guest_phone = data.guest_phone
+
+
+def _update_contacts(db: Session, booking: Booking, data: schemas.BookingUpdate) -> dict:
+    """Faqat aloqa ma'lumotlari o'zgaradi. Email almashsa — shu email bo'yicha mehmon cheklovi ham tekshiriladi."""
+    if data.guest_email is not None and data.guest_email.lower() != booking.guest_email:
+        with BOOKING_LOCK:
+            limit = guest_limit_problem(db, data.guest_email, booking.doc_number, booking.check_in, booking.check_out,
+                                        exclude_booking_id=booking.id)
+            if limit:
+                raise HTTPException(409, limit + ". Email o'zgarmadi")
+            _set_contacts(booking, data)
+            db.commit()
+    else:
+        _set_contacts(booking, data)
+        db.commit()
+    db.refresh(booking)
+    return booking_to_out(booking)
+
+
+@router.post("/api/bookings/recover", response_model=List[schemas.BookingOut], dependencies=[rate_limited("lookup", global_limit_name="LOOKUP_GLOBAL_LIMIT")])
+def recover_bookings(data: schemas.BookingRecover, db: Session = Depends(get_db)):
+    """
+    Bron kodi yo'qolgan bo'lsa: email + bronda yozilgan hujjat raqami ikkalasi mos kelgan faol bronlar.
+    Mos kelmasa — bo'sh ro'yxat (bron bor-yo'qligi sezdirilmaydi). Tezlik cheklovi taxmin qilishga yo'l qo'ymaydi.
+    """
+    doc = re.sub(r"[\s\-]", "", data.doc_number).upper()
+    rows = (db.query(Booking).options(joinedload(Booking.room))
+            .filter(func.lower(Booking.guest_email) == data.email.lower(), Booking.doc_number == doc,
+                    Booking.status == "confirmed", Booking.check_out >= date.today(), Booking.checked_out_at.is_(None))
+            .order_by(Booking.check_in).limit(10).all())
+    return [booking_to_out(b) for b in rows]
 
 
 @router.post("/api/bookings/{booking_id}/cancel", response_model=schemas.BookingOut, dependencies=[rate_limited("lookup", global_limit_name="LOOKUP_GLOBAL_LIMIT")])

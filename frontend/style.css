@@ -712,3 +712,17 @@ th { color: var(--kulrang); font-weight: 600; }
 .mehmon-izoh textarea { width: 100%; resize: vertical; font: inherit; color: var(--siyoh); padding: 8px 10px; border: 1px solid var(--chiziq); border-radius: var(--r-kichik); }
 .mehmon-izoh-pastki { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 @media (max-width: 420px) { .mehmon-tor { grid-template-columns: 1fr; } }
+
+/* Bron: QR-kodni saqlash tugmalari, shu qurilmadagi bronlar, kodni tiklash */
+.bron-qr figcaption .qr-tugmalar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.bron-qr figcaption .qr-saqlash-izoh { margin-top: 6px; font-size: .88rem; }
+.qurilma-bronlar { margin-bottom: 18px; }
+.qurilma-bronlar h2 { margin: 0 0 4px; font-size: 1.25rem; }
+.qurilma-bronlar ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.qurilma-bronlar li { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--chiziq); border-radius: var(--r-kichik); background: var(--oq); }
+.qurilma-tugmalar { display: flex; gap: 6px; flex-wrap: wrap; }
+.kod-unutdim { margin: 14px 0 18px; padding: 12px 16px; border: 1px dashed var(--chiziq); border-radius: var(--r-orta); background: var(--oq); }
+.kod-unutdim summary { cursor: pointer; font-weight: 600; color: var(--siyoh); min-height: 24px; }
+.kod-unutdim form { margin-top: 10px; }
+.bron-aloqa { margin: 8px 0 0; }
+@media (max-width: 520px) { .bron-qr figcaption .qr-tugmalar { justify-content: center; } }

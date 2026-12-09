@@ -24,7 +24,7 @@ Ustoz "bu qism qayerda?" deb so'rasa, shu jadvaldan toping. Har bir faylning yuq
 | `database.py` | Bazaga ulanish (SQLite lokal, PostgreSQL bulutda (Neon)) | "Baza qaysi? — shu yerda almashadi" |
 | `benchmark.py` | Tezlik o'lchash (150 xona, 3000 bron) | "Tezlikni shunday o'lchadik" |
 | `BU_YERDA_NIMA.md` | Backend xaritasi (yangi odam uchun) | |
-| `tests/` | `conftest.py` (toza vaqtinchalik baza) va `test_api.py` (104 test) | "Tizim ishlashini shunday tekshirdik" |
+| `tests/` | `conftest.py` (toza vaqtinchalik baza) va `test_api.py` (108 test) | "Tizim ishlashini shunday tekshirdik" |
 | `requirements.txt`, `requirements-dev.txt`, `Procfile`, `.env.example` | Kutubxonalar, Render ishga tushirish buyrug'i, maxfiy sozlamalar namunasi | "Parollar kodda emas" |
 
 ## Frontend (`frontend/`) — sayt, HTML + CSS + JavaScript
@@ -52,7 +52,7 @@ Ustoz "bu qism qayerda?" deb so'rasa, shu jadvaldan toping. Har bir faylning yuq
 | `funksiyalar/uygotish.mjs` | Netlify rejali funksiyasi: har 10 daqiqada (07:00–23:00) Render serverini uyg'otib turadi |
 | `robots.txt`, `sitemap.xml` | Qidiruv tizimlari uchun |
 | `img/` | Suratlar mavzu bo'yicha papkalarda: `bino/`, `lobbi/`, `yolak/`, `restoran/`, `zallar/`, `xonalar/`, `hammom/`, `balkon/`, `xiyobon/` ... |
-| `tests/sayt_testi.js` | Sayt testi haqiqiy brauzerda (Playwright): 3 o'lcham, 143 tekshiruv |
+| `tests/sayt_testi.js` | Sayt testi haqiqiy brauzerda (Playwright): 3 o'lcham, 161 tekshiruv |
 
 ## Ma'lumot qayerdan qayerga oqadi?
 ```

@@ -19,7 +19,9 @@ Mehmonxona xonalarini onlayn bron qilish sayti. Sun'iy intellekt (Groq orqali oc
 - Mehmonxona haqida: bino tuzilishi, joylashuv, qulayliklar, avtoturargoh, **bron uchun hujjatlar** (bronda pasport/ID turi va raqami majburiy; er-xotinlardan nikoh guvohnomasi raqami so'raladi)
 - Xonani bron qilish: har kartada "N ta bo'sh" belgisi, xona oynasida **bandlik kalendari** (4 oy oldinga: yashil — bo'sh, sariq — oz qoldi, qizil — band; kunni bosib sana tanlanadi) va sanani tanlaganda darhol "shu turdan N ta xona bo'sh" xabari
 - **Bitta mehmon cheklovi:** bir xil email yoki hujjat raqami bilan bir xil sanalarga ko'pi bilan 3 ta xona, jami 5 ta faol bron (guruh — resepshn orqali; `.env` da `MAX_XONA_BIR_SANAGA`, `MAX_FAOL_BRON`)
-- Bronni email + bron kodi orqali ko'rish, o'zgartirish (xona turi, sana, mehmonlar soni, telefon) va bekor qilish
+- Bronda **telefon raqami majburiy** (resepshn mehmon bilan shu raqam orqali bog'lanadi)
+- Bronni email + bron kodi orqali ko'rish, o'zgartirish (xona turi, sana, mehmonlar soni; **ism, email, telefon** — emaildagi xatoni bron boshlangandan keyin ham tuzatsa bo'ladi) va bekor qilish
+- **Bron kodi va QR-kod yo'qolmasligi uchun:** bron shu qurilmada saqlanadi va «Bronlarim»da kodsiz ochiladi; ism, email, telefon keyingi bronda o'zi to'ladi (hujjat raqami saqlanmaydi); QR-kodni **rasm qilib saqlash**, **kalendarga qo'shish** (.ics, 1 kun oldin eslatadi) va ulashish; kod yo'qolsa — **email + hujjat raqami bilan tiklash** (Expedia, Hotels.com dagi "Find your booking" kabi)
 - **AI chat yordamchi:** narx, nonushta, check-in vaqti va boshqa savollarga javob beradi. Ko'p tilli: AI yoqilganda (GROQ_API_KEY) istalgan tilda javob beradi, jumladan O'rta Osiyo tillari (qozoq, qirg'iz, tojik, turkman, qoraqalpoq, uyg'ur) va xitoy, arab, turk, nemis, fransuz, ispan, koreys, yapon, hind; "qozoq tilida javob ber" deyish kifoya. AI'siz zaxira rejimda to'liq javob uz/ru/en tillarida, qolganlarida shu tilda izoh + rus yoki ingliz tilidagi javob
 - Sharh qoldirish — **AI sharh ijobiy yoki salbiy ekanini avtomatik aniqlaydi**
 
@@ -41,7 +43,7 @@ Mehmonxona xonalarini onlayn bron qilish sayti. Sun'iy intellekt (Groq orqali oc
 | `suratlar.html` — Suratlar | Bo'limlar bo'yicha galereya, katta ko'rish oynasi (← → tugmalari) |
 | `manzil.html` — Manzil | OpenStreetMap xaritasi, aloqa, yaqin joylargacha masofa |
 | `qoidalar.html` — Qoidalar | Bron uchun hujjatlar, check-in/check-out, bekor qilish shartlari |
-| `bronlarim.html` — Bronlarim | Bronni email + kod bilan ko'rish, o'zgartirish, bekor qilish |
+| `bronlarim.html` — Bronlarim | Bronni email + kod bilan ko'rish, o'zgartirish (ism, email, telefon ham), bekor qilish; shu qurilmada saqlangan bronlar kodsiz ochiladi; kod yo'qolsa — email + hujjat raqami bilan tiklash; QR-kodni rasm qilib saqlash, kalendarga qo'shish, ulashish |
 
 ## 2. Texnologiyalar va nima uchun
 
@@ -75,7 +77,7 @@ silkroad-grand/
 │   ├── baza_tayyorlash.py   ← server yonganda: jadvallarni yaratish, boshlang'ich ma'lumot
 │   ├── database.py          ← bazaga ulanish
 │   ├── umumiy.py            ← bron kodi, bronni email + kod bilan topish
-│   ├── tests/               ← avtomatik testlar (pytest, 104 ta)
+│   ├── tests/               ← avtomatik testlar (pytest, 108 ta)
 │   ├── benchmark.py         ← tezlikni o'lchash skripti
 │   ├── requirements.txt, requirements-dev.txt, Procfile, .env.example
 └── frontend/                ← sayt qismi
@@ -89,7 +91,7 @@ silkroad-grand/
     ├── img/                 ← suratlar mavzu bo'yicha papkalarda: bino, lobbi, xonalar, hammom, restoran...
     ├── config.js            ← backend manzili (deploydan keyin o'zgartiriladi)
     ├── robots.txt, sitemap.xml
-    ├── tests/sayt_testi.js  ← sayt testi haqiqiy brauzerda (3 o'lcham, 143 tekshiruv)
+    ├── tests/sayt_testi.js  ← sayt testi haqiqiy brauzerda (3 o'lcham, 161 tekshiruv)
     └── netlify.toml         ← Netlify sozlamasi (kesh va xavfsizlik sarlavhalari)
 ```
 
@@ -130,7 +132,7 @@ Kalit bo'lmasa yoki bepul limit tugasa ham sayt to'liq ishlaydi: AI o'rniga oddi
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-pytest -v              # 104 ta avtomatik test
+pytest -v              # 108 ta avtomatik test
 python benchmark.py    # tezlik o'lchovi (150 xona, 3000 bron)
 ```
 Sayt testi haqiqiy brauzerda (backend va sayt lokal ishlab turganda):

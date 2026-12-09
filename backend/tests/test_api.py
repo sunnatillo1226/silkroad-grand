@@ -22,7 +22,7 @@ def book(client, room="DLX", start=10, end=12, guests=2, email="ali@mail.com", *
     room_id = rid(client, room) if isinstance(room, str) else room
     body = {"room_id": room_id, "guest_name": "Ali Valiyev", "guest_email": email,
             "check_in": d(start), "check_out": d(end), "guests": guests,
-            "doc_type": "passport", "doc_number": "AB1234567"}
+            "doc_type": "passport", "doc_number": "AB1234567", "guest_phone": "+998 90 111 22 33"}
     body.update(extra)
     return client.post("/api/bookings", json=body)
 
@@ -142,7 +142,7 @@ def test_booking_requires_identity_document(client):
     """Shaxsni tasdiqlovchi hujjat turi va raqamisiz bron qilib bo'lmaydi."""
     room_id = rid(client, "DLX")
     base = {"room_id": room_id, "guest_name": "Ali Valiyev", "guest_email": "ali@mail.com",
-            "check_in": d(10), "check_out": d(12), "guests": 2}
+            "check_in": d(10), "check_out": d(12), "guests": 2, "guest_phone": "+998 90 111 22 33"}
     assert client.post("/api/bookings", json=base).status_code == 422                                   # hujjat yo'q
     assert client.post("/api/bookings", json={**base, "doc_type": "passport", "doc_number": "12"}).status_code == 422   # juda qisqa
     assert client.post("/api/bookings", json={**base, "doc_type": "library_card", "doc_number": "AB1234567"}).status_code == 422
@@ -169,12 +169,17 @@ def test_document_number_format_by_type(client):
 
 
 def test_phone_number_format(client):
-    """Telefon ixtiyoriy, lekin yozilsa to'g'ri bo'lishi kerak ("+998yettiyuzqiriqshiliqpiliq" o'tmaydi)."""
+    """Telefon SHART va to'g'ri bo'lishi kerak ("+998yettiyuzqiriqshiliqpiliq" o'tmaydi)."""
     for bad in ("+998yettiyuzqiriqshiliqpiliq", "abcdefghij", "12345", "+998 90 123", "998+901234567", "+1234567890123456"):
         r = book(client, guest_phone=bad)
         assert r.status_code == 422, bad
         assert "Telefon raqami" in r.text
-    assert book(client, "DLX", start=10, end=11, guest_phone="").status_code == 200                    # bo'sh — mumkin
+    for empty in ("", "   "):
+        r = book(client, "DLX", start=10, end=11, guest_phone=empty)                                   # bo'sh — mumkin emas
+        assert r.status_code == 422 and "majburiy" in r.text
+    body = {"room_id": rid(client, "DLX"), "guest_name": "Ali Valiyev", "guest_email": "ali@mail.com", "check_in": d(10),
+            "check_out": d(11), "guests": 1, "doc_type": "passport", "doc_number": "AB1234567"}
+    assert client.post("/api/bookings", json=body).status_code == 422                                  # maydon umuman yo'q
     assert book(client, "DLX", start=12, end=13, guest_phone="+998 90 123 45 67").status_code == 200
     assert book(client, "DLX", start=14, end=15, guest_phone="90-123-45-67").status_code == 200
 
@@ -1227,8 +1232,8 @@ def test_admin_guest_base_groups_bookings_and_saves_notes(client):
     g = d["guests"][0]
     assert g["email"] == "mijoz.baza@mail.com" and g["bookings"] == 2
     assert g["total_spent"] == b1["total_price"] + b2["total_price"]
-    assert g["phone"] == "+998 90 123 45 67"                                  # yangi bronda telefon yo'q — eskisidan olinadi
-    assert client.get("/api/admin/guests", params={"q": "901234567"}, headers=ADMIN).json()["total"] == 1   # telefon bo'yicha
+    assert g["phone"] == "+998 90 111 22 33"                                  # eng yangi brondagi telefon
+    assert client.get("/api/admin/guests", params={"q": "901112233"}, headers=ADMIN).json()["total"] >= 1  # telefon bo'yicha
     assert set(g["codes"]) == {b1["code"], b2["code"]} and g["last_booking"]["code"] == b2["code"]
     assert client.get("/api/admin/guests", params={"q": b1["code"]}, headers=ADMIN).json()["total"] == 1   # kod bo'yicha
     r = client.put("/api/admin/guests/note", json={"email": "MIJOZ.BAZA@mail.com", "note": "  Kechqurun qo'ng'iroq qiling  "}, headers=ADMIN)
@@ -1241,3 +1246,60 @@ def test_admin_guest_base_groups_bookings_and_saves_notes(client):
         client.post(f"/api/bookings/{b['id']}/cancel", params={"email": b["guest_email"], "code": b["code"]})
     g = client.get("/api/admin/guests", params={"q": "mijoz.baza"}, headers=ADMIN).json()["guests"][0]
     assert g["bookings"] == 0 and g["cancelled"] == 2 and g["total_spent"] == 0
+
+
+def test_guest_can_fix_name_email_and_phone(client):
+    """Mehmon ism, email va telefonni tahrirlaydi; eski email bilan bron endi ochilmaydi; telefon bo'sh bo'lolmaydi."""
+    b = _yangi_bron(client, start=20, end=22, email="xato-email@mail.com")
+    q = {"email": b["guest_email"], "code": b["code"]}
+    url = f"/api/bookings/{b['id']}"
+    assert client.patch(url, params=q, json={"guest_phone": ""}).status_code == 422                     # telefonni o'chirib bo'lmaydi
+    r = client.patch(url, params=q, json={"guest_name": "Ali Valiyev (tuzatildi)", "guest_email": "Togri.Email@mail.com",
+                                          "guest_phone": "+998 93 555 66 77"})
+    assert r.status_code == 200, r.text
+    nb = r.json()
+    assert nb["guest_email"] == "togri.email@mail.com" and nb["guest_phone"] == "+998 93 555 66 77"
+    assert nb["guest_name"] == "Ali Valiyev (tuzatildi)"
+    assert nb["check_in"] == b["check_in"] and nb["total_price"] == b["total_price"]                    # sanalar va narx o'zgarmadi
+    assert client.get("/api/bookings", params=q).json() == []                                         # eski email — endi yo'q
+    assert client.get("/api/bookings", params={"email": "togri.email@mail.com", "code": b["code"]}).json()[0]["id"] == b["id"]
+    client.post(f"{url}/cancel", params={"email": "togri.email@mail.com", "code": b["code"]})
+
+
+def test_contact_fix_allowed_after_booking_started(client):
+    """Bron boshlangan bo'lsa ham (sanani o'zgartirib bo'lmaydi) emaildagi xatoni tuzatish mumkin."""
+    from database import SessionLocal
+    from models import Booking
+    b = _yangi_bron(client, start=0, end=3, email="boshlangan@mail.com")
+    with SessionLocal() as db:
+        row = db.get(Booking, b["id"])
+        row.check_in = row.check_in - __import__("datetime").timedelta(days=1)                        # kecha boshlangan
+        db.commit()
+    q = {"email": "boshlangan@mail.com", "code": b["code"]}
+    assert client.patch(f"/api/bookings/{b['id']}", params=q, json={"guests": 1}).status_code == 400   # sana/mehmon — yo'q
+    r = client.patch(f"/api/bookings/{b['id']}", params=q, json={"guest_email": "tuzatilgan@mail.com"})
+    assert r.status_code == 200 and r.json()["guest_email"] == "tuzatilgan@mail.com"
+    client.post(f"/api/bookings/{b['id']}/cancel", params={"email": "tuzatilgan@mail.com", "code": b["code"]})
+
+
+def test_lost_booking_code_recovered_with_email_and_document(client):
+    """Bron kodini yo'qotgan mehmon email + hujjat raqami bilan faol bronlarini topadi; bittasi noto'g'ri bo'lsa — bo'sh."""
+    b = _yangi_bron(client, start=25, end=27, email="unutuvchan@mail.com")
+    ok = client.post("/api/bookings/recover", json={"email": "Unutuvchan@mail.com", "doc_number": "ab 123-4567"})
+    assert ok.status_code == 200 and [x["code"] for x in ok.json()] == [b["code"]]
+    assert "1234567" not in ok.text                                                                   # hujjat raqami javobda to'liq chiqmaydi
+    assert client.post("/api/bookings/recover", json={"email": "unutuvchan@mail.com", "doc_number": "AB7654321"}).json() == []
+    assert client.post("/api/bookings/recover", json={"email": "begona@mail.com", "doc_number": "AB1234567"}).json() == []
+    client.post(f"/api/bookings/{b['id']}/cancel", params={"email": b["guest_email"], "code": b["code"]})
+    assert client.post("/api/bookings/recover", json={"email": "unutuvchan@mail.com", "doc_number": "AB1234567"}).json() == []   # bekor qilingan chiqmaydi
+
+
+def test_ai_chat_explains_lost_booking_code(client):
+    """"Kodni unutdim / QR yo'qoldi" savoliga: qurilmada saqlangan bronlar va email + hujjat bilan tiklash yo'li aytiladi."""
+    def ask(q):
+        return client.post("/api/ai/chat", json={"messages": [{"role": "user", "content": q}]}).json()["answer"]
+    for q in ("bron kodimni unutdim", "QR kod yo'qoldi nima qilay"):
+        a = ask(q)
+        assert "hujjat raqami" in a and "Mening bronlarim" in a, q
+    assert "email" in ask("я забыл код брони")
+    assert "telefon majburiy" in ask("qanday bron qilaman")

@@ -11,8 +11,8 @@
 ## 3.2. Natija
 | Test to'plami | Soni | O'tdi | O'tmadi |
 |---|---|---|---|
-| `pytest` (backend) | 104 | 104 | 0 |
-| Sayt testi haqiqiy brauzerda (sayt_testi.js, 3 o'lcham) | 143 | 143 | 0 |
+| `pytest` (backend) | 108 | 108 | 0 |
+| Sayt testi haqiqiy brauzerda (sayt_testi.js, 3 o'lcham) | 161 | 161 | 0 |
 
 Ishga tushirish:
 - Backend testlari: `cd backend && pip install -r requirements-dev.txt && pytest -v`

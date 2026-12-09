@@ -50,7 +50,7 @@ PHONE_MESSAGE = ("Telefon raqami noto'g'ri. Faqat raqam, bo'sh joy, tire, qavs v
 
 
 def clean_phone(value: str) -> str:
-    """Telefon ixtiyoriy. Yozilsa: faqat raqam/bo'sh joy/tire (boshida +), jami 9–15 ta raqam."""
+    """Telefon formati: faqat raqam, bo'sh joy, tire, qavs (boshida +), jami 9–15 ta raqam. Bo'sh qiymat bu yerda o'tadi — majburiyligini required_phone tekshiradi."""
     value = (value or "").strip()
     if not value:
         return ""
@@ -61,25 +61,38 @@ def clean_phone(value: str) -> str:
     return value
 
 
+def required_phone(value: str) -> str:
+    """Bron uchun telefon SHART: bo'sh bo'lmasin va to'g'ri formatda bo'lsin."""
+    if not (value or "").strip():
+        raise ValueError("Telefon raqami majburiy — resepshn siz bilan shu raqam orqali bog'lanadi")
+    return clean_phone(value)
+
+
 class BookingUpdate(BaseModel):
-    """Bronni o'zgartirish: faqat yuborilgan maydonlar o'zgaradi (xona turi, sanalar, mehmonlar soni, telefon)."""
+    """Bronni o'zgartirish: faqat yuborilgan maydonlar o'zgaradi (xona turi, sanalar, mehmonlar soni, ism, email, telefon)."""
     room_id: Optional[int] = None
     check_in: Optional[date] = None
     check_out: Optional[date] = None
     guests: Optional[int] = Field(default=None, ge=1, le=10)
+    guest_name: Optional[str] = Field(default=None, min_length=2, max_length=100)
+    guest_email: Optional[EmailStr] = None
     guest_phone: Optional[str] = Field(default=None, max_length=30)
 
     @field_validator("guest_phone")
     @classmethod
     def check_phone(cls, value: Optional[str]) -> Optional[str]:
-        return None if value is None else clean_phone(value)
+        return None if value is None else required_phone(value)
+
+    def only_contacts(self) -> bool:
+        """Faqat aloqa ma'lumotlari (ism, email, telefon) o'zgaryaptimi — sanalar va xonaga tegilmaydi."""
+        return self.room_id is None and self.check_in is None and self.check_out is None and self.guests is None
 
 
 class BookingCreate(BaseModel):
     room_id: int
     guest_name: str = Field(min_length=2, max_length=100)
     guest_email: EmailStr
-    guest_phone: str = Field(default="", max_length=30)      # ixtiyoriy; yozilsa, to'g'ri telefon bo'lishi kerak
+    guest_phone: str = Field(max_length=30)                   # SHART: resepshn mehmon bilan shu raqam orqali bog'lanadi
     check_in: date
     check_out: date
     guests: int = Field(default=1, ge=1, le=10)
@@ -93,7 +106,7 @@ class BookingCreate(BaseModel):
     @field_validator("guest_phone")
     @classmethod
     def check_phone(cls, value: str) -> str:
-        return clean_phone(value)
+        return required_phone(value)
 
     @field_validator("doc_number")
     @classmethod
@@ -157,6 +170,12 @@ class ReviewOut(BaseModel):
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
     content: str = Field(max_length=1000)
+
+
+class BookingRecover(BaseModel):
+    """Bron kodini unutgan mehmon: email + bronda yozilgan hujjat raqami bilan faol bronlarini topadi."""
+    email: EmailStr
+    doc_number: str = Field(min_length=5, max_length=20)
 
 
 class GuestNoteIn(BaseModel):

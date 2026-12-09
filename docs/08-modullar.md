@@ -113,7 +113,8 @@ Sayt server bilan JSON orqali, quyidagi manzillar bo'yicha gaplashadi (to'liq hu
 | GET | `/api/rooms/{id}/reviews` | Xona sharhlari |
 | POST | `/api/bookings` | Bron qilish |
 | GET | `/api/bookings` | Bronni email + kod bilan topish |
-| PATCH | `/api/bookings/{id}` | Bronni o'zgartirish |
+| PATCH | `/api/bookings/{id}` | Bronni o'zgartirish: xona, sanalar, mehmonlar; ism, email, telefon (aloqa ma'lumotlarini bron boshlangandan keyin ham tuzatsa bo'ladi) |
+| POST | `/api/bookings/recover` | Bron kodi yo'qolsa: email + hujjat raqami bilan faol bronlar |
 | POST | `/api/bookings/{id}/cancel` | Bronni bekor qilish |
 | POST | `/api/reviews` | Sharh qoldirish |
 | POST | `/api/ai/chat` | AI chat |
@@ -137,7 +138,7 @@ Sayt server bilan JSON orqali, quyidagi manzillar bo'yicha gaplashadi (to'liq hu
 | Sozlamalar | Backend manzili; Netlify va Render sozlamalari; kalitlar namunasi | `frontend/config.js`, `frontend/netlify.toml`, `backend/Procfile`, `backend/.env.example` |
 | Kutubxonalar ro'yxati | Python paketlari | `backend/requirements.txt`, `requirements-dev.txt` |
 | Qidiruv tizimlari uchun | Google'ga sahifalar ro'yxati | `frontend/robots.txt`, `frontend/sitemap.xml` |
-| Testlar | 104 ta backend testi; brauzerda 143 tekshiruv | `backend/tests/`, `frontend/tests/sayt_testi.js` |
+| Testlar | 108 ta backend testi; brauzerda 161 tekshiruv | `backend/tests/`, `frontend/tests/sayt_testi.js` |
 | Avtomatik tekshiruv | GitHub'ga har yuklashda testlar o'zi yuradi | `.github/workflows/test.yml` |
 | Hujjatlar | Talablar, loyihalash, test, tezlik, standartlar, fayllar xaritasi | `docs/`, `README.md`, `backend/BU_YERDA_NIMA.md` |
 

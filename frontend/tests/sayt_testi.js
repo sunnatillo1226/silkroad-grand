@@ -78,6 +78,9 @@ async function jarayonlar(browser, W, H) {
   // noto'g'ri hujjat
   await page.fill('#bronForma [name=guest_name]', "Sinov Mehmon");
   await page.fill('#bronForma [name=guest_email]', "sinov@example.com");
+  await page.click("#bronForma button[type=submit]");
+  ok(`${W}px bron: telefon majburiy`, /Telefon raqamini yozing/.test(await page.textContent("#bronXabar")));
+  await page.fill('#bronForma [name=guest_phone]', "+998 90 123 45 67");
   await page.fill('#bronForma [name=doc_number]', "12");
   await page.click("#bronForma button[type=submit]");
   ok(`${W}px bron: noto'g'ri pasport xabari`, /Pasport raqami/.test(await page.textContent("#bronXabar")));
@@ -104,11 +107,27 @@ async function jarayonlar(browser, W, H) {
   await page.click("#bronForma button");
   await page.waitForSelector(".bron");
   ok(`${W}px bronlarim: bron ko'rindi`, /Tasdiqlangan/.test(await page.textContent(".bron")));
+  await page.waitForSelector(".bron-qr:not([hidden]) .qr-tugmalar");
+  ok(`${W}px bronlarim: QR-kodni saqlash tugmalari (3 ta)`, (await page.locator(".qr-tugmalar button").count()) === 3);
+  const [png] = await Promise.all([page.waitForEvent("download"), page.click("[data-qr-png]")]);
+  ok(`${W}px bronlarim: QR-kod rasm qilib yuklandi`, png.suggestedFilename() === `bron-${kod}.png`, png.suggestedFilename());
+  const [ics] = await Promise.all([page.waitForEvent("download"), page.click("[data-qr-ics]")]);
+  ok(`${W}px bronlarim: kalendar fayli (.ics)`, ics.suggestedFilename() === `bron-${kod}.ics`);
+  ok(`${W}px bronlarim: shu qurilmada saqlangan bronlar ro'yxati`, (await page.textContent("#qurilmaRoyxat")).includes(kod));
+  // kod yo'qolsa: email + hujjat raqami bilan tiklash
+  await page.click("#kodUnutdim summary");
+  await page.fill("#tEmail", "sinov@example.com");
+  await page.fill("#tHujjat", "ab1234567");
+  await page.click("#tiklashForma button");
+  await page.waitForTimeout(1500);
+  ok(`${W}px bronlarim: kod email + hujjat bilan tiklandi`, (await page.textContent("#bronNatija")).includes(kod));
   await page.click("[data-ochish]");
   await page.fill(".ozgartirish [name=check_out]", "2027-04-14");
+  await page.fill(".ozgartirish [name=guest_phone]", "+998 93 555 66 77");
   await page.click(".ozgartirish button[type=submit]");
   await page.waitForTimeout(1500);
   ok(`${W}px bronlarim: o'zgartirildi (4 kecha narxi)`, /14-aprel/.test(await page.textContent(".bron")), (await page.textContent(".bron-malumot")).replace(/\s+/g, " "));
+  ok(`${W}px bronlarim: telefon tahrirlandi`, (await page.textContent(".bron-aloqa")).includes("+998 93 555 66 77"));
   await page.click("[data-bekor]");
   await page.waitForTimeout(1500);
   ok(`${W}px bronlarim: bekor qilindi`, /Bekor qilingan/.test(await page.textContent(".bron")));

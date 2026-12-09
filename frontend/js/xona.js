@@ -159,7 +159,7 @@ async function xonaOynasi(x) {
         <label>Ism familiya <input name="guest_name" required minlength="2" maxlength="100" autocomplete="name" placeholder="Ali Valiyev"></label>
         <label>Mehmonlar soni <input name="guests" type="number" min="1" max="${x.capacity}" value="${Math.min(joriySanalar.mehmon || 2, x.capacity)}" required></label>
         <label>Email <input name="guest_email" type="email" required autocomplete="email" placeholder="ali@mail.com"></label>
-        <label>Telefon (ixtiyoriy) <input name="guest_phone" type="tel" inputmode="tel" maxlength="30" autocomplete="tel" placeholder="+998 90 123 45 67"></label>
+        <label>Telefon <input name="guest_phone" type="tel" inputmode="tel" required maxlength="30" autocomplete="tel" placeholder="+998 90 123 45 67"></label>
         <fieldset>
           <legend>Shaxsni tasdiqlovchi hujjat</legend>
           <label>Hujjat turi
@@ -174,6 +174,7 @@ async function xonaOynasi(x) {
           <label class="toliq" id="guvohnomaQuti" hidden>Nikoh guvohnomasi raqami <input name="marriage_cert_number" minlength="3" maxlength="40" autocomplete="off"></label>
           <p class="izoh toliq">Hujjat raqami faqat ro'yxatdan o'tkazish uchun saqlanadi. Joylashishda asl hujjat ko'rsatiladi.</p>
         </fieldset>
+        <label class="belgi toliq"><input type="checkbox" name="eslab_qol" checked> Ism, email va telefonimni shu qurilmada eslab qol (keyingi bronda o'zi to'ladi; hujjat raqami saqlanmaydi)</label>
         <p class="xabar toliq" id="bandlikXabar" aria-live="polite" hidden></p>
         <div class="jami toliq"><span id="kechaMatn"></span><strong id="jamiMatn"></strong></div>
         <p class="izoh toliq">Check-in ${esc(h.check_in || "14:00")} dan, check-out ${esc(h.check_out || "12:00")} gacha. To'lov joylashishda. Kirishdan 24 soat oldin bepul bekor qilish mumkin.
@@ -311,7 +312,8 @@ function bronFormasiniUla(forma, x) {
   };
   const telefonXatosi = () => {
     const v = f.guest_phone.value.trim(), soni = v.replace(/\D/g, "").length;
-    return v === "" || (/^\+?[\d\s\-()]+$/.test(v) && soni >= 9 && soni <= 15 && new Set(v.replace(/\D/g, "")).size > 1) ? "" : TELEFON_XABAR;
+    if (v === "") return "Telefon raqamini yozing — resepshn siz bilan shu raqam orqali bog'lanadi";
+    return /^\+?[\d\s\-()]+$/.test(v) && soni >= 9 && soni <= 15 && new Set(v.replace(/\D/g, "")).size > 1 ? "" : TELEFON_XABAR;
   };
   const hisobla = () => {
     const n = kechalar(f.check_in.value, f.check_out.value);
@@ -343,6 +345,13 @@ function bronFormasiniUla(forma, x) {
         if (!tugma.hidden) tugma.disabled = qoldi === 0;
       } catch { /* tekshirib bo'lmasa — server bron paytida baribir tekshiradi */ }
     }, 250);
+  }
+  // Oldin shu qurilmada bron qilgan bo'lsa — ism, email, telefon o'zi to'ladi (o'zgartirish mumkin)
+  const eslangan = mehmonMalumoti();
+  if (eslangan) {
+    f.guest_name.value = eslangan.ism || "";
+    f.guest_email.value = eslangan.email || "";
+    f.guest_phone.value = eslangan.telefon || "";
   }
   sanalarniBogla(f.check_in, f.check_out);
   f.check_in.addEventListener("change", hisobla);
@@ -394,13 +403,15 @@ function bronFormasiniUla(forma, x) {
       }) });
       // Bron kodi va email "Bronlarim" sahifasida o'zi to'ldirilishi uchun brauzerda saqlanadi
       try { sessionStorage.setItem("oxirgiBron", JSON.stringify({ email: b.guest_email, kod: b.code })); } catch { /* e'tiborsiz */ }
+      bronniEslab(b);                                             // bron kodi yo'qolmasin: shu qurilmada saqlanadi
+      mehmonniEslab(f.eslab_qol.checked ? { ism: b.guest_name, email: b.guest_email, telefon: b.guest_phone } : null);
       xabar.className = "xabar yaxshi toliq";
       xabar.innerHTML = `<b>Bron tasdiqlandi!</b> Bron kodingiz: <b>${esc(b.code)}</b><br>
         ${esc(b.room_name)}, ${chiroyliSana(b.check_in)} — ${chiroyliSana(b.check_out)}, jami <b>$${b.total_price}</b>.<br>
-        Kodni saqlab qo'ying. <a href="bronlarim.html">Bronlarim sahifasida ko'rish</a>
+        Bron shu qurilmada saqlandi — <a href="bronlarim.html">Bronlarim</a> sahifasida kodni yozmasdan ochiladi.
         <div class="bron-qr" id="yangiBronQr" hidden></div>`;
       xabar.hidden = false;
-      qrniQoy($("yangiBronQr"), b.id, b.guest_email, b.code);
+      qrniQoy($("yangiBronQr"), b, b.guest_email);
       forma.querySelectorAll("input, select").forEach((el) => (el.disabled = true));
       tugma.hidden = true;
     } catch (err) {

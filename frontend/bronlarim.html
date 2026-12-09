@@ -47,19 +47,33 @@
     <div class="wrap">
       <nav class="yol" aria-label="Siz shu yerdasiz"><a href="index.html">Bosh sahifa</a><span aria-hidden="true">/</span><span>Bronlarim</span></nav>
       <h1>Mening bronlarim</h1>
-      <p class="sahifa-izoh">Bron qilgan email manzilingiz va bron kodini kiriting. Kod bron tasdiqlanganda beriladi, masalan SR-2026-00001.</p>
+      <p class="sahifa-izoh">Bron qilgan email manzilingiz va bron kodini kiriting (masalan SR-2026-00001). Shu qurilmada bron qilgan bo'lsangiz, u kodsiz ochiladi. Kod yo'qolsa — email va hujjat raqami bilan tiklang.</p>
     </div>
   </section>
   <div class="naqsh" aria-hidden="true"></div>
 
   
     <section class="wrap blok tor">
+      <div class="qurilma-bronlar oq-panel" id="qurilmaBronlari" hidden>
+        <h2>Shu qurilmada saqlangan bronlaringiz</h2>
+        <p class="izoh">Shu brauzerda qilgan yoki ochgan bronlaringiz — kodni yozmasdan bir bosishda oching.</p>
+        <ul id="qurilmaRoyxat"></ul>
+      </div>
       <form class="bron-qidiruv" id="bronForma">
         <label>Email <input type="email" id="bEmail" required autocomplete="email" placeholder="email@misol.com"></label>
         <label>Bron kodi <input type="text" id="bKod" required maxlength="20" autocomplete="off" placeholder="SR-2026-00001"
                pattern="[Ss][Rr]-[0-9]{4}-[0-9]{1,9}" title="Bron kodi, masalan SR-2026-00001"></label>
         <button class="btn" type="submit">Bronni ko'rsatish</button>
       </form>
+      <details class="kod-unutdim" id="kodUnutdim">
+        <summary>Bron kodini unutdingizmi yoki QR-kod yo'qoldimi?</summary>
+        <p class="izoh">Bron qilgan email va bronda yozgan hujjat raqamingizni kiriting — faol bronlaringiz kodi va QR-kodi bilan qayta ko'rinadi.</p>
+        <form class="bron-qidiruv" id="tiklashForma">
+          <label>Email <input type="email" id="tEmail" required autocomplete="email" placeholder="email@misol.com"></label>
+          <label>Hujjat raqami <input type="text" id="tHujjat" required minlength="5" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AB1234567"></label>
+          <button class="btn" type="submit">Bronlarimni topish</button>
+        </form>
+      </details>
       <div id="bronNatija" aria-live="polite"></div>
     </section>
 
