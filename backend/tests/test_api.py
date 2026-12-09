@@ -1026,4 +1026,10 @@ def test_clearly_not_english_has_no_false_alarm_on_short_english():
     assert not ai.clearly_not_english("Standart ikki kishilik xona costs 70$ per night.")
     assert ai.clearly_not_english("Salom! Afsuski, mehmonxonamizda uy hayvonlari qabul qilinmaydi.")
     assert ai.clearly_not_english("Домашние животные не допускаются.")
+    # jonli saytda kelgan o'zbekcha javob (inglizcha "Is breakfast included?" savoliga)
+    assert ai.clearly_not_english("Nonushta har kuni 07:00–10:30 da shved stoli shaklida narxga kiritilgan.")
+    assert ai.clearly_not_english("Ha, bepul Wi-Fi barcha xonalarda mavjud.")
+    assert not ai.clearly_not_english("We’re sorry, but we do not accept pets in Silk Road Grand Hotel.")
+    assert not ai.clearly_not_english("Check-in is from 14:00, check-out until 12:00. Early check-in is subject to availability.")
+    assert not ai.clearly_not_english("The Presidential Suite has two bedrooms and a jacuzzi; it costs 320$ per night.")
 

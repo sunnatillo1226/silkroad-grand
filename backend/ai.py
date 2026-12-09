@@ -200,17 +200,28 @@ def chat_answer(messages: List[Dict], rooms: list) -> Tuple[str, str, List[str]]
 # Rus tilida bo'lmagan kirill harflar: o'zbek kirill (ў, қ, ғ, ҳ) va ukrain (і, ї, є, ґ) yozuvi
 UZBEK_KIRILL = re.compile("[ўқғҳЎҚҒҲіїєґІЇЄҐ]")
 CYRILLIC = re.compile("[Ѐ-ӿ]")
-# Javob aniq o'zbekcha ekanini bildiruvchi so'zlar (inglizcha javobda deyarli uchramaydi)
+# Javob tilini aniqlash uchun so'zlar: o'zbekcha belgi so'zlar/qo'shimchalar va keng tarqalgan inglizcha so'zlar
 UZBEK_MARKERS = {"va", "uchun", "bilan", "emas", "bor", "yo'q", "mumkin", "kerak", "mehmonxona", "mehmonxonamizda", "kechasiga",
-                 "afsuski", "salom", "qabul", "qilinmaydi", "qilinadi", "sizga", "iltimos", "ham", "faqat", "bo'ladi", "mavjud"}
+                 "afsuski", "salom", "qabul", "qilinmaydi", "qilinadi", "sizga", "iltimos", "ham", "faqat", "bo'ladi", "mavjud",
+                 "har", "kuni", "nonushta", "xona", "xonalar", "ikki", "kishi", "narx", "narxi", "ha", "yo'q", "soat", "dan", "gacha"}
+UZBEK_SUFFIXES = ("ga", "da", "dan", "ning", "lar", "larda", "gan", "adi", "maydi", "ingiz", "imiz", "miz", "dir", "lik", "mi")
+ENGLISH_WORDS = {"the", "is", "are", "a", "an", "to", "of", "and", "in", "for", "with", "we", "you", "your", "our", "it", "not",
+                 "but", "can", "per", "from", "at", "be", "this", "that", "i", "i'm", "can't", "sorry", "please", "yes", "no",
+                 "have", "has", "will", "until", "by", "on", "or", "night", "room", "rooms", "costs", "cost", "included", "free",
+                 "breakfast", "hotel", "help", "do", "does", "there", "available", "welcome", "accept", "allowed"}
 
 
 def clearly_not_english(answer: str) -> bool:
-    """Javob aniq inglizcha EMAS: kirill harfi bor yoki kamida 2 ta o'zbekcha so'z bor. Qisqa inglizcha javob bunga tushmaydi."""
+    """
+    Javob aniq inglizcha EMAS: kirill harfi bor, yoki o'zbekcha so'z/qo'shimchalar inglizcha so'zlardan ko'p (kamida 2 ta).
+    Qisqa inglizcha javob ("I'm sorry, but I can't help with that.") bunga tushmaydi.
+    """
     if CYRILLIC.search(answer):
         return True
     words = re.findall(r"[a-z']+", normalize(answer))
-    return sum(w in UZBEK_MARKERS for w in words) >= 2
+    en = sum(w in ENGLISH_WORDS for w in words)
+    uz = sum(w in UZBEK_MARKERS or (len(w) > 4 and w not in ENGLISH_WORDS and w.endswith(UZBEK_SUFFIXES)) for w in words)
+    return uz >= 2 and uz > en
 
 # Modelning tayyor inglizcha rad iboralari ("I'm sorry, but I can't help with that.")
 ENGLISH_REFUSAL = re.compile(
