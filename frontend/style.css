@@ -192,7 +192,9 @@ input:user-invalid, textarea:user-invalid { border-color: var(--anor); }
 .ai-qidiruv label { flex-direction: row; align-items: center; gap: 8px; color: var(--kulrang); font-weight: 500; margin-bottom: 10px; }
 .ai-qidiruv label .i { color: var(--firuza); }
 .ai-qator { display: flex; gap: 10px; }
-.ai-qator input { flex: 1; }
+.ai-qator input, .ai-qator textarea { flex: 1; }
+/* AI qidiruv: bir qatordan boshlanadi, uzun matnda pastga kengayadi */
+textarea[data-bir-qator] { min-height: 46px; resize: none; overflow: hidden; line-height: 1.4; flex: 1 1 auto; }   /* telefonda (ustun) ham balandligi matnga moslashadi */
 .ai-qidiruv--ichki { margin: 0 0 22px; box-shadow: none; border: 1.5px solid var(--chiziq); }
 
 .bento { display: grid; grid-template-columns: 1.4fr 1fr 1fr; grid-template-rows: 230px 230px; gap: 14px; }

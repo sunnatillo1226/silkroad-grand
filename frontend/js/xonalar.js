@@ -12,7 +12,7 @@ sanalarniBogla($("fKirish"), $("fChiqish"), P("kirish") || ERTAGA, P("chiqish") 
 $("fMehmon").value = P("mehmon");
 $("fTur").value = P("tur");
 holat.kim = P("kim");
-if (P("ai")) $("aiMatn").value = P("ai");
+if (P("ai")) { $("aiMatn").value = P("ai"); $("aiMatn").dispatchEvent(new Event("input")); }   // maydon matnga moslashsin
 
 // 2) Natijani chizish (saralash bilan)
 function chiz() {

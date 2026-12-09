@@ -1063,6 +1063,8 @@ def test_home_page_static_cards_and_facts_match_database(client):
         r = rooms[int(rid_)]
         assert (name, int(cap), int(size), floors, int(price)) == (r["name"], r["capacity"], r["size_m2"], r["floors"], r["price_per_night"])
     h = client.get("/api/hotel").json()
+    park = next(d for d in h["distances"] if d["place"].startswith("Amir Temur"))
+    assert f"Amir Temur xiyobonigacha {round(park['km'] * 1000)} m" in html
     for fakt in (f"{h['stars']} yulduzli", f"{h['floors_above']} qavat va {h['floors_below']} yer osti qavat, {h['elevators']} ta lift",
                  f"{h['rooms_total']} ta xona, {h['room_types']} xil tur", f"{h['check_in']} dan, {h['check_out']} gacha", ", ".join(h["languages"])):
         assert fakt in html, fakt

@@ -34,6 +34,21 @@
   btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 })();
 
+/* ============ AI qidiruv maydoni: uzun matn ko'rinib tursin ============ */
+// <textarea data-bir-qator>: matn uzaygan sari maydon pastga kengayadi; Enter — formani yuboradi (yangi qator ochmaydi)
+document.querySelectorAll("textarea[data-bir-qator]").forEach((t) => {
+  const moslash = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; };
+  t.addEventListener("input", () => {
+    if (/\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, " ");
+    moslash();
+  });
+  t.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); t.form.requestSubmit(); }
+  });
+  if (t.value) moslash();
+  window.addEventListener("resize", moslash);
+});
+
 /* ============ 5) Pastki qism va umumiy ma'lumotlar ============ */
 // data-h="phone" kabi belgilangan joylarga /api/hotel dagi qiymat yoziladi (telefon, manzil, check-in vaqti...)
 function umumiyMalumot(h) {

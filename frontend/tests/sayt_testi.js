@@ -40,7 +40,7 @@ async function jarayonlar(browser, W, H) {
   // 1) Bosh sahifa qidiruvi -> Xonalar
   await page.goto(BASE + "index.html", { waitUntil: "networkidle" });
   ok(`${W}px bosh: 4 ta mashhur xona`, (await page.locator("#tanlangan .xona").count()) === 4);
-  ok(`${W}px bosh: faktlar chizildi`, (await page.locator("#faktlar dt").count()) === 6);
+  ok(`${W}px bosh: faktlar chizildi`, (await page.locator("#faktlar dt").count()) === 7);   // 7 ta fakt, "Joylashuv" bilan
   await page.selectOption("#mehmon", "3");
   await page.click("#qidiruv button[type=submit]");
   await page.waitForURL(/xonalar\.html\?/);

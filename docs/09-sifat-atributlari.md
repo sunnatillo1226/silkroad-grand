@@ -65,6 +65,9 @@ Foydalanuvchi uchun qulaymi, tushunarlimi?
     hammasida xatosiz. Telefon maydoni qavsli yozuvni (`+998 (90) 123-45-67`) qabul qiladi, `0000000000` ni rad etadi.
   - **9-dekabr:** Google "Kutib olish" sahifasi tavsifiga "Serverga ulanib bo'lmadi" xatosini yozib olgan edi
     (robot kirganda server uxlagan). Endi xato xabarlarida `data-nosnippet` bor — Google ularni tavsifga olmaydi.
+  - **9-dekabr:** bosh sahifadagi "Eng ko'p tanlagan xonalar" va "Mehmonxona haqida" bloklari HTML'da bo'sh edi (server javobini
+    kutardi) — endi 4 ta xona kartochkasi va 7 ta fakt (Amir Temur xiyobonigacha 270 m bilan) boshidanoq turadi; test ular bazadagi
+    ma'lumot bilan bir xilligini tekshiradi. AI qidiruv maydoni uzun matnda pastga kengayadi (telefonda matn kesilmaydi).
 
 ## 5. Security (xavfsizlik)
 Ma'lumotlar himoyalanganmi?
@@ -85,7 +88,7 @@ Ma'lumotlar himoyalanganmi?
 Kodni o'zgartirish, tuzatish osonmi?
 
 - Kod modullarga bo'lingan: `routerlar/` (API), `suhbat/` (chatbot), `services.py` (biznes qoidalar), frontendda `js/umumiy/` (4 modul). Batafsil: `08-modullar.md`.
-- **93 ta avtomatik test** (`backend/tests/`) va brauzerda 143 ta tekshiruv (`frontend/tests/sayt_testi.js`) — hammasi o'tadi (9-dekabr).
+- **94 ta avtomatik test** (`backend/tests/`) va brauzerda 143 ta tekshiruv (`frontend/tests/sayt_testi.js`) — hammasi o'tadi (9-dekabr).
 - GitHub'ga har yuborishda testlar avtomatik ishlaydi (`.github/workflows/test.yml`).
 
 ## 7. Portability (ko'chiriluvchanlik)

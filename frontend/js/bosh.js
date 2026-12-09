@@ -42,6 +42,10 @@ kartalarniUla($("tanlangan"), (id) => barchaXonalar.find((x) => x.id === id));
 mehmonxona().then((h) => {
   const faktlar = [
     ["Toifa", `${h.stars} yulduzli mehmonxona`],
+    ...(() => {
+      const xiyobon = (h.distances || []).find((d) => d.place.startsWith("Amir Temur"));
+      return xiyobon ? [["Joylashuv", `Amir Temur xiyobonigacha ${Math.round(xiyobon.km * 1000)} m (~3 daqiqa piyoda)`]] : [];
+    })(),
     ["Bino", `${h.floors_above} qavat va ${h.floors_below} yer osti qavat, ${h.elevators} ta lift`],
     ["Xonalar", `${h.rooms_total} ta xona, ${h.room_types} xil tur`],
     ["Kirish va chiqish", `${h.check_in} dan, ${h.check_out} gacha`],
