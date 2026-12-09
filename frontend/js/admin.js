@@ -2,8 +2,11 @@
    mehmonlar bazasi (aloqa tugmalari, xodim izohi, CSV), statistika va barcha bronlar. Har so'rovda "X-Admin-Key" sarlavhasi yuboriladi. Kalit — serverdagi ADMIN_KEY (Render -> Environment).
    QR-kod havolasi: admin.html#bron=SR-2026-00001 — kirgandan keyin shu bron o'zi ochiladi. */
 
+// Kalit odatda faqat shu oynada (sessionStorage) turadi. "Shu qurilmada eslab qolish" belgilansa —
+// localStorage'ga ham yoziladi: telefonda har QR-kodni skanerlaganda kalitni qayta yozish shart bo'lmaydi.
 let adminKaliti = "";
-try { adminKaliti = sessionStorage.getItem("adminKalit") || ""; } catch { /* e'tiborsiz */ }
+try { adminKaliti = sessionStorage.getItem("adminKalit") || localStorage.getItem("adminKalit") || ""; } catch { /* e'tiborsiz */ }
+const kalitniUnut = () => { try { sessionStorage.removeItem("adminKalit"); localStorage.removeItem("adminKalit"); } catch { /* e'tiborsiz */ } };
 
 async function adminSorov(yol, kalit = adminKaliti, method = "GET", tana = null) {
   const headers = { "X-Admin-Key": kalit };
@@ -58,20 +61,46 @@ function xalqaroRaqam(tel) {
   return "";
 }
 
+// Telefonda (sensorli ekran) qo'ng'iroq va SMS to'g'ridan-to'g'ri ochiladi. Kompyuterda odatda telefon yo'q —
+// shuning uchun u yerda tugma raqamni nusxalaydi va xodimga telefonidan terishni aytadi.
+const telefondami = () => window.matchMedia("(pointer: coarse)").matches;
+
 function aloqaTugmalari(m) {
   const raqam = xalqaroRaqam(m.phone);
   const mavzu = `Silk Road Grand Hotel${m.code ? " — bron " + m.code : ""}`;
-  const matn = `Assalomu alaykum, ${m.name}!\n\n`;
-  const t = (href, nom, tashqi = false) =>
-    `<a class="btn btn-oddiy btn-kichik" href="${esc(href)}"${tashqi ? ' target="_blank" rel="noopener"' : ""}>${nom}</a>`;
+  const salom = `Assalomu alaykum, ${m.name}! Silk Road Grand Hotel'dan bezovta qilyapmiz${m.code ? ` (bron ${m.code})` : ""}.`;
+  const t = (href, nom, { tashqi = false, turi = "", izoh = "" } = {}) =>
+    `<a class="btn btn-oddiy btn-kichik" href="${esc(href)}"${tashqi ? ' target="_blank" rel="noopener"' : ""}${turi ? ` data-aloqa="${turi}" data-raqam="${esc(raqam)}"` : ""}${izoh ? ` title="${esc(izoh)}"` : ""}>${nom}</a>`;
   return `<div class="aloqa-tugmalar">${[
-    raqam && t("tel:" + raqam, "📞 Qo'ng'iroq"),
-    raqam && t("sms:" + raqam, "💬 SMS"),
-    m.email && t(`mailto:${m.email}?subject=${encodeURIComponent(mavzu)}&body=${encodeURIComponent(matn)}`, "✉️ Email"),
-    raqam && t("https://wa.me/" + raqam.slice(1), "WhatsApp", true),
-    raqam && t("https://t.me/" + raqam, "Telegram", true),
+    raqam && t("tel:" + raqam, "📞 Qo'ng'iroq", { turi: "tel", izoh: "Telefonda — darhol qo'ng'iroq; kompyuterda — raqam nusxalanadi" }),
+    raqam && t("sms:" + raqam, "💬 SMS", { turi: "sms", izoh: "Telefonda — SMS oynasi ochiladi; kompyuterda — raqam nusxalanadi" }),
+    raqam && t(`https://wa.me/${raqam.slice(1)}?text=${encodeURIComponent(salom)}`, "WhatsApp", { tashqi: true, izoh: "WhatsApp (ilova yoki WhatsApp Web) — salom matni tayyor turadi" }),
+    raqam && t("https://t.me/" + raqam, "Telegram", { tashqi: true, izoh: "Mijoz Telegram sozlamasida raqami bo'yicha topishga ruxsat bergan bo'lsa ochiladi" }),
+    m.email && t(`mailto:${m.email}?subject=${encodeURIComponent(mavzu)}&body=${encodeURIComponent(salom + "\n\n")}`, "✉️ Email", { izoh: "Kompyuterdagi pochta dasturida ochiladi" }),
+    m.email && t(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(m.email)}&su=${encodeURIComponent(mavzu)}&body=${encodeURIComponent(salom + "\n\n")}`, "Gmail", { tashqi: true, izoh: "Brauzerda Gmail orqali xat yozish" }),
+    raqam && `<button class="btn btn-oddiy btn-kichik" type="button" data-nusxa="${esc(raqam)}">📋 Raqamni nusxalash</button>`,
   ].filter(Boolean).join("")}</div>`;
 }
+
+async function nusxala(matn) {
+  try { await navigator.clipboard.writeText(matn); return true; } catch { return false; }
+}
+
+// Qo'ng'iroq/SMS kompyuterda: raqamni nusxalab, xodimga aytamiz (telefonda havola o'zi ishlaydi)
+document.addEventListener("click", async (e) => {
+  const tel = e.target.closest("a[data-aloqa]");
+  const nusxa = e.target.closest("[data-nusxa]");
+  if (tel && !telefondami()) {
+    e.preventDefault();
+    const ok = await nusxala(tel.dataset.raqam);
+    xabarcha(ok ? `Raqam nusxalandi: ${tel.dataset.raqam}. Kompyuterda ${tel.dataset.aloqa === "tel" ? "qo'ng'iroq" : "SMS"} yo'q — telefoningizdan tering yoki WhatsApp/Telegram tugmasini bosing.`
+                : `Raqam: ${tel.dataset.raqam} — telefoningizdan tering.`);
+  }
+  if (nusxa) {
+    const ok = await nusxala(nusxa.dataset.nusxa);
+    xabarcha(ok ? `Raqam nusxalandi: ${nusxa.dataset.nusxa}` : `Raqam: ${nusxa.dataset.nusxa}`);
+  }
+});
 
 /* ============ Mehmonlar bazasi ============ */
 let mehmonlar = [];
@@ -216,7 +245,10 @@ const hashKod = () => (decodeURIComponent(location.hash).match(/bron=(SR-\d{4}-\
 async function panelniOch(kalit) {
   await yukla(kalit);
   adminKaliti = kalit;
-  try { sessionStorage.setItem("adminKalit", kalit); } catch { /* e'tiborsiz */ }
+  try {
+    sessionStorage.setItem("adminKalit", kalit);
+    if ($("kalitEslab").checked) localStorage.setItem("adminKalit", kalit);
+  } catch { /* e'tiborsiz */ }
   $("panel").hidden = false; $("kirishForma").hidden = true; $("kirishXato").hidden = true; $("qrEslatma").hidden = true;
   await Promise.all([bugungiRoyxat().catch(() => {}), mehmonlarniYukla("").catch((err) => {
     $("mehmonRoyxat").innerHTML = `<p class="xabar xato">${esc(err.message)}</p>`;
@@ -243,4 +275,12 @@ if (hashKod()) {
   $("qrEslatma").textContent = `QR-kod: ${hashKod().toUpperCase()}. Bronni ochish uchun admin kalitini kiriting.`;
   $("qrEslatma").hidden = false;
 }
-if (adminKaliti) panelniOch(adminKaliti).catch(() => { adminKaliti = ""; try { sessionStorage.removeItem("adminKalit"); } catch { /* e'tiborsiz */ } });
+$("chiqish").addEventListener("click", () => {
+  kalitniUnut(); adminKaliti = "";
+  location.href = location.pathname; // sahifani toza holatda qayta ochadi
+});
+$("kalitKorsat").addEventListener("change", (e) => { $("adminKalit").type = e.target.checked ? "text" : "password"; });
+$("kalitEslab").addEventListener("change", (e) => { if (!e.target.checked) { try { localStorage.removeItem("adminKalit"); } catch { /* e'tiborsiz */ } } });
+try { $("kalitEslab").checked = !!localStorage.getItem("adminKalit"); } catch { /* e'tiborsiz */ }
+
+if (adminKaliti) panelniOch(adminKaliti).catch(() => { adminKaliti = ""; kalitniUnut(); });

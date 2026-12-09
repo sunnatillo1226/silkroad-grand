@@ -29,7 +29,7 @@ Mehmonxona xonalarini onlayn bron qilish sayti. Sun'iy intellekt (Groq orqali oc
 
 **Google uchun (SEO):** har sahifada alohida sarlavha va tavsif, `canonical` havola, ijtimoiy tarmoqlar uchun ko'rinish (Open Graph, `img/ulashish.jpg`), `sitemap.xml`, `robots.txt`; admin, bronlarim va 404 sahifalari indekslanmaydi. Google Search Console tasdiqlash fayli: `frontend/google350fbbbc71c6b05c.html` (o'chirmang).
 
-**Admin uchun** (`admin.html`): resepshn (QR-kod bilan mehmonni qabul qilish), **mehmonlar bazasi** (har bir mehmonning aloqa ma'lumotlari va bronlar tarixi, qidiruv, xodim izohi, CSV yuklab olish), mehmon bilan bog'lanish tugmalari (qo'ng'iroq, SMS, email, WhatsApp, Telegram), bronlar soni, tushum, bugungi bandlik foizi, sharhlar kayfiyati, barcha bronlar ro'yxati.
+**Admin uchun** (`admin.html`): resepshn (QR-kod bilan mehmonni qabul qilish), **mehmonlar bazasi** (har bir mehmonning aloqa ma'lumotlari va bronlar tarixi, qidiruv, xodim izohi, CSV yuklab olish), mehmon bilan bog'lanish tugmalari (qo'ng'iroq va SMS — telefonda to'g'ridan-to'g'ri, kompyuterda raqam nusxalanadi; WhatsApp tayyor salom matni bilan; Telegram; email va Gmail; raqamni nusxalash), bronlar soni, tushum, bugungi bandlik foizi, sharhlar kayfiyati, barcha bronlar ro'yxati.
 
 **Sayt sahifalari** (har bo'lim alohida sahifa, hammasida bir xil menyu, pastki qism va AI chat):
 
@@ -166,7 +166,7 @@ Tezlik uchun: ko'p so'rov bittaga birlashtirilgan (N+1 muammosi yo'q — `servic
 ## 7. Himoya uchun: ustoz berishi mumkin bo'lgan savollar
 
 **Baza qaysi va nima uchun?**
-SQLAlchemy ORM orqali ishlaydi. Lokalda SQLite (oddiy fayl, o'rnatish shart emas), bulutda PostgreSQL (Neon). Kod o'zgarmaydi, faqat `DATABASE_URL` o'zgaradi (`database.py`). 3 ta jadval: `rooms`, `bookings`, `reviews`. `bookings` va `reviews` jadvali `room_id` orqali `rooms` bilan bog'langan (foreign key).
+SQLAlchemy ORM orqali ishlaydi. Lokalda SQLite (oddiy fayl, o'rnatish shart emas), bulutda PostgreSQL (Neon). Kod o'zgarmaydi, faqat `DATABASE_URL` o'zgaradi (`database.py`). 4 ta jadval: `rooms`, `bookings`, `reviews`, `guest_notes`. `bookings` va `reviews` jadvali `room_id` orqali `rooms` bilan bog'langan (foreign key); `guest_notes` — xodimning mehmon haqidagi izohi (email bo'yicha).
 
 **Backend qaysi qism?**
 `backend/` papkasi, FastAPI. `routerlar/` — so'rovlarni qabul qiladigan manzillar (mavzu bo'yicha bo'lingan), `main.py` ularni yig'adi. `services.py` — qoidalar (masalan, band-bo'shlik). `ai.py` — sun'iy intellekt. Shu bo'lishning sababi: har fayl bitta ishni qiladi, kodni topish va tushuntirish oson.

@@ -100,7 +100,7 @@ async function xonaOynasi(x) {
     <div class="oyna-galereya">
       <figure class="oyna-asosiy"><img id="oynaSurat" src="${esc(suratlar[0].src)}" alt="${esc(suratlar[0].caption)}" width="1200" height="750"><figcaption id="oynaSuratIzoh">${esc(suratlar[0].caption)}</figcaption></figure>
       ${suratlar.length > 1 ? `<div class="oyna-kichik" id="oynaKichik" role="group" aria-label="Xona suratlari">${suratlar.map((s, i) =>
-        `<button type="button" data-i="${i}" aria-pressed="${i === 0}" aria-label="${esc(s.caption)}"><img src="${esc(kichikSurat(s.src, 240))}" alt=""></button>`).join("")}</div>` : ""}
+        `<button type="button" data-i="${i}" aria-pressed="${i === 0}" aria-label="${esc(s.caption)}"><img src="${esc(kichikSurat(s.src, 240))}" alt="${esc(s.caption)}"></button>`).join("")}</div>` : ""}
     </div>` : ""}
     <div class="oyna-ichi">
       <div>

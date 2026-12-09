@@ -30,7 +30,7 @@ Dastur bitta katta fayl emas. U vazifasi bo'yicha ajratilgan qismlardan iborat:
 | `routerlar/yordamchi_ai.py` | AI chat va AI qidiruv | `ai`, `chatbot`, `services` |
 | `routerlar/admin.py` | Admin paneli: statistika, resepshn, mehmonlar bazasi va xodim izohlari | `himoya`, `models`, `schemas` |
 | `services.py` | Biznes qoidalar: xona bandligi (`peak_occupancy`), narx, xonalarni ball bilan saralash | `models` |
-| `models.py` | Baza jadvallari: `Room`, `Booking`, `Review` | `database` |
+| `models.py` | Baza jadvallari: `Room`, `Booking`, `Review`, `GuestNote` | `database` |
 | `schemas.py` | Kiruvchi/chiquvchi ma'lumotni tekshirish (Pydantic) | — |
 | `database.py` | Bazaga ulanish (lokal: SQLite, bulut: PostgreSQL/Neon) | — |
 | `ai.py` | Sun'iy intellekt: Groq (`gpt-oss-120b`, limitda `gpt-oss-20b`), matndan filtr ajratish, sharh kayfiyati | `chatbot` (zaxira), `hotel_info` |
@@ -134,7 +134,7 @@ Sayt server bilan JSON orqali, quyidagi manzillar bo'yicha gaplashadi (to'liq hu
 | Obyekt | Nima | Qayerda |
 |---|---|---|
 | Rasmlar | 63 ta surat: bino, lobbi, xonalar, hammom, balkon, restoran, zallar, hovli, xiyobon, avtoturargoh | `frontend/img/` (mualliflar: `img/MUALLIFLAR.md`) |
-| Baza | 3 jadval: `rooms`, `bookings`, `reviews` | Lokal: `backend/hotel.db` (SQLite); internetda: Neon (PostgreSQL) |
+| Baza | 4 jadval: `rooms`, `bookings`, `reviews`, `guest_notes` | Lokal: `backend/hotel.db` (SQLite); internetda: Neon (PostgreSQL) |
 | Sozlamalar | Backend manzili; Netlify va Render sozlamalari; kalitlar namunasi | `frontend/config.js`, `frontend/netlify.toml`, `backend/Procfile`, `backend/.env.example` |
 | Kutubxonalar ro'yxati | Python paketlari | `backend/requirements.txt`, `requirements-dev.txt` |
 | Qidiruv tizimlari uchun | Google'ga sahifalar ro'yxati | `frontend/robots.txt`, `frontend/sitemap.xml` |

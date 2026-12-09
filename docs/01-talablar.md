@@ -17,7 +17,7 @@ Mehmonlar mehmonxona xonalarini onlayn, tez va qulay bron qilishi uchun veb-tizi
 
 ## 1.3. Foydalanuvchilar (aktorlar)
 - **Mehmon** — xona qidiradi, bron qiladi, bekor qiladi, sharh yozadi, chatdan foydalanadi.
-- **Admin** — statistika va barcha bronlarni ko'radi.
+- **Admin (xodim)** — statistika va barcha bronlarni ko'radi, resepshnda mehmonni QR-kod bilan qabul qiladi, mehmonlar bazasi bilan ishlaydi.
 - **Tashqi tizim: Groq (AI xizmati)** — AI javoblarini beradi (`gpt-oss` modellari).
 
 ## 1.4. Funksional talablar
@@ -37,6 +37,11 @@ Mehmonlar mehmonxona xonalarini onlayn, tez va qulay bron qilishi uchun veb-tizi
 | FR-13 | Bron uchun shaxsni tasdiqlovchi hujjat (pasport / ID-karta / xalqaro pasport) turi va raqami majburiy; er-xotin sifatida joylashganlardan nikoh guvohnomasi raqami ham majburiy (kamida 2 mehmon). Hujjat raqami API da faqat niqoblangan (`••••567`) qaytadi |
 | FR-14 | Qavatlar toifalar bo'yicha ajratilgan (oilalar — 3-qavat, yakka mehmonlar — 4, juftliklar — 5–6, Twin — 7, Deluxe — 8, Suite — 9, moslashgan xonalar — 2); har xona turida kamida 3 ta surat; balkondan ko'rinish, kutib olish xizmati va xarita ko'rsatiladi |
 | FR-11 | AI xizmati ishlamasa, tizim to'xtamasdan zaxira rejimda ishlashda davom etadi |
+| FR-15 | Bronda telefon raqami majburiy; mehmon bron boshlangandan keyin ham (lekin mehmonxonaga kirgunga qadar) ism, email va telefonni tuzata oladi |
+| FR-16 | Bron kodi yo'qolsa, mehmon email va hujjat raqami orqali bronlarini qayta topadi (so'rovlar soni cheklangan) |
+| FR-17 | Bron QR-kodini rasm (PNG) qilib saqlash, kalendarga (.ics) qo'shish va ulashish mumkin; xohlasa bron shu qurilmada eslab qolinadi (hujjat raqami saqlanmaydi) |
+| FR-18 | Resepshn: QR-kod yoki bron kodi bilan bronni topish, mehmon keldi/ketdi deb belgilash |
+| FR-19 | Admin "Mehmonlar bazasi": bronlardan email bo'yicha yig'iladi, qidiruv, xodim izohi, CSV, mehmon bilan bog'lanish tugmalari (qo'ng'iroq, SMS, email, WhatsApp, Telegram) |
 
 ## 1.5. Nofunksional talablar
 | Kod | Turi | Talab | Qanday tekshiriladi |
@@ -54,6 +59,8 @@ Mehmonlar mehmonxona xonalarini onlayn, tez va qulay bron qilishi uchun veb-tizi
 
 ## 1.6. Cheklovlar va taxminlar
 - To'lov tizimi va email orqali tasdiqlash hozircha yo'q.
+- Hujjat raqamlari bazada saqlanadi (API faqat niqoblangan ko'rinishini qaytaradi). O'quv loyihasida faqat namunaviy raqamlar ishlatiladi; haqiqiy xizmatda shifrlash va saqlash muddati kerak bo'ladi.
+- Suratlar namunaviy (Pexels, Pixabay) — turli mehmonxonalardan olingan, buni saytning har sahifasi pastida yozilgan.
 - Admin himoyasi oddiy kalit asosida (keyingi versiyada JWT login).
 - Narxlar dollarda ko'rsatiladi (oddiylik uchun).
 - Bepul hostingda (Render) server uzoq vaqt ishlatilmasa uxlab qolishi mumkin; sayt bunda "Server uyg'onmoqda" xabarini ko'rsatadi.

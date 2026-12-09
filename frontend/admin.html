@@ -55,12 +55,15 @@
   
     <section class="wrap blok">
       <form class="bron-qidiruv tor" id="kirishForma">
-        <label>Admin kaliti <input type="password" id="adminKalit" required autocomplete="current-password"></label>
+        <label>Admin kaliti <input type="password" id="adminKalit" required autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+        <label class="belgi toliq"><input type="checkbox" id="kalitKorsat"> Kalitni ko'rsatish</label>
+        <label class="belgi toliq"><input type="checkbox" id="kalitEslab"> Shu qurilmada eslab qolish (faqat o'zingizning telefoningizda)</label>
         <button class="btn" type="submit">Kirish</button>
       </form>
       <p class="xabar xato" id="kirishXato" hidden></p>
       <p class="xabar yaxshi" id="qrEslatma" hidden></p>
       <div id="panel" hidden>
+        <p class="panel-chiqish"><button class="btn btn-oddiy btn-kichik" type="button" id="chiqish">Chiqish (kalitni shu qurilmadan o'chirish)</button></p>
         <section class="oq-panel" id="resepshn" aria-labelledby="resepshnSarlavha">
           <h2 id="resepshnSarlavha">Resepshn: mehmonni qabul qilish</h2>
           <p class="izoh">Mehmonning QR-kodini telefon kamerasi bilan skanerlang (havola shu sahifani bron bilan ochadi) yoki bron kodini yozing.</p>
