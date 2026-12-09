@@ -11,7 +11,7 @@
 ## 3.2. Natija
 | Test to'plami | Soni | O'tdi | O'tmadi |
 |---|---|---|---|
-| `pytest` (backend) | 74 | 74 | 0 |
+| `pytest` (backend) | 92 | 92 | 0 |
 | Sayt testi haqiqiy brauzerda (sayt_testi.js, 3 o'lcham) | 143 | 143 | 0 |
 
 Ishga tushirish:

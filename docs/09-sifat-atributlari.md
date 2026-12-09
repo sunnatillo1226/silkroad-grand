@@ -1,6 +1,7 @@
 # 09. Sifat atributlari (ISO/IEC 25010) bo'yicha tekshiruv
 
-Domla doskaga yozgan 8 ta sifat atributi bo'yicha loyiha tekshirildi (2026-yil 1-dekabr).
+Domla doskaga yozgan 8 ta sifat atributi bo'yicha loyiha tekshirildi: 1-tekshiruv 2026-yil 1-dekabr,
+2-tekshiruv 2026-yil 9-dekabr (jonli sayt, server va kod noldan qayta sinaldi).
 Har bir atribut uchun: loyihada qanday ta'minlangan, kod qayerda va tekshiruvda nima tuzatildi.
 
 | # | Atribut | Holat |
@@ -23,6 +24,10 @@ Tizim kerakli ishlarni to'g'ri bajaradimi?
 - **Bitta qoida — bitta joyda:** sana qoidalari `backend/umumiy.py` dagi `check_dates()` funksiyasida. Xona qidiruvi, AI qidiruv, yangi bron va bronni o'zgartirish — hammasi shu funksiyadan o'tadi:
   o'tgan sana, 30 kechadan ko'p, 1 yildan uzoq sana — rad etiladi.
 - **Tuzatildi:** avval qidiruv `guests=-3`, o'tgan sana va 40 kechani xatosiz qabul qilardi. Endi mehmonlar soni 1–10, narx chegarasi musbat.
+- Email va telefon server va formada bir xil tekshiriladi (`backend/schemas.py`, `clean_phone()`): `abc`, `ali@`, `ali@mail` kabi email
+  va harfli, juda qisqa yoki juda uzun telefon rad etiladi (9-dekabr jonli saytda sinaldi).
+- **Bo'sh xonalar soni serverdagi bazada hisoblanadi**, shuning uchun bron qilingan zahoti boshqa qurilmada ham yangilanadi.
+  Jonli sinov (Prezident lyuksi, 2 ta): 2 → 1 → 0 ("Bu sanalarda band", yangi bron 409 bilan rad) → bekor qilingach yana 2.
 
 ## 2. Performance efficiency (unumdorlik)
 Tizim tez ishlaydimi, resurslarni tejaydimi?
@@ -43,12 +48,19 @@ Boshqa tizimlar va qurilmalar bilan birga ishlay oladimi?
 ## 4. Usability (foydalanish qulayligi)
 Foydalanuvchi uchun qulaymi, tushunarlimi?
 
-- Hamma matn va xato xabarlari o'zbekcha; `lang="uz"`, barcha suratlarda `alt`, barcha maydonlarda yorliq bor.
+- Hamma matn va xato xabarlari o'zbekcha; `lang="uz"`, barcha maydonlarda yorliq bor.
 - Server uyg'onayotganda "Server uyg'onmoqda" belgisi chiqadi.
 - **Tuzatildi:**
   - AI moliyaviy savolga inglizcha ("I'm sorry, but I can't help with that.") rad javob berardi — endi savol tilidagi tayyor javob (`backend/ai.py`, `is_english_refusal()`).
   - Ruscha savolga AI o'zbekcha javob berardi — endi ruscha javob qaytadi.
   - Telefonda pastki menyu havolalari 16–19 px edi (barmoq bilan bosish qiyin) — endi kamida 24 px (`frontend/style.css`).
+  - **9-dekabr:** xona kartochkasi suratlarida `alt` bo'sh edi — endi xona nomi yoziladi (`frontend/js/xona.js`);
+    havola rangi kontrasti yetarli emas edi — `--firuza` rangi to'qroq qilindi (`frontend/style.css`).
+  - **9-dekabr:** ruscha savolga AI ukraincha javob berdi, inglizcha savolga o'zbekcha javob berdi — endi bunday javob
+    savol tilidagi tayyor javobga almashtiriladi (`backend/ai.py`, `UZBEK_KIRILL`, `clearly_not_english()`).
+  - **9-dekabr:** "Kreditim bor, qanday qaytaraman?" savoliga chat bron bekor qilish qoidasini aytardi — endi mavzudan tashqari
+    deb javob beradi (`backend/suhbat/mavzular.py`); "Uy hayvoni bilan kelsam bo'ladimi?" kechasi kelish deb tushunilardi —
+    endi hayvonlar qoidasi aytiladi (`backend/suhbat/javob.py`).
 
 ## 5. Security (xavfsizlik)
 Ma'lumotlar himoyalanganmi?
@@ -58,13 +70,18 @@ Ma'lumotlar himoyalanganmi?
 - Tezlik cheklovi: kodni tanlab topishga urinish 429 bilan to'xtatiladi.
 - Saytda HSTS, CSP, X-Frame-Options va boshqa sarlavhalar (`netlify.toml`).
 - **Tuzatildi:** API javoblariga ham xavfsizlik sarlavhalari qo'shildi (`backend/main.py`, `XAVFSIZLIK_SARLAVHALARI`).
+- **9-dekabr tuzatildi:**
+  - Admin kalitini 40 marta xato yuborsa ham bloklanmasdi. Endi daqiqada 10 ta xato urinishdan keyin admin 1 daqiqa
+    qulflanadi — 429 (`backend/himoya.py`, `ADMIN_FAIL_LIMIT`). Jonli saytda sinaldi: 10 ta 401, keyin 429.
+  - IP bo'yicha chegarani `X-Forwarded-For` sarlavhasini soxtalashtirib aylanib o'tish mumkin edi. Endi "Mening bronlarim"
+    so'rovlarining barcha IP uchun umumiy chegarasi ham bor — daqiqasiga 150 (`LOOKUP_GLOBAL_LIMIT`, `sozlamalar.py`).
 - Eslatma: brauzer konsolidagi bitta CSP xabari Netlify o'zi qo'shadigan "HUD" belgisidan chiqadi, bizning kodimizdan emas — CSP uni to'g'ri bloklayapti.
 
 ## 6. Maintainability (qo'llab-quvvatlash qulayligi)
 Kodni o'zgartirish, tuzatish osonmi?
 
 - Kod modullarga bo'lingan: `routerlar/` (API), `suhbat/` (chatbot), `services.py` (biznes qoidalar), frontendda `js/umumiy/` (4 modul). Batafsil: `08-modullar.md`.
-- **84 ta avtomatik test** (`backend/tests/`) va brauzerda 140 ta tekshiruv (`frontend/tests/sayt_testi.js`).
+- **92 ta avtomatik test** (`backend/tests/`) va brauzerda 143 ta tekshiruv (`frontend/tests/sayt_testi.js`) — hammasi o'tadi (9-dekabr).
 - GitHub'ga har yuborishda testlar avtomatik ishlaydi (`.github/workflows/test.yml`).
 
 ## 7. Portability (ko'chiriluvchanlik)
