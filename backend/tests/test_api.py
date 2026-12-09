@@ -1422,3 +1422,16 @@ def test_chat_fallback_facts_match_hotel_info():
     for naqsh in (r"\d\d:\d\d[–-]\d\d:\d\d", r"\d+ o'rin", r"\d+\$", r"\d+ yosh"):
         farq = {x for x in re.findall(naqsh, javoblar) if x != "100$"} - set(re.findall(naqsh, manba))   # 100$ — misol so'rov
         assert not farq, f"mavzular.py da hotel_info.py da yo'q qiymat: {farq}"
+
+
+def test_total_price_question_is_calculated_by_code_not_ai(client, monkeypatch):
+    """Jami narx savoliga javobni AI emas, kod hisoblaydi — AI yoqilgan bo'lsa ham (AI qo'shimcha karavotni unutishi mumkin)."""
+    import ai
+    monkeypatch.setattr(ai, "ai_chat", lambda *a, **k: "Jami 190 $ bo'ladi.")      # AI noto'g'ri javob bersa ham
+    assert "220$" in _chat(client, "Deluxe xonada 3 kishi bo'lsak 2 kechaga jami qancha?")
+    assert "220$" in _chat(client, "Deluxe uch kishi ikki kecha qancha?")
+    assert "285$" in _chat(client, "Сколько стоит делюкс на 3 ночи для двух человек?")
+    # boshqa savollarda AI javobi ishlatiladi, markdown belgilari olib tashlanadi
+    monkeypatch.setattr(ai, "ai_chat", lambda *a, **k: "Nonushta **07:00–10:30** da.")
+    r = client.post("/api/ai/chat", json={"messages": [{"role": "user", "content": "nonushta qachon?"}]}).json()
+    assert r["source"] == "ai" and "**" not in r["answer"]

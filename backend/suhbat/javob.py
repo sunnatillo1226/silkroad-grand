@@ -160,3 +160,20 @@ def _answer(question: str, history: List[dict], rooms: list, lang: str) -> Tuple
 def suggestions_for(question: str, history: Optional[List[dict]] = None, rooms: Optional[list] = None) -> List[str]:
     """AI javob bergan holda ham keyingi savol takliflarini berish uchun."""
     return reply(question, history, rooms or [])[1]
+
+
+def exact_total(question: str, history: List[dict], rooms: list) -> Optional[str]:
+    """Jami narx savoli ("Deluxe 3 kishi 2 kechaga jami qancha?") — javobni AI emas, KOD hisoblaydi (xato bo'lmasligi uchun).
+    Xona savolda yoki oldingi 2 ta xabarda aytilgan bo'lishi kerak. Mos kelmasa — None (AI javob beradi)."""
+    from suhbat.xonalar import total_price_answer
+    lang = session_lang(history or [], question)
+    if lang not in ("uz", "ru", "en"):
+        return None
+    q = normalize(question)
+    room = find_room(q, rooms)
+    if not room:
+        for m in reversed([m for m in (history or []) if m.get("role") == "user" and m.get("content") != question][-2:]):
+            room = find_room(normalize(m.get("content", "")), rooms)
+            if room:
+                break
+    return total_price_answer(room, q, lang) if room else None

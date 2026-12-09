@@ -186,6 +186,10 @@ def chat_answer(messages: List[Dict], rooms: list) -> Tuple[str, str, List[str]]
     # shaxsiy ma'lumot yozilgan bo'lsa AI'ga YUBORMAYMIZ (maxfiylik): ogohlantirish qaytariladi
     if chatbot.contains_personal_data(last_user):
         return fallback_text, "fallback", suggestions
+    # Jami narx savoli: hisobni AI emas, kod qiladi (AI qo'shimcha karavotni unutib, noto'g'ri summa aytishi mumkin)
+    exact = chatbot.exact_total(last_user, messages, rooms)
+    if exact:
+        return exact, "fallback", suggestions
     history = [{"role": m["role"], "content": m["content"]} for m in messages[-6:]]
     # Mavzu oxirgi ikki savoldan aniqlanadi ("fitnes zali qayerda?" → "u nechada ochiladi?")
     recent = " ".join(m["content"] for m in messages[-3:] if m["role"] == "user")
@@ -202,7 +206,7 @@ def chat_answer(messages: List[Dict], rooms: list) -> Tuple[str, str, List[str]]
         # Inglizcha savolga model o'zbekcha yoki ruscha javob bersa — tayyor inglizcha javob.
         return fallback_text, "fallback", suggestions
     if answer:
-        return answer, "ai", suggestions
+        return answer.replace("**", ""), "ai", suggestions             # sayt matnni oddiy ko'rsatadi: markdown belgilari kerak emas
     return fallback_text, "fallback", suggestions
 
 

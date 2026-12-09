@@ -11,7 +11,7 @@
 ## 3.2. Natija
 | Test to'plami | Soni | O'tdi | O'tmadi |
 |---|---|---|---|
-| `pytest` (backend) | 120 | 120 | 0 |
+| `pytest` (backend) | 121 | 121 | 0 |
 | Sayt testi haqiqiy brauzerda (sayt_testi.js, 3 o'lcham) | 175 | 175 | 0 |
 
 Ishga tushirish:
@@ -70,6 +70,7 @@ Ishga tushirish:
 | 23 | Bosh sahifada "Mehmonlar eng ko'p tanlagan xonalar" deyilgan, lekin xonalar baho bo'yicha saralanardi | Sarlavha funksiyaga mos emas edi | Sarlavha "eng yuqori baholagan" qilindi |
 | 24 | Bron qurilmada mehmondan so'ramasdan saqlanardi | Saqlash shartsiz edi | "Shu qurilmada eslab qolish" belgisi bilan (umumiy kompyuterda olib tashlash mumkin) |
 | 25 | Brauzer testi suratlar fayli butunligini tekshirmasdi | — | Har sahifadagi suratlar fayli tekshiriladi (175 tekshiruv) |
+| 26 | Jonli sinovda AI "Deluxe, 3 kishi, 2 kecha" savoliga qo'shimcha karavotni unutib 190$ dedi (to'g'risi 220$); javobda `**` belgilari chiqardi | Til modeli arifmetikada adashishi mumkin | Jami narx savolini kod hisoblaydi (`exact_total`), AI javobidan markdown belgilari olib tashlanadi; `test_total_price_question_is_calculated_by_code_not_ai` |
 
 ## 3.5. Qo'lda tekshiruv ro'yxati (himoya oldidan ko'rib chiqing)
 | Tekshiruv | Natija |

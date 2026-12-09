@@ -19,7 +19,7 @@ Kodni PyCharm'da oching. Faylni tez topish: `Ctrl+Shift+N` (fayl nomi), qatorga 
 | Saytda xonalar va filtr | `frontend/js/xonalar.js` | 38, 69 | `yukla()` API'dan xonalarni oladi; filtr formasi |
 | AI qidiruv (sayt tomoni) | `frontend/js/xonalar.js` | 106 | `aiQidir(matn)` — matnni `POST /api/ai/recommend` ga yuboradi |
 | AI qidiruv (server) | `backend/routerlar/yordamchi_ai.py` | 32 | `ai_recommend` — AI'dan filtr oladi, keyin xonalarni saralaydi |
-| AI matnni qanday tushunadi? | `backend/ai.py` | 289, 327 | `parse_request` — Groq modelidan JSON filtr so'raydi; `parse_request_fallback` — AI ishlamasa so'z va raqamlarni o'zi ajratadi |
+| AI matnni qanday tushunadi? | `backend/ai.py` | 293, 331 | `parse_request` — Groq modelidan JSON filtr so'raydi; `parse_request_fallback` — AI ishlamasa so'z va raqamlarni o'zi ajratadi |
 | Xonalar qanday saralanadi? | `backend/services.py` | 196 | `rank_rooms` — har xonaga ball: sig'im, narx, tur, kim uchunligi; so'ralgan qulaylik (jakuzi, balkon) bor xonalar birinchi |
 | Bron formasi (sayt) | `frontend/js/xona.js` | 309, 381 | `bronFormasiniUla` — forma va narx hisobi; 381 — "Bron qilish" bosilganda tekshirib, API'ga yuboradi |
 | Forma tekshiruvi (server) | `backend/schemas.py` | 105–146 | `BookingCreate`: telefon majburiy (121), hujjat raqami (126), er-xotin bo'lsa nikoh guvohnomasi va kamida 2 mehmon (136) |
@@ -37,7 +37,8 @@ Kodni PyCharm'da oching. Faylni tez topish: `Ctrl+Shift+N` (fayl nomi), qatorga 
 | Mehmonlar bazasi | `backend/routerlar/admin.py` | 143, 175, 188 | Bronlardan email bo'yicha yig'adi; izoh `guest_notes` jadvaliga yoziladi |
 | Sayt backend bilan qanday gaplashadi? | `frontend/js/umumiy/aloqa.js`, `frontend/config.js` | 13 | `api()` — barcha `fetch` so'rovlari shu yerdan; `config.js` — backend manzili |
 | AI chatga nima beriladi? | `backend/ai.py`, `backend/hotel_info.py` | 170; 464 | `build_system_prompt` — qoidalar + mehmonxona ma'lumoti (asosiy bo'limlar va savolga tegishli bo'limlar) + xonalar ro'yxati |
-| Sharh kayfiyati | `backend/ai.py` | 413 | AI ishlamasa `_sentiment_fallback`: ijobiy/salbiy so'zlar, inkor ("yaxshi emas", "tozalanmagan") |
+| Chatda jami narx kim hisoblaydi? | `backend/suhbat/xonalar.py`, `backend/suhbat/javob.py` | — | `total_price_answer`, `exact_total`: "Deluxe 3 kishi 2 kecha jami qancha?" savolini AI emas, kod hisoblaydi (qo'shimcha karavot bilan) |
+| Sharh kayfiyati | `backend/ai.py` | 417 | AI ishlamasa `_sentiment_fallback`: ijobiy/salbiy so'zlar, inkor ("yaxshi emas", "tozalanmagan") |
 
 ---
 
@@ -67,7 +68,7 @@ Kodni PyCharm'da oching. Faylni tez topish: `Ctrl+Shift+N` (fayl nomi), qatorga 
 
 Sayt "AI tushundi: ..." deb nimani tushunganini ko'rsatadi. Javobda `source: ai` — haqiqiy model (Groq, `gpt-oss-120b`) ishladi; `source: fallback` — zaxira algoritmi ishladi (AI uzilsa ham sayt to'xtamaydi).
 
-Ishlash tartibi: gap Groq modeliga yuboriladi → model JSON filtr qaytaradi (`ai.py` 289) → backend shu filtr bo'yicha bazadagi xonalarni ball bilan saralaydi (`services.py` 196). Model ishlamasa yoki limitga urilsa — `parse_request_fallback` (327).
+Ishlash tartibi: gap Groq modeliga yuboriladi → model JSON filtr qaytaradi (`ai.py` 293) → backend shu filtr bo'yicha bazadagi xonalarni ball bilan saralaydi (`services.py` 196). Model ishlamasa yoki limitga urilsa — `parse_request_fallback` (331).
 
 **Cheklov:** Groq'ning bepul tarifida har model daqiqasiga 8 000 token qabul qiladi. Shuning uchun juda tez ketma-ket savollarda ba'zi javoblarni zaxira rejim beradi — bu xato emas, tizim to'xtamasligi uchun ataylab qilingan.
 
@@ -91,7 +92,7 @@ Ishlash tartibi: gap Groq modeliga yuboriladi → model JSON filtr qaytaradi (`a
 | Bir xonani ikki kishi bir vaqtda bron qilsa-chi? | `create_booking` ichida qulf (`BOOKING_LOCK` + `with_for_update`), test: `test_parallel_bookings_never_exceed_room_quantity` |
 | Pasport raqami xavfsizmi? | API faqat niqoblangan ko'rinishini (`••••567`) qaytaradi. O'quv loyihasida faqat namunaviy raqamlar ishlatiladi; haqiqiy xizmatda shifrlash kerak |
 | Nikoh guvohnomasi qonun talabimi? | Yo'q — bu loyihada belgilangan namunaviy mehmonxona qoidasi |
-| Testlar bormi? | 120 ta backend testi (`pytest`), 175 ta brauzer tekshiruvi (Playwright), tezlik testi `backend/benchmark.py` |
+| Testlar bormi? | 121 ta backend testi (`pytest`), 175 ta brauzer tekshiruvi (Playwright), tezlik testi `backend/benchmark.py` |
 | Telefon raqami, email nega namunaviy? | Mehmonxona namunaviy (o'quv); har sahifa pastida yozilgan |
 | Nega domen `amor-grand-hotel`? | Netlify'dagi loyiha nomi; brend nomi — Silk Road Grand |
 | To'lov bormi? | Yo'q, ataylab qo'shilmagan (talablar 1.6-bo'lim): to'lov joylashish paytida olinadi |
