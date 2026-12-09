@@ -56,7 +56,7 @@ Xom javob hajmi yangi maydonlar (m², karavot turi, kimlar uchun) tufayli 34 →
 
 ## 4.5. Cheklovlar (halol aytiladi)
 - O'lchov **tarmoqsiz**, server ichida bajarildi. Haqiqiy foydalanuvchida internet tezligi, Render serverining joylashuvi va (bepul tarifda) serverning "uyg'onish" vaqti qo'shiladi. Shuning uchun bu raqamlar **server ishining tezligini** ko'rsatadi, mehmon ko'radigan to'liq vaqtni emas.
-- **AI javob vaqti** (Hugging Face) bu o'lchovga kirmagan: u tashqi xizmatga bog'liq, odatda soniyalar. Shu sababli kutish chegarasi va zaxira rejim qo'yilgan.
+- **AI javob vaqti** (Groq) bu o'lchovga kirmagan: u tashqi xizmatga bog'liq, odatda soniyalar. Shu sababli kutish chegarasi va zaxira rejim qo'yilgan.
 - Brauzerdagi to'liq yuklanish (Lighthouse) o'lchanmagan. Deploydan keyin Chrome'da F12 → Lighthouse orqali o'lchab, natijani shu hisobotga qo'shish tavsiya etiladi.
 - Mavjud bazalarga indekslar avtomatik qo'shilmaydi (faqat yangi jadvalga). Render'da yangi PostgreSQL ochilgani uchun bu muammo emas.
 

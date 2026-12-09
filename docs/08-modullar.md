@@ -138,7 +138,7 @@ Sayt server bilan JSON orqali, quyidagi manzillar bo'yicha gaplashadi (to'liq hu
 | Sozlamalar | Backend manzili; Netlify va Render sozlamalari; kalitlar namunasi | `frontend/config.js`, `frontend/netlify.toml`, `backend/Procfile`, `backend/.env.example` |
 | Kutubxonalar ro'yxati | Python paketlari | `backend/requirements.txt`, `requirements-dev.txt` |
 | Qidiruv tizimlari uchun | Google'ga sahifalar ro'yxati | `frontend/robots.txt`, `frontend/sitemap.xml` |
-| Testlar | 108 ta backend testi; brauzerda 161 tekshiruv | `backend/tests/`, `frontend/tests/sayt_testi.js` |
+| Testlar | 120 ta backend testi; brauzerda 175 tekshiruv | `backend/tests/`, `frontend/tests/sayt_testi.js` |
 | Avtomatik tekshiruv | GitHub'ga har yuklashda testlar o'zi yuradi | `.github/workflows/test.yml` |
 | Hujjatlar | Talablar, loyihalash, test, tezlik, standartlar, fayllar xaritasi | `docs/`, `README.md`, `backend/BU_YERDA_NIMA.md` |
 
@@ -162,7 +162,7 @@ flowchart LR
     R --> SC["schemas.py"]
     SV --> M["models.py"] --> D["database.py"]
     R --> AI["ai.py"]
-    AI --> CB["chatbot.py (interfeys)"] --> SU["suhbat/ (7 modul)"]
+    AI --> CB["chatbot.py (interfeys)"] --> SU["suhbat/ (8 modul)"]
   end
   HTML --> FE
   A -- "JSON (REST API)" --> R
@@ -179,4 +179,4 @@ flowchart LR
 - **Sinash oson:** har modul alohida testlanadi (`tests/test_api.py`).
 - **Kengaytirish oson:** yangi AI xizmati qo'shish uchun faqat `ai.py` dagi `chat_provider()` o'zgaradi.
 
-**23-noyabr 2026 dagi o'zgarishlar:** `chatbot.py` (812 qator) `suhbat/` paketidagi 7 modulga va interfeys fayliga bo'lindi; frontend'dagi `umumiy.js` (294 qator) 4 modulga bo'lindi. Bo'lishdan oldin va keyin dastur bir xil ishlashi testlar bilan tekshirildi: backend testlari, 20 ta savolga javoblarni solishtirish, brauzerda 137 ta tekshiruv.
+**23-noyabr 2026 dagi o'zgarishlar:** `chatbot.py` (812 qator) `suhbat/` paketidagi 7 modulga (keyin manzil uchun 8-modul `joylashuv.py` qo'shildi) va interfeys fayliga bo'lindi; frontend'dagi `umumiy.js` (294 qator) 4 modulga bo'lindi. Bo'lishdan oldin va keyin dastur bir xil ishlashi testlar bilan tekshirildi: backend testlari, 20 ta savolga javoblarni solishtirish, brauzerda 137 ta tekshiruv.

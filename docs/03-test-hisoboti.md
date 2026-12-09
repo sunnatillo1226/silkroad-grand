@@ -11,8 +11,8 @@
 ## 3.2. Natija
 | Test to'plami | Soni | O'tdi | O'tmadi |
 |---|---|---|---|
-| `pytest` (backend) | 108 | 108 | 0 |
-| Sayt testi haqiqiy brauzerda (sayt_testi.js, 3 o'lcham) | 161 | 161 | 0 |
+| `pytest` (backend) | 120 | 120 | 0 |
+| Sayt testi haqiqiy brauzerda (sayt_testi.js, 3 o'lcham) | 175 | 175 | 0 |
 
 Ishga tushirish:
 - Backend testlari: `cd backend && pip install -r requirements-dev.txt && pytest -v`
@@ -61,6 +61,15 @@ Ishga tushirish:
 | 14 | Kompyuterda xona oynasidagi asosiy surat butun oynani egallardi | Grid ustuni rasmning asl kengligiga (1200px) cho'zilardi | `minmax(0, 2fr)` va kichik rasmlar qatorni cho'zmaydigan qilindi |
 | 15 | Yashirin bo'lishi kerak bo'lgan AI natija qutisi bo'sh chiziq bo'lib ko'rinardi | CSS `display` qoidasi `hidden` atributini bekor qilardi | `[hidden] { display: none !important }` umumiy qoidasi |
 | 16 | Telefonda sana maydonlari qidiruv kartasidan chiqib ketar, chat tugmasi "Topish" tugmasini yopardi | Maydonlarning eng kichik kengligi, tugma joylashuvi | `min-width: 0`; telefonda chat tugmasi yumaloq belgi, bosh sahifada pastga tushganda chiqadi |
+| 17 | Deluxe'da 3-mehmon uchun qo'shimcha karavot (15$/kecha) Qoidalarda yozilgan, lekin narxga qo'shilmasdi | `calc_total` faqat kecha × narx hisoblardi | Narxga kiritilgan mehmonlar soni (`INCLUDED_GUESTS`) va qo'shimcha karavot hisobga olindi, sayt ham shunday ko'rsatadi; `test_extra_bed_is_added_to_deluxe_price` |
+| 18 | Kirish sanasi o'tib ketgan (mehmon kelmagan) bronni onlayn bekor qilish mumkin edi | Faqat "joylashgan" holati tekshirilardi | Kirish kuni o'tgan bron resepshn orqali hal qilinadi; `test_booking_after_check_in_date_cannot_be_cancelled_online` |
+| 19 | "   " (faqat bo'sh joy) ism yoki sharh qabul qilinardi; nikoh guvohnomasiga "abc" yozish mumkin edi | Uzunlik bo'sh joylar bilan sanalardi; guvohnoma formati tekshirilmasdi | Matnlar tozalanib tekshiriladi; guvohnoma: kamida 5 raqam; telefonda faqat bir juft qavs; `test_blank_name_and_review_are_rejected`, `test_marriage_certificate_and_phone_format` |
+| 20 | Tezlik chegarasini `X-Forwarded-For` sarlavhasini soxtalashtirib chetlab o'tish mumkin edi | IP sarlavhaning birinchi (foydalanuvchi yozadigan) qismidan olinardi | Render qo'shadigan oxirgi IP olinadi; AI, bron va sharh uchun umumiy chegara qo'shildi; `test_ai_limit_is_global_even_with_spoofed_ip` |
+| 21 | Jonli saytda ketma-ket savollarda AI tez-tez zaxira rejimga tushardi | AI'ga har savolda ~15 600 belgilik ma'lumot yuborilardi, bepul tarifning daqiqalik token chegarasi (8 000) tez tugardi | Asosiy ma'lumot + savolga tegishli bo'limlar yuboriladi (~40% qisqa); xato bergan model o'rniga keyingisi sinaladi; `test_ai_prompt_contains_only_relevant_sections` |
+| 22 | "Jakuzili xona" so'rovida jakuzili xona birinchi chiqmasdi; "tozalanmagan" sharhi neytral deb baholanardi | Qulaylik ball tizimida kam og'irlikka ega edi; "toza" so'zi "tozalanmagan" ichida topilardi | So'ralgan qulaylikli xonalar birinchi; o'zbekcha inkor qo'shimchasi (-ma-) va "yomon emas" tushuniladi; `test_requested_amenity_rooms_come_first`, `test_sentiment_fallback_understands_negation` |
+| 23 | Bosh sahifada "Mehmonlar eng ko'p tanlagan xonalar" deyilgan, lekin xonalar baho bo'yicha saralanardi | Sarlavha funksiyaga mos emas edi | Sarlavha "eng yuqori baholagan" qilindi |
+| 24 | Bron qurilmada mehmondan so'ramasdan saqlanardi | Saqlash shartsiz edi | "Shu qurilmada eslab qolish" belgisi bilan (umumiy kompyuterda olib tashlash mumkin) |
+| 25 | Brauzer testi suratlar fayli butunligini tekshirmasdi | — | Har sahifadagi suratlar fayli tekshiriladi (175 tekshiruv) |
 
 ## 3.5. Qo'lda tekshiruv ro'yxati (himoya oldidan ko'rib chiqing)
 | Tekshiruv | Natija |
@@ -69,10 +78,10 @@ Ishga tushirish:
 | Tab tugmasi bilan hamma tugmaga o'tish mumkin, fokus ramkasi ko'rinadi | ☐ |
 | Esc tugmasi chatni yopadi | ☐ |
 | Bepul server uyg'onayotganda "Server uyg'onmoqda" xabari chiqadi | ☐ |
-| HF tokeni qo'yilganda sayt pastida "AI faol" yozuvi chiqadi | ☐ |
+| Groq kaliti qo'yilganda `/api/health` da `ai_enabled: true` chiqadi | ☐ |
 
 ## 3.6. Hali sinalmagan narsalar (halol aytiladi)
 - Ko'rinish haqiqiy Chromium'da 3 o'lchamda (390, 820, 1440 px) skrinshot bilan ko'rib chiqildi: rasmlar yuklanadi, gorizontal aylanish yo'q. Safari/Firefox'da qo'lda sinalmagan, lekin CSS avtomatik moslik tekshiruvidan o'tkazildi (doiuse: Safari/iOS 15.4+, Firefox 102+, Samsung Internet 18+, Chrome/Edge 100+): jiddiy muammo yo'q; eski Android brauzerlari uchun `dvh` oldidan `vh` zaxira qiymati qo'shildi. Qolgan farqlar faqat bezak (iOS'da matn maydonini cho'zish, aylantirish chizig'i rangi).
-- Haqiqiy Hugging Face modeli (token kerak) — testlar zaxira rejimda o'tgan.
+- Avtomatik testlar haqiqiy AI'siz (zaxira rejimda) o'tadi — tashqi xizmatga bog'liq bo'lmasligi uchun. Haqiqiy Groq modeli jonli saytda qo'lda sinalgan.
 - Jonli saytda (Netlify + Render + Neon) qo'lda sinaldi: xonalar, bron, bekor qilish, chat; avtomatik test lokal nusxada ishlatiladi (jonli bazaga sinov bronlari yozilmasligi uchun).
 

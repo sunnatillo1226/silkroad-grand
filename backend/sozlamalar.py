@@ -33,5 +33,9 @@ RATE_LIMIT = int(os.getenv("RATE_LIMIT", "30"))     # daqiqasiga so'rovlar soni 
 RATE_WINDOW = 60                                    # soniya
 # Bron kodini taxmin qilishdan himoya: "Mening bronlarim" so'rovlarining UMUMIY (barcha IP) chegarasi, daqiqasiga.
 LOOKUP_GLOBAL_LIMIT = int(os.getenv("LOOKUP_GLOBAL_LIMIT", "150"))
+# Boshqa bo'limlarning umumiy (barcha IP birgalikda) chegarasi, daqiqasiga: spam va AI kvotasini sarflashdan himoya.
+AI_GLOBAL_LIMIT = int(os.getenv("AI_GLOBAL_LIMIT", "120"))
+BOOKING_GLOBAL_LIMIT = int(os.getenv("BOOKING_GLOBAL_LIMIT", "40"))
+REVIEW_GLOBAL_LIMIT = int(os.getenv("REVIEW_GLOBAL_LIMIT", "30"))
 # Admin kalitini taxmin qilishdan himoya: daqiqada shuncha xato urinishdan keyin admin qisqa vaqt qulflanadi.
 ADMIN_FAIL_LIMIT = int(os.getenv("ADMIN_FAIL_LIMIT", "10"))

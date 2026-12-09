@@ -3,8 +3,8 @@ himoya.py — himoya vositalari: admin kaliti tekshiruvi va tezlik cheklovi (rat
 
 Endpointlarda ishlatilishi:
   dependencies=[Depends(require_admin)]            — admin kaliti kerak
-  dependencies=[rate_limited("ai")]                — bir IP daqiqada RATE_LIMIT tadan ko'p so'rov yubora olmaydi
-  dependencies=[rate_limited("auth", "AUTH_LIMIT")] — kirish/ro'yxatdan o'tish uchun qattiqroq chegara
+  dependencies=[rate_limited("ai", global_limit_name="AI_GLOBAL_LIMIT")]
+      — bir IP daqiqada RATE_LIMIT tadan ko'p so'rov yubora olmaydi; hamma IP birgalikda — AI_GLOBAL_LIMIT tadan
 Chegaralar qiymati sozlamalar.py da.
 """
 import hmac
@@ -45,9 +45,11 @@ def require_admin(x_admin_key: str = Header(default="")):
 
 
 def client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for", "")        # Render/Netlify proksi orqasida haqiqiy IP shu yerda
+    """Mehmonning IP manzili. Render proksisi X-Forwarded-For ro'yxatining OXIRIGA o'zi ko'rgan haqiqiy IP'ni qo'shadi.
+    Ro'yxat boshini esa foydalanuvchining o'zi yozib yuborishi mumkin (soxta IP), shuning uchun oxirgisi olinadi."""
+    forwarded = request.headers.get("x-forwarded-for", "")
     if forwarded:
-        return forwarded.split(",")[0].strip()
+        return forwarded.split(",")[-1].strip()
     return request.client.host if request.client else "unknown"
 
 

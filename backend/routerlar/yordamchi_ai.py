@@ -17,7 +17,7 @@ from umumiy import all_rooms, check_dates
 router = APIRouter()
 
 
-@router.post("/api/ai/chat", dependencies=[rate_limited("ai")])
+@router.post("/api/ai/chat", dependencies=[rate_limited("ai", global_limit_name="AI_GLOBAL_LIMIT")])
 def ai_chat(data: schemas.ChatRequest, db: Session = Depends(get_db)):
     """Mehmonxona yordamchisi. Xonalar ma'lumotini bazadan olib, AI'ga beradi."""
     rooms = rooms_to_dicts(db, all_rooms(db).all())
@@ -29,7 +29,7 @@ def ai_chat(data: schemas.ChatRequest, db: Session = Depends(get_db)):
             "location": chatbot.location_card(last_user)}             # manzil savoli bo'lsa — xarita va yo'l ko'rsatish
 
 
-@router.post("/api/ai/recommend", dependencies=[rate_limited("ai")])
+@router.post("/api/ai/recommend", dependencies=[rate_limited("ai", global_limit_name="AI_GLOBAL_LIMIT")])
 def ai_recommend(data: schemas.RecommendRequest, db: Session = Depends(get_db)):
     """
     "2 kishi, balkonli, 100$ gacha" kabi erkin matnni tushunib, mos xonalarni topadi.

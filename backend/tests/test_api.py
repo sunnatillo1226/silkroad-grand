@@ -1303,3 +1303,122 @@ def test_ai_chat_explains_lost_booking_code(client):
         assert "hujjat raqami" in a and "Mening bronlarim" in a, q
     assert "email" in ask("я забыл код брони")
     assert "telefon majburiy" in ask("qanday bron qilaman")
+
+
+# ---------------- Mustaqil tekshiruvdan keyingi tuzatishlar ----------------
+def test_extra_bed_is_added_to_deluxe_price(client):
+    """Deluxe narxiga 2 kishi kiritilgan; 3-mehmon qo'shimcha karavotda — kechasiga +15$ (Qoidalar sahifasidagi shart)."""
+    dlx = next(r for r in client.get("/api/rooms").json() if r["code"] == "DLX")
+    assert dlx["included_guests"] == 2 and dlx["extra_bed_price"] == 15
+    ikki = book(client, "DLX", 40, 42, guests=2, email="karavot2@mail.com").json()
+    uch = book(client, "DLX", 40, 42, guests=3, email="karavot3@mail.com").json()
+    assert ikki["total_price"] == 2 * 95 and uch["total_price"] == 2 * (95 + 15)
+    # boshqa xonalarda qo'shimcha karavot narxi yo'q (har mehmonning o'z joyi bor)
+    fam = next(r for r in client.get("/api/rooms").json() if r["code"] == "FAM")
+    assert fam["extra_bed_price"] == 0
+    # mehmonlar soni o'zgarsa narx qayta hisoblanadi
+    r = client.patch(f"/api/bookings/{ikki['id']}", params=_own(ikki), json={"guests": 3})
+    assert r.status_code == 200 and r.json()["total_price"] == 2 * 110
+
+
+def test_booking_after_check_in_date_cannot_be_cancelled_online(client):
+    """Kirish sanasi o'tgan bronni (kelmagan mehmon) faqat resepshn hal qiladi — onlayn bekor qilinmaydi."""
+    from database import SessionLocal
+    from models import Booking
+    b = _yangi_bron(client, start=1, end=3, email="otgan@mail.com")
+    with SessionLocal() as db:
+        row = db.get(Booking, b["id"])
+        row.check_in, row.check_out = date.today() - timedelta(days=8), date.today() - timedelta(days=6)
+        db.commit()
+    r = client.post(f"/api/bookings/{b['id']}/cancel", params=_own(b))
+    assert r.status_code == 400 and "resepshn" in r.json()["detail"].lower()
+    # bugun kiradigan bronni esa bekor qilish mumkin
+    bugungi = _yangi_bron(client, start=0, end=1, email="bugun@mail.com")
+    assert client.post(f"/api/bookings/{bugungi['id']}/cancel", params=_own(bugungi)).status_code == 200
+
+
+def test_blank_name_and_review_are_rejected(client):
+    """Faqat bo'sh joydan iborat ism, muallif yoki sharh qabul qilinmaydi."""
+    assert book(client, "SGL", guests=1, guest_name="   ").status_code == 422
+    room = rid(client, "SGL")
+    assert client.post("/api/reviews", json={"room_id": room, "author": "  ", "rating": 5, "comment": "Zo'r xona"}).status_code == 422
+    assert client.post("/api/reviews", json={"room_id": room, "author": "Vali", "rating": 5, "comment": "    "}).status_code == 422
+
+
+def test_marriage_certificate_and_phone_format(client):
+    """Nikoh guvohnomasi: seriya + kamida 5 raqam; telefon: faqat bir juft qavs."""
+    assert book(client, "DBL", 44, 45, is_couple=True, marriage_cert_number="abc").status_code == 422
+    assert book(client, "DBL", 44, 45, is_couple=True, marriage_cert_number="I-TN 1234567",
+                email="juft@mail.com").status_code == 200
+    assert book(client, "SGL", 44, 45, guests=1, guest_phone="+998 (((((90)))))) 1234567").status_code == 422
+    assert book(client, "SGL", 44, 45, guests=1, guest_phone="+998 (90) 123-45-67", email="qavs@mail.com").status_code == 200
+
+
+def test_reviews_of_missing_room_and_far_calendar(client):
+    assert client.get("/api/rooms/9999/reviews").status_code == 404
+    room = rid(client, "DBL")
+    assert client.get(f"/api/rooms/{room}/calendar", params={"start": d(400)}).status_code == 400
+    assert client.get(f"/api/rooms/{room}/calendar", params={"start": d(30)}).status_code == 200
+
+
+def test_client_ip_ignores_spoofed_start_of_forwarded_header():
+    """Render proksisi haqiqiy IP'ni X-Forwarded-For OXIRIGA qo'shadi; boshidagi soxta IP hisobga olinmaydi."""
+    from himoya import client_ip
+
+    class So:
+        def __init__(self, h):
+            self.headers, self.client = h, None
+    assert client_ip(So({"x-forwarded-for": "1.2.3.4, 203.0.113.9"})) == "203.0.113.9"
+    assert client_ip(So({"x-forwarded-for": "203.0.113.9"})) == "203.0.113.9"
+
+
+def test_ai_limit_is_global_even_with_spoofed_ip(client, monkeypatch):
+    import sozlamalar
+    monkeypatch.setattr(sozlamalar, "AI_GLOBAL_LIMIT", 3)
+    codes = [client.post("/api/ai/recommend", json={"text": "2 kishi"}, headers={"X-Forwarded-For": f"198.51.100.{i}"}).status_code
+             for i in range(5)]
+    assert codes[:3] == [200] * 3 and codes[3:] == [429, 429], codes
+
+
+def test_requested_amenity_rooms_come_first(client):
+    """"Er-xotinmiz, jakuzili xona" — jakuzi faqat Prezident lyuksida: u birinchi chiqadi."""
+    r = client.post("/api/ai/recommend", json={"text": "er-xotinmiz, jakuzili xona kerak"}).json()
+    assert "jakuzi" in r["filters"]["amenities"]
+    assert "jakuzi" in r["rooms"][0]["amenities"]
+
+
+def test_sentiment_fallback_understands_negation():
+    from ai import _sentiment_fallback
+    assert _sentiment_fallback("Xona umuman tozalanmagan edi, kir choyshab", 2)[0] == "negative"
+    assert _sentiment_fallback("Ajoyib emas, lekin yomon ham emas", 3)[0] == "neutral"
+    assert _sentiment_fallback("Juda toza va qulay, rahmat!", 5)[0] == "positive"
+
+
+def test_ai_prompt_contains_only_relevant_sections():
+    """AI'ga asosiy ma'lumot har doim, batafsil bo'lim (fitnes, hujjatlar...) faqat shu mavzudagi savolda beriladi."""
+    import hotel_info
+    full, short = hotel_info.hotel_text(84), hotel_info.hotel_text(84, "narxi qancha?")
+    assert len(short) < len(full) * 0.6
+    assert "Check-in" in short and "Bekor qilish jadvali" in short
+    assert "Ayollar fitnes zali" not in short and "Ayollar fitnes zali" in hotel_info.hotel_text(84, "fitnes zali bormi?")
+    assert "Hujjatlar:" in hotel_info.hotel_text(84, "pasport kerakmi?")
+
+
+def test_chat_fallback_answers_total_price_and_room_count(client):
+    assert "220$" in _chat(client, "Deluxe 3 kishi 2 kechaga jami qancha?")
+    assert "2 ta" in _chat(client, "Prezident lyuksidan nechta bor?")
+    assert "15$" in _chat(client, "qo'shimcha karavot narxi qancha?")
+
+
+def test_chat_fallback_facts_match_hotel_info():
+    """Zaxira chat javoblaridagi vaqt, o'rin soni, narx va yosh hotel_info.py dagi bilan bir xil bo'lishi kerak
+    (biri o'zgartirilib, ikkinchisi unutilsa — shu test xato beradi)."""
+    import os
+    import re
+    import hotel_info
+    manba = hotel_info.hotel_text(84)
+    javoblar = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "suhbat", "mavzular.py"),
+                    encoding="utf-8").read()
+    for naqsh in (r"\d\d:\d\d[–-]\d\d:\d\d", r"\d+ o'rin", r"\d+\$", r"\d+ yosh"):
+        farq = {x for x in re.findall(naqsh, javoblar) if x != "100$"} - set(re.findall(naqsh, manba))   # 100$ — misol so'rov
+        assert not farq, f"mavzular.py da hotel_info.py da yo'q qiymat: {farq}"

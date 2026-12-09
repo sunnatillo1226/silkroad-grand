@@ -9,7 +9,7 @@ from suhbat.matn import detect_lang, normalize
 
 # ---------------------------------------------------------------------------
 # Ko'p tillilik.
-# To'liq tarjima qilingan javoblar faqat o'zbek/rus/ingliz tillarida (zaxira rejim). AI yoqilgan bo'lsa (HF_TOKEN),
+# To'liq tarjima qilingan javoblar faqat o'zbek/rus/ingliz tillarida (zaxira rejim). AI yoqilgan bo'lsa (GROQ_API_KEY),
 # AI istalgan tilda javob beradi (ai.py SYSTEM_RULES). AI yo'q paytda boshqa tillar uchun: shu tilda qisqa izoh
 # ("hozir to'liq javob bera olmayman") + javobning rus/ingliz variantini beramiz.
 # ---------------------------------------------------------------------------

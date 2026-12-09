@@ -1,5 +1,5 @@
 """
-models.py — baza jadvallari (3 ta jadval).
+models.py — baza jadvallari (4 ta jadval: rooms, bookings, guest_notes, reviews).
 
 Room    — xona turlari (8 ta tur, jami 84 xona)
 Booking — bronlar (Room bilan bog'langan; mehmon hisob ochmaydi — email + bron kodi bilan ishlaydi)

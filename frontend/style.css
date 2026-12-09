@@ -113,7 +113,7 @@ textarea { min-height: 96px; resize: vertical; }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--firuza); box-shadow: 0 0 0 3px var(--firuza-och); }
 input:user-invalid, textarea:user-invalid { border-color: var(--anor); }
 .belgi { flex-direction: row; align-items: center; gap: 10px; font-weight: 500; }
-.belgi input { width: 20px; min-height: 20px; height: 20px; accent-color: var(--firuza); }
+.belgi input { flex: none; width: 20px; min-height: 20px; height: 20px; accent-color: var(--firuza); }
 
 .chiplar { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
@@ -589,6 +589,7 @@ textarea[data-bir-qator] { min-height: 46px; resize: none; overflow: hidden; lin
 .stat b { display: block; font: 400 2rem/1.1 var(--sarlavha-shrift); color: var(--lojuvard); }
 .stat span { color: var(--kulrang); font-size: .9rem; }
 .ikki-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.qurilma-rozilik { margin: 0 0 18px; }
 .panel-chiqish { display: flex; justify-content: flex-end; margin: 0 0 10px; }
 .oq-panel { background: var(--oq); border: 1px solid var(--chiziq); border-radius: var(--r-orta); padding: 20px; margin-bottom: 14px; }
 .oq-panel h2 { font-size: 1.3rem; }

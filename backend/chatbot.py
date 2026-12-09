@@ -1,7 +1,7 @@
 """
 chatbot.py — suhbat modulining INTERFEYSI.
 
-Nega kerak? Hugging Face tokeni yo'q yoki internet uzilgan bo'lsa ham mehmon "yordamchi"dan foydali javob olishi kerak.
+Nega kerak? AI kaliti yo'q, AI limitga urilgan yoki internet uzilgan bo'lsa ham mehmon "yordamchi"dan foydali javob olishi kerak.
 Suhbat mexanizmining o'zi suhbat/ papkasida (7 ta kichik modul). Boshqa fayllar (ai.py, routerlar/yordamchi_ai.py,
 testlar) faqat SHU fayl orqali murojaat qiladi — ichki tuzilish o'zgarsa ham, ular o'zgarmaydi.
 

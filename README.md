@@ -35,7 +35,7 @@ Mehmonxona xonalarini onlayn bron qilish sayti. Sun'iy intellekt (Groq orqali oc
 
 | Sahifa | Nima bor |
 |---|---|
-| `index.html` — Bosh sahifa | Qidiruv (sana, mehmonlar), AI qidiruv, mehmonlar eng ko'p tanlagan xonalar, bo'limlarga havolalar, qisqa ma'lumot |
+| `index.html` — Bosh sahifa | Qidiruv (sana, mehmonlar), AI qidiruv, mehmonlar eng yuqori baholagan xonalar, bo'limlarga havolalar, qisqa ma'lumot |
 | `xonalar.html` — Xonalar | Filtrlar, "Kimlar uchun?", AI qidiruv, saralash, xona oynasi (suratlar, ma'lumot, **bron qilish**, sharhlar) |
 | `bino.html` — Bino | Qavatlar kesimi (bosiladi), har qavatda nima borligi, kirish va favvora, balkondan ko'rinish |
 | `kutib-olish.html` — Kutib olish | 5 bosqich (suratlar bilan), valet xizmati, xodimlar va forma |
@@ -64,12 +64,12 @@ silkroad-grand/
 │   ├── main.py              ← kirish nuqtasi (kichik): ilovani yig'adi, routerlarni ulaydi
 │   ├── routerlar/           ← API manzillar: mehmonxona (xonalar, bron, sharh), yordamchi_ai, admin
 │   ├── BU_YERDA_NIMA.md     ← backend xaritasi: "nimani qayerda o'zgartiraman?"
-│   ├── models.py            ← baza jadvallari (Room, Booking, Review)
+│   ├── models.py            ← baza jadvallari (Room, Booking, Review, GuestNote)
 │   ├── schemas.py           ← kiruvchi/chiquvchi ma'lumot shakli va tekshiruvi (Pydantic)
 │   ├── services.py          ← qoidalar: band-bo'shligini tekshirish, narx hisoblash, xonalarni baholash
 │   ├── ai.py                ← AI: Groq (yoki Hugging Face) chat, matndan filtr ajratish, sharh kayfiyati (+ zaxira rejim)
 │   ├── chatbot.py           ← suhbat modulining INTERFEYSI (boshqa fayllar faqat shu orqali murojaat qiladi)
-│   ├── suhbat/              ← suhbat mexanizmi, 7 modul: matn, tillar, xonalar, mavzular, tahlil, rasmlar, javob
+│   ├── suhbat/              ← suhbat mexanizmi, 8 modul: matn, tillar, xonalar, mavzular, tahlil, rasmlar, joylashuv, javob
 │   ├── hotel_info.py        ← mehmonxona profili: bino, joylashuv, qulayliklar, hujjatlar (sayt va AI shundan oladi)
 │   ├── seed.py              ← 8 xona turi (jami 84 xona) va 6 ta sharh
 │   ├── sozlamalar.py        ← barcha sozlamalar bir joyda (.env dan)
@@ -77,7 +77,7 @@ silkroad-grand/
 │   ├── baza_tayyorlash.py   ← server yonganda: jadvallarni yaratish, boshlang'ich ma'lumot
 │   ├── database.py          ← bazaga ulanish
 │   ├── umumiy.py            ← bron kodi, bronni email + kod bilan topish
-│   ├── tests/               ← avtomatik testlar (pytest, 108 ta)
+│   ├── tests/               ← avtomatik testlar (pytest, 120 ta)
 │   ├── benchmark.py         ← tezlikni o'lchash skripti
 │   ├── requirements.txt, requirements-dev.txt, Procfile, .env.example
 └── frontend/                ← sayt qismi
@@ -91,12 +91,12 @@ silkroad-grand/
     ├── img/                 ← suratlar mavzu bo'yicha papkalarda: bino, lobbi, xonalar, hammom, restoran...
     ├── config.js            ← backend manzili (deploydan keyin o'zgartiriladi)
     ├── robots.txt, sitemap.xml
-    ├── tests/sayt_testi.js  ← sayt testi haqiqiy brauzerda (3 o'lcham, 161 tekshiruv)
+    ├── tests/sayt_testi.js  ← sayt testi haqiqiy brauzerda (3 o'lcham, 175 tekshiruv)
     └── netlify.toml         ← Netlify sozlamasi (kesh va xavfsizlik sarlavhalari)
 ```
 
 **`docs/`** papkasi — "Dasturiy injiniringga kirish" fani uchun hujjatlar:
-`01-talablar.md` (SRS, jarayon modeli, xavflar) · `02-loyihalash.md` (arxitektura, use-case, ER, ketma-ketlik) · `03-test-hisoboti.md` · `04-samaradorlik-hisoboti.md` · `05-mehmonxona-standartlari.md` (xona turlari, standartlar, hujjatlar) · `06-fayllar-xaritasi.md` · `07-kengaytirish-qollanma.md` · `08-modullar.md` (modul fayllari, interfeys, qo'shimcha obyektlar) · `09-sifat-atributlari.md` (ISO 25010: 8 ta sifat atributi bo'yicha tekshiruv)
+`01-talablar.md` (SRS, jarayon modeli, xavflar) · `02-loyihalash.md` (arxitektura, use-case, ER, ketma-ketlik) · `03-test-hisoboti.md` · `04-samaradorlik-hisoboti.md` · `05-mehmonxona-standartlari.md` (xona turlari, standartlar, hujjatlar) · `06-fayllar-xaritasi.md` · `07-kengaytirish-qollanma.md` · `08-modullar.md` (modul fayllari, interfeys, qo'shimcha obyektlar) · `09-sifat-atributlari.md` (ISO 25010: 8 ta sifat atributi bo'yicha tekshiruv) · `10-himoya-kod-xaritasi.md` (kod xaritasi: qaysi funksiya qaysi fayl va qatorda, ma'lumot qayerda saqlanadi)
 
 ## 4. Lokal kompyuterda ishga tushirish
 
@@ -132,7 +132,7 @@ Kalit bo'lmasa yoki bepul limit tugasa ham sayt to'liq ishlaydi: AI o'rniga oddi
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-pytest -v              # 108 ta avtomatik test
+pytest -v              # 120 ta avtomatik test
 python benchmark.py    # tezlik o'lchovi (150 xona, 3000 bron)
 ```
 Sayt testi haqiqiy brauzerda (backend va sayt lokal ishlab turganda):
@@ -210,6 +210,6 @@ To'lov tizimi, email orqali tasdiqlash (email haqiqiyligi tekshirilmaydi), parol
 ## 8. Ish rejasi (4 bosqich)
 
 1. **Poydevor:** baza, API, qoidalar. *(bajarilgan)*
-2. **Sayt va AI:** frontend, admin panel, AI ulash, lokal sinov. *(bajarilgan; haqiqiy HF tokeni bilan sinash qoldi)*
+2. **Sayt va AI:** frontend, admin panel, AI ulash, lokal sinov. *(bajarilgan; jonli saytda Groq AI bilan sinalgan)*
 3. **Tezlik, qulaylik, testlar, hujjatlar** *(bajarilgan)*
 4. **Deploy:** GitHub, Render (backend), Neon (PostgreSQL), Netlify, jonli sinov. Keyin sayqal: kuchliroq admin login, savol-javob mashqi.

@@ -102,7 +102,9 @@ def ai_chat(messages: List[Dict], max_tokens: int = 400, temperature: float = 0.
             return text or None
         except (requests.RequestException, KeyError, IndexError, ValueError) as e:  # tarmoq, kalit, kutilmagan javob
             print(f"[AI] {provider['name']} {model} xatosi: {e}")
-            return None
+            if time.time() < _chat_paused_until:
+                return None                                 # kredit tugagan — boshqa modelni ham sinamaymiz
+            continue                                        # bu model ishlamadi — keyingisini sinaymiz
     return None                                             # hamma model limitda — zaxira rejim
 
 
@@ -138,7 +140,9 @@ def rooms_to_text(rooms: list) -> str:
             f"- {r['name']} ({r['room_type']}): {r['price_per_night']}$ / kecha, "
             f"{r['capacity']} kishigacha, {r.get('size_m2', '?')} m², {r.get('bed_type', '')}, "
             f"jami {r.get('quantity', 1)} ta, kimlar uchun: {', '.join(r.get('suited_for', []))}, "
-            f"qulayliklar: {', '.join(r['amenities'])}"
+            + (f"narxga {r['included_guests']} kishi kiritilgan, qo'shimcha karavot {r['extra_bed_price']}$/kecha, "
+               if r.get("extra_bed_price") else "")
+            + f"qulayliklar: {', '.join(r['amenities'])}"
         )
     return "\n".join(lines)
 
@@ -163,11 +167,13 @@ QOIDALAR
 - Markdown sarlavha va ** belgilarini ishlatma, oddiy matn yoz."""
 
 
-def build_system_prompt(rooms: list) -> str:
+def build_system_prompt(rooms: list, question: str = None) -> str:
+    """AI'ga beriladigan ko'rsatma. question berilsa — faqat asosiy ma'lumot va savolga tegishli batafsil bo'limlar
+    (matn qisqa bo'lsa, bepul tarifning daqiqalik token chegarasiga kechroq yetiladi va AI ko'proq savolga javob beradi)."""
     rooms_total = sum(r.get("quantity", 1) for r in rooms)
     h = hotel_info.HOTEL
     return (SYSTEM_RULES.format(hotel=h["name"], phone=h["phone"])
-            + f"\n\nMEHMONXONA HAQIDA:\n{hotel_info.hotel_text(rooms_total)}\n\nXONA TURLARI:\n{rooms_to_text(rooms)}")
+            + f"\n\nMEHMONXONA HAQIDA:\n{hotel_info.hotel_text(rooms_total, question)}\n\nXONA TURLARI:\n{rooms_to_text(rooms)}")
 
 
 def chat_answer(messages: List[Dict], rooms: list) -> Tuple[str, str, List[str]]:
@@ -180,8 +186,10 @@ def chat_answer(messages: List[Dict], rooms: list) -> Tuple[str, str, List[str]]
     # shaxsiy ma'lumot yozilgan bo'lsa AI'ga YUBORMAYMIZ (maxfiylik): ogohlantirish qaytariladi
     if chatbot.contains_personal_data(last_user):
         return fallback_text, "fallback", suggestions
-    history = [{"role": m["role"], "content": m["content"]} for m in messages[-8:]]
-    answer = ai_chat([{"role": "system", "content": build_system_prompt(rooms)}] + history, max_tokens=350)
+    history = [{"role": m["role"], "content": m["content"]} for m in messages[-6:]]
+    # Mavzu oxirgi ikki savoldan aniqlanadi ("fitnes zali qayerda?" → "u nechada ochiladi?")
+    recent = " ".join(m["content"] for m in messages[-3:] if m["role"] == "user")
+    answer = ai_chat([{"role": "system", "content": build_system_prompt(rooms, recent)}] + history, max_tokens=350)
     if answer and is_english_refusal(answer) and detect_lang(last_user) != "en":
         # Model ba'zan (masalan, moliyaviy savolda) "I'm sorry, but I can't help with that." deb inglizcha rad etadi.
         # Savol o'zbek yoki rus tilida bo'lsa — o'sha tildagi tayyor muloyim javobni beramiz.
@@ -396,16 +404,30 @@ def analyze_sentiment(comment: str, rating: int) -> Tuple[str, float]:
     return _sentiment_fallback(comment, rating)
 
 
+def _negated(c: str, w: str) -> bool:
+    """So'zdan keyin "emas/yo'q" yoki oldidan "not/не" kelsa — inkor: "yaxshi emas", "not good", "не чисто"."""
+    return bool(re.search(r"\b" + re.escape(w) + r"\w*\s+(?:\w+\s+)?(?:emas|yo'q)\b|\b(?:not|isn't|wasn't|no|не|нет)\s+(?:\w+\s+)?"
+                          + re.escape(w), c))
+
+
 def _sentiment_fallback(comment: str, rating: int) -> Tuple[str, float]:
-    c = comment.lower()
-    pos = sum(w in c for w in POSITIVE)
-    neg = sum(w in c for w in NEGATIVE)
-    # inkor: "yaxshi emas", "not good", "не понравилось/не очень" — ijobiy so'z salbiyga aylanadi
-    negated = sum(bool(re.search(re.escape(w) + r"\s+(?:\w+\s+)?(?:emas|degan emas|yo'q)\b|\b(?:not|isn't|wasn't|no|не|нет)\s+(?:\w+\s+)?" + re.escape(w), c))
-                  for w in POSITIVE)
-    if negated:
-        pos -= negated
-        neg += negated
+    c = comment.lower().replace("ʻ", "'").replace("ʼ", "'")
+    words = re.findall(r"[\w']+", c)
+    # So'z BOSHI bo'yicha qidiramiz ("tozalanmagan" ichidagi "toza" — so'z boshi, lekin pastda inkor qo'shimchasi ushlanadi)
+    pos_words = [w for w in POSITIVE if any(x.startswith(w) for x in words)]
+    neg_words = [w for w in NEGATIVE if any(x.startswith(w) for x in words)]
+    pos, neg = len(pos_words), len(neg_words)
+    for w in pos_words:
+        # inkor: "yaxshi emas", "not good" yoki o'zbekcha -ma- qo'shimchasi: "tozalanmagan", "yoqmagan"
+        suffix_negation = any(x.startswith(w) and re.search(r"ma(gan|di|ydi|y|s)", x[len(w):]) for x in words)
+        if _negated(c, w) or suffix_negation:
+            pos -= 1
+            neg += 1
+    for w in neg_words:
+        # salbiy so'z inkor qilinsa ("yomon emas" = "not bad") — yengil ijobiy
+        if _negated(c, w):
+            neg -= 1
+            pos += 1
     score = (pos - neg) * 0.3 + (rating - 3) * 0.2
     score = max(-1.0, min(1.0, score))
     if score > 0.15:

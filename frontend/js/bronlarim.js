@@ -56,7 +56,7 @@ function bronKarta(b) {
       ${tahrirlasaBoladi ? `
       <div class="bron-tugmalar">
         <button class="btn btn-kichik" type="button" data-ochish="${b.id}" aria-expanded="false" aria-controls="ozgartirish-${b.id}">${sanaOzgaradi ? "O'zgartirish" : "Ma'lumotlarni tahrirlash"}</button>
-        <button class="btn btn-xavf btn-kichik" type="button" data-bekor="${b.id}">Bekor qilish</button>
+        ${sanaOzgaradi ? `<button class="btn btn-xavf btn-kichik" type="button" data-bekor="${b.id}">Bekor qilish</button>` : ""}
       </div>
       <form class="ozgartirish" id="ozgartirish-${b.id}" data-sana="${sanaOzgaradi ? 1 : ""}" hidden>
         ${sanaOzgaradi ? `
@@ -66,7 +66,7 @@ function bronKarta(b) {
         <label>Kirish <input name="check_in" type="date" required min="${bugun}" value="${b.check_in}"></label>
         <label>Chiqish <input name="check_out" type="date" required min="${bugun}" value="${b.check_out}"></label>
         <label>Mehmonlar <input name="guests" type="number" min="1" max="10" required value="${b.guests}"></label>` : `
-        <p class="izoh toliq">Bron boshlangan: sana va xonani resepshn o'zgartiradi. Ism, email va telefonni shu yerda tuzatishingiz mumkin.</p>`}
+        <p class="izoh toliq">Kirish sanasi o'tgan: sana, xona va bekor qilishni resepshn hal qiladi. Ism, email va telefonni shu yerda tuzatishingiz mumkin.</p>`}
         <label>Ism familiya <input name="guest_name" required minlength="2" maxlength="100" autocomplete="name" value="${esc(b.guest_name)}"></label>
         <label>Email <input name="guest_email" type="email" required autocomplete="email" value="${esc(b.guest_email)}"></label>
         <label>Telefon <input name="guest_phone" type="tel" required maxlength="30" autocomplete="tel" placeholder="+998 90 123 45 67" value="${esc(b.guest_phone || "")}"></label>
@@ -81,7 +81,8 @@ function royxatniChiz(royxat, bosh) {
   const natija = $("bronNatija");
   natija.innerHTML = royxat.length ? royxat.map(bronKarta).join("") : `<p class="bosh-holat">${bosh}</p>`;
   royxat.forEach((b) => {
-    bronniEslab(b);                                   // topilgan bron shu qurilmada saqlanadi — keyingi safar kodsiz ochiladi
+    // Mehmon rozi bo'lsa — bron shu qurilmada saqlanadi (keyingi safar kodsiz ochiladi); oldin saqlangan bo'lsa holati yangilanadi
+    if ($("qurilmadaSaqla").checked || qurilmaBronlari().some((y) => y.kod === b.code)) bronniEslab(b);
     const quti = natija.querySelector(`article[data-id="${b.id}"] [data-qr]`);
     if (quti) qrniQoy(quti, b, b.guest_email);
   });

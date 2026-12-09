@@ -47,7 +47,7 @@ ROOMS = [
          size_m2=28, bed_type="1 × king-size (1,80 m)", view="Shahar ko'rinishi", floor=8, floors="8",
          suited_for="couple,business",
          amenities="wifi,tv,konditsioner,balkon,minibar,ish-stoli,choynak,kofe-mashina,xalat,fen,sejf,manzara,nonushta",
-         description="Keng xona, shahar ko'rinishidagi shaxsiy balkon, king-size karavot va minibar. Uchinchi mehmon uchun qo'shimcha karavot qo'yiladi.",
+         description="Keng xona, shahar ko'rinishidagi shaxsiy balkon, king-size karavot va minibar. Uchinchi mehmon uchun qo'shimcha karavot qo'yiladi (15$/kecha).",
          image_url="img/xonalar/deluxe-xona.jpg",
          images="img/xonalar/deluxe-xona.jpg|Yotoqxona va balkon eshigi;img/xonalar/deluxe-king-karavot.jpg|King-size karavot;img/balkon/balkon.jpg|Shaxsiy balkon;img/hammom/hammom-5.jpg|Dush va hammom;img/balkon/balkondan-korinish.jpg|Balkondan ko'rinish"),
     dict(code="FAM", name="Oilaviy xona", room_type="family", price_per_night=130, capacity=4, quantity=8,

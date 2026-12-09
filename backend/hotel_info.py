@@ -15,6 +15,7 @@ Batafsil: docs/05-mehmonxona-standartlari.md
 """
 import math
 import os
+import re
 
 
 HOTEL = {
@@ -82,7 +83,7 @@ LAYOUT = [
     {"floor": "9", "what": "Suite qavati: Kichik lyuks (Junior Suite) va Prezident lyuksi (panoramali manzara)"},
 ]
 
-# Har bir qavat (bino rasmida bosiladi). Xona turlari bazadagi `floors` maydonidan avtomatik qo'shiladi (routerlar/oz_mehmonxona.py).
+# Har bir qavat (bino rasmida bosiladi). Xona turlari bazadagi `floors` maydonidan avtomatik qo'shiladi (routerlar/mehmonxona.py, _floors_with_room_types).
 FLOORS = [
     {"floor": 9, "title": "Suite qavati (VIP)", "what": "Kichik lyuks (Junior Suite) va Prezident lyuksi — eng yuqori qavat, panoramali manzara, alohida lift kaliti"},
     {"floor": 8, "title": "Deluxe qavati", "what": "Faqat balkonli Deluxe xonalar (shahar ko'rinishi)"},
@@ -444,33 +445,61 @@ PHOTO_CREDITS = [
 ]
 
 
-def hotel_text(rooms_total: int) -> str:
-    """AI chat uchun matn: yuqoridagi ma'lumotlardan yig'iladi (qo'lda ikki marta yozilmaydi)."""
+# AI uchun matn bo'limlari. Asosiy bo'limlar har doim beriladi; batafsil bo'limlar faqat savol shu mavzuda bo'lsa
+# (AI xizmatining bepul tarifida daqiqalik token chegarasi bor — matn qisqa bo'lsa, AI ko'proq savolga javob beradi).
+# Kalit so'zlar o'zbek, rus va ingliz tilida (kichik harfda, so'z boshi bo'yicha qidiriladi).
+AI_TOPICS = {
+    "entrance": ("kirish", "favvora", "valet", "eshik", "entrance", "fountain", "вход", "фонтан", "валет"),
+    "staff": ("xodim", "forma", "kiyim", "doorman", "bellboy", "staff", "uniform", "персонал", "форм", "сотрудник"),
+    "welcome": ("kutib", "kelganda", "yuk", "welcome", "luggage", "arrival", "встреч", "багаж"),
+    "balcony": ("balkon", "manzara", "ko'rinish", "korinish", "view", "balcony", "балкон", "вид"),
+    "floors": ("qavat", "etaj", "floor", "этаж"),
+    "fitness": ("fitnes", "sport", "zal", "trenajyor", "gym", "fitness", "workout", "фитнес", "спорт", "зал", "тренаж"),
+    "documents": ("hujjat", "pasport", "guvohnoma", "nikoh", "er-xotin", "erxotin", "juft", "id", "passport", "document",
+                  "married", "couple", "документ", "паспорт", "свидетельств", "брак", "супруг", "пара"),
+    "photos": ("surat", "rasm", "foto", "photo", "picture", "image", "фото", "картин"),
+}
+
+
+def hotel_sections(rooms_total: int) -> list:
+    """AI uchun matn: [(mavzu, matn)], mavzu None — asosiy bo'lim (har doim beriladi). Hammasi yuqoridagi ma'lumotlardan yig'iladi."""
     h = HOTEL
-    lines = [
-        f"Mehmonxona: {h['name']}, {h['stars']} yulduzli, {h['floors_above']} qavatli bino (+{h['floors_below']} yer osti qavat), {rooms_total} ta xona.",
-        f"Manzil: {h['address']}.",
-        f"Check-in {h['check_in']} dan, check-out {h['check_out']} gacha. Tillar: {', '.join(h['languages'])}.",
-        "Joylashuv: " + "; ".join(f"{d['place']} — {d['value']}" for d in DISTANCES) + ".",
+    s = [
+        (None, f"Mehmonxona: {h['name']}, {h['stars']} yulduzli, {h['floors_above']} qavatli bino (+{h['floors_below']} yer osti qavat), {rooms_total} ta xona."),
+        (None, f"Manzil: {h['address']}."),
+        (None, f"Check-in {h['check_in']} dan, check-out {h['check_out']} gacha. Tillar: {', '.join(h['languages'])}."),
+        (None, "Joylashuv: " + "; ".join(f"{d['place']} — {d['value']}" for d in DISTANCES) + "."),
     ]
-    for g in FACILITIES:
-        lines.append(f"{g['group']}: " + "; ".join(g["items"]) + ".")
-    lines.append(f"Kirish: {ENTRANCE['fountain']}. Valet: {ENTRANCE['valet']}. {ENTRANCE['valet_price']}.")
-    lines.append("Xodimlar va forma: " + "; ".join(f"{p['role']} — {p['uniform']}" for p in STAFF) + ".")
-    lines.append("Kutib olish xizmati: " + " ".join(f"{x['n']}) {x['title']} — {x['text']}" for x in WELCOME["steps"]))
-    lines.append(f"Balkondan ko'rinish: balkon {BALCONY_VIEW['direction']} tomonga qaraydi; chapda {BALCONY_VIEW['left']}, o'ngda {BALCONY_VIEW['right']}.")
-    lines.append("Qavatlar: " + "; ".join(f"{f['floor']}-qavat — {f['what']}" for f in FLOORS) + ".")
-    lines.append(f"Fitnes ({FITNESS['floor']}-qavat, {FITNESS['hours']}, {FITNESS['price'].lower()}): "
-                 + " ".join(f"[{z['title']}, {z['area_m2']} m², {z['for']}] Jihozlar: {', '.join(z['equipment'])}. {'; '.join(z['extras'])}."
-                            for z in FITNESS["zones"])
-                 + " Qoidalar: " + "; ".join(FITNESS["rules"]) + ".")
-    lines.append("Hujjatlar: " + " ".join(f"[{c['title']}] " + " ".join(c["points"]) for c in DOCUMENTS["cards"]))
-    lines.append("Shartlar: " + " ".join(f"{p['title']}: {p['text']}" for p in POLICIES))
-    lines.append("Bekor qilish jadvali: " + "; ".join(f"{r['when']} — {r['result']}" for r in CANCELLATION["rows"])
-                 + f". {CANCELLATION['how']} {CANCELLATION['note']}")
+    s += [(None, f"{g['group']}: " + "; ".join(g["items"]) + ".") for g in FACILITIES]
+    s.append(("entrance", f"Kirish: {ENTRANCE['fountain']}. Valet: {ENTRANCE['valet']}. {ENTRANCE['valet_price']}."))
+    s.append(("staff", "Xodimlar va forma: " + "; ".join(f"{p['role']} — {p['uniform']}" for p in STAFF) + "."))
+    s.append(("welcome", "Kutib olish xizmati: " + " ".join(f"{x['n']}) {x['title']} — {x['text']}" for x in WELCOME["steps"])))
+    s.append(("balcony", f"Balkondan ko'rinish: balkon {BALCONY_VIEW['direction']} tomonga qaraydi; chapda {BALCONY_VIEW['left']}, o'ngda {BALCONY_VIEW['right']}."))
+    s.append(("floors", "Qavatlar: " + "; ".join(f"{f['floor']}-qavat — {f['what']}" for f in FLOORS) + "."))
+    s.append(("fitness", f"Fitnes ({FITNESS['floor']}-qavat, {FITNESS['hours']}, {FITNESS['price'].lower()}): "
+              + " ".join(f"[{z['title']}, {z['area_m2']} m², {z['for']}] Jihozlar: {', '.join(z['equipment'])}. {'; '.join(z['extras'])}."
+                         for z in FITNESS["zones"])
+              + " Qoidalar: " + "; ".join(FITNESS["rules"]) + "."))
+    s.append(("documents", "Hujjatlar: " + " ".join(f"[{c['title']}] " + " ".join(c["points"]) for c in DOCUMENTS["cards"])))
+    s.append((None, "Shartlar: " + " ".join(f"{p['title']}: {p['text']}" for p in POLICIES)))
+    s.append((None, "Bekor qilish jadvali: " + "; ".join(f"{r['when']} — {r['result']}" for r in CANCELLATION["rows"])
+              + f". {CANCELLATION['how']} {CANCELLATION['note']}"))
     groups = {}
     for g in GALLERY:
         groups.setdefault(g["group"], []).append(g["caption"])
-    lines.append("SURATLAR (galereya): " + "; ".join(f"{k}: " + ", ".join(v) for k, v in groups.items())
-                 + ". Har bir xona turining ham o'z suratlari bor (yotoqxona, hammom, balkon).")
-    return "\n".join(lines)
+    s.append(("photos", "SURATLAR (galereya): " + "; ".join(f"{k}: " + ", ".join(v) for k, v in groups.items())
+              + ". Har bir xona turining ham o'z suratlari bor (yotoqxona, hammom, balkon)."))
+    return s
+
+
+def ai_topics(question: str) -> set:
+    """Savolda qaysi batafsil mavzular so'ralgan (AI_TOPICS kalit so'zlari bo'yicha)."""
+    words = re.findall(r"[\w'ʻʼ-]+", (question or "").lower().replace("ʻ", "'").replace("ʼ", "'"))
+    return {t for t, keys in AI_TOPICS.items() if any(w.startswith(k) for w in words for k in keys)}
+
+
+def hotel_text(rooms_total: int, question: str = None) -> str:
+    """AI uchun matn. question berilsa — asosiy bo'limlar + savolga tegishli batafsil bo'limlar; berilmasa — hammasi."""
+    topics = None if question is None else ai_topics(question)
+    return "\n".join(text for topic, text in hotel_sections(rooms_total)
+                     if topic is None or topics is None or topic in topics)

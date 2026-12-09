@@ -14,6 +14,8 @@ os.environ["GROQ_API_KEY"] = ""          # testlar haqiqiy AI'ga murojaat qilmas
 os.environ["ADMIN_KEY"] = "test-key"
 os.environ["RATE_LIMIT"] = "100000"
 os.environ["LOOKUP_GLOBAL_LIMIT"] = "100000"
+for _nom in ("AI_GLOBAL_LIMIT", "BOOKING_GLOBAL_LIMIT", "REVIEW_GLOBAL_LIMIT"):
+    os.environ[_nom] = "100000"
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pytest  # noqa: E402

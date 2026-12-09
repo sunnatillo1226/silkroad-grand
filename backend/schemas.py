@@ -6,7 +6,7 @@ import re
 from datetime import date, datetime
 from typing import List, Literal, Optional
 
-from pydantic import BaseModel, EmailStr, Field, ValidationInfo, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, ValidationInfo, field_validator, model_validator
 
 
 class RoomOut(BaseModel):
@@ -16,6 +16,8 @@ class RoomOut(BaseModel):
     room_type: str
     price_per_night: int
     capacity: int
+    included_guests: int = 0           # narxga kiritilgan mehmonlar; ortig'i qo'shimcha karavotda
+    extra_bed_price: int = 0           # qo'shimcha karavot narxi ($/kecha), bo'lmasa 0
     quantity: int = 1
     size_m2: int = 0
     bed_type: str = ""
@@ -45,8 +47,14 @@ DOC_RULES = {
     "foreign_passport": (r"(?=.*\d)[A-Z0-9]{6,9}",
                          "Xalqaro pasport raqami 6–9 ta harf yoki raqamdan iborat bo'lib, kamida bitta raqam bo'lishi kerak"),
 }
+# Nikoh guvohnomasi: seriya va raqam (harf, raqam, bo'sh joy, tire), 5–30 belgi, kamida 5 ta raqam. Masalan: I-TN 1234567
+CERT_RE = r"(?=(?:\D*\d){5})[A-Za-z0-9\u0400-\u04FF \-]{5,30}"
+CERT_MESSAGE = "Nikoh guvohnomasi seriyasi va raqamini to'g'ri yozing (kamida 5 ta raqam). Masalan: I-TN 1234567"
 PHONE_MESSAGE = ("Telefon raqami noto'g'ri. Faqat raqam, bo'sh joy, tire, qavs va boshida + bo'lishi mumkin "
                  "(9–15 ta raqam). Masalan: +998 90 123 45 67")
+
+
+PHONE_RE = r"\+?[\d\s\-]*(\(\d{1,5}\))?[\d\s\-]*"
 
 
 def clean_phone(value: str) -> str:
@@ -56,7 +64,7 @@ def clean_phone(value: str) -> str:
         return ""
     digits = re.sub(r"\D", "", value)
     # qavs ham mumkin: +998 (90) 123-45-67; hamma raqami bir xil (0000000000) — haqiqiy raqam emas
-    if not re.fullmatch(r"\+?[\d\s\-()]+", value) or not 9 <= len(digits) <= 15 or len(set(digits)) == 1:
+    if not re.fullmatch(PHONE_RE, value) or not 9 <= len(digits) <= 15 or len(set(digits)) == 1:
         raise ValueError(PHONE_MESSAGE)
     return value
 
@@ -68,8 +76,14 @@ def required_phone(value: str) -> str:
     return clean_phone(value)
 
 
+# Matn maydonlari boshidagi va oxiridagi bo'sh joylar olib tashlanadi, keyin uzunlik tekshiriladi:
+# "   " kabi faqat bo'sh joydan iborat ism yoki sharh qabul qilinmaydi.
+TOZALA = ConfigDict(str_strip_whitespace=True)
+
+
 class BookingUpdate(BaseModel):
     """Bronni o'zgartirish: faqat yuborilgan maydonlar o'zgaradi (xona turi, sanalar, mehmonlar soni, ism, email, telefon)."""
+    model_config = TOZALA
     room_id: Optional[int] = None
     check_in: Optional[date] = None
     check_out: Optional[date] = None
@@ -89,6 +103,7 @@ class BookingUpdate(BaseModel):
 
 
 class BookingCreate(BaseModel):
+    model_config = TOZALA
     room_id: int
     guest_name: str = Field(min_length=2, max_length=100)
     guest_email: EmailStr
@@ -123,8 +138,11 @@ class BookingCreate(BaseModel):
         if self.is_couple:
             if self.guests < 2:
                 raise ValueError("Er-xotin bo'lib joylashish uchun kamida 2 mehmon bo'lishi kerak")
-            if not self.marriage_cert_number or len(self.marriage_cert_number.strip()) < 3:
+            cert = (self.marriage_cert_number or "").strip()
+            if not cert:
                 raise ValueError("Er-xotin uchun nikoh guvohnomasi raqamini kiriting")
+            if not re.fullmatch(CERT_RE, cert):
+                raise ValueError(CERT_MESSAGE)
         return self
 
 
@@ -150,6 +168,7 @@ class BookingOut(BaseModel):
 
 
 class ReviewCreate(BaseModel):
+    model_config = TOZALA
     room_id: int
     author: str = Field(min_length=2, max_length=100)
     rating: int = Field(ge=1, le=5)

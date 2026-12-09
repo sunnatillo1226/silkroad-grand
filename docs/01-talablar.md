@@ -26,10 +26,10 @@ Mehmonlar mehmonxona xonalarini onlayn, tez va qulay bron qilishi uchun veb-tizi
 | FR-01 | Tizim barcha xonalarni narx, sig'im, qulayliklar va reyting bilan ko'rsatadi |
 | FR-02 | Mehmon sana, mehmonlar soni va xona turi bo'yicha qidira oladi; har xona "Bo'sh/Band" deb belgilanadi |
 | FR-03 | Mehmon erkin matn bilan (AI qidiruv) xona qidira oladi; tizim nimani tushunganini ko'rsatadi |
-| FR-04 | Mehmon xonani bron qila oladi; jami narx avtomatik hisoblanadi va bron kodi beriladi |
+| FR-04 | Mehmon xonani bron qila oladi; jami narx avtomatik hisoblanadi (Deluxe'da 3-mehmon uchun qo'shimcha karavot 15$/kecha) va bron kodi beriladi |
 | FR-05 | Shu turdagi barcha xonalar band bo'lsa bron qilib bo'lmaydi (har tur uchun `quantity` ta xona bor); bir mehmon chiqqan kuni ikkinchisi kirishi mumkin |
 | FR-06 | Bron qoidalari: o'tgan sana mumkin emas; eng ko'pi 30 kecha; eng ko'pi 1 yil oldin; mehmonlar soni xona sig'imidan oshmasin |
-| FR-07 | Mehmon email va bron kodi (SR-2026-00001) orqali o'z bronini ko'ra oladi, o'zgartira oladi (xona turi, sana, mehmonlar soni, telefon; yangi sanalar band bo'lsa rad etiladi) va bekor qila oladi (faqat egasi) |
+| FR-07 | Mehmon email va bron kodi (SR-2026-00001) orqali o'z bronini ko'ra oladi, o'zgartira oladi (xona turi, sana, mehmonlar soni, telefon; yangi sanalar band bo'lsa rad etiladi) va kirish sanasigacha bekor qila oladi (faqat egasi; kirish kuni o'tgan bronni resepshn hal qiladi) |
 | FR-08 | Mehmon sharh va baho (1–5) qoldira oladi; AI sharh kayfiyatini (ijobiy/neytral/salbiy) aniqlaydi |
 | FR-09 | AI chat yordamchi mehmonxona va xonalar haqidagi savollarga javob beradi |
 | FR-10 | Admin kalit bilan kirib, statistika (bronlar, tushum, bandlik %, kayfiyat) va bronlar ro'yxatini ko'radi |

@@ -1,4 +1,4 @@
-/* bosh.js — Bosh sahifa (index.html): qidiruv formasi, mehmonlar eng ko'p tanlagan xonalar, qisqa ma'lumot.
+/* bosh.js — Bosh sahifa (index.html): qidiruv formasi, mehmonlar eng yuqori baholagan xonalar, qisqa ma'lumot.
    Qidiruv formasi Xonalar sahifasiga o'tadi (xonalar.html?kirish=...&chiqish=...&mehmon=...). */
 
 // Eski (bitta sahifali) saytdagi havolalar, masalan index.html#rooms, endi alohida sahifaga olib boradi
@@ -17,7 +17,7 @@ $("qidiruv").addEventListener("submit", (e) => {
   }
 });
 
-// Mehmonlar eng ko'p tanlagan 4 xona: bahosi yuqori, teng bo'lsa sharhi ko'p, keyin arzoni
+// Mehmonlar eng yuqori baholagan 4 xona (sharhlardagi o'rtacha baho bo'yicha): bahosi yuqori, teng bo'lsa sharhi ko'p, keyin arzoni
 let barchaXonalar = [];
 (async () => {
   const tor = $("tanlangan");      // ichida index.html dagi tayyor kartochkalar turadi; server javobi kelguncha shular ko'rinadi

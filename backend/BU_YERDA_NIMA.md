@@ -10,13 +10,13 @@ backend/
 │   ├── yordamchi_ai.py       AI chat va AI qidiruv
 │   └── admin.py              admin paneli (X-Admin-Key kerak)
 ├── services.py             ← qoidalar: xona band-bo'shligi (peak_occupancy), narx, xonalarni ball bilan saralash
-├── models.py               ← baza jadvallari: Room, Booking, Review
+├── models.py               ← baza jadvallari: Room, Booking, Review, GuestNote
 ├── schemas.py              ← so'rov/javob shakllari va tekshiruvlar (hujjat raqami, telefon, er-xotin qoidasi)
 ├── hotel_info.py           ← mehmonxona haqida barcha ma'lumot (bino, qavatlar, hujjatlar, qoidalar, galereya)
 ├── seed.py                 ← 8 xona turi (84 xona) va namunaviy sharhlar
 ├── ai.py                   ← sun'iy intellekt: Groq (gpt-oss-120b -> gpt-oss-20b) yoki Hugging Face; ishlamasa zaxira rejim
 ├── chatbot.py              ← suhbat modulining INTERFEYSI: tashqariga faqat reply(), suggestions_for(), photo_images() ...
-├── suhbat/                 ← suhbat mexanizmi (AI'siz ham javob beradi), 7 modul:
+├── suhbat/                 ← suhbat mexanizmi (AI'siz ham javob beradi), 8 modul:
 │   ├── matn.py               matnni normallashtirish, so'z qidirish, tilni aniqlash
 │   ├── tillar.py             ko'p tillilik, til almashtirish buyrug'i
 │   ├── xonalar.py            savoldan xona nomini topish
@@ -49,7 +49,7 @@ Brauzer: POST /api/bookings
 
 | Men xohlayman... | Qaysi fayl |
 |---|---|
-| xona narxi, nomi, tavsifi, suratlari | `seed.py` (narx faqat bo'sh bazaga yoziladi; ishlayotgan bazada admin orqali/SQL bilan) |
+| xona narxi, nomi, tavsifi, suratlari | `seed.py`: nom, tavsif va suratlar server yonganda bazaga ko'chiriladi (`sync_room_display`); narx va xonalar soni faqat bo'sh bazaga yoziladi — ishlayotgan bazada SQL bilan o'zgartiriladi (admin panelda xonani tahrirlash yo'q) |
 | mehmonxona haqidagi matn, hujjatlar, qoidalar | `hotel_info.py` |
 | yangi API manzil | `routerlar/*.py` (yangi fayl bo'lsa, `main.py` dagi ro'yxatga qo'shing) |
 | bazaga yangi ustun | `models.py` + `baza_tayyorlash.py` ga `ALTER TABLE` qatori |
@@ -66,5 +66,5 @@ cd backend
 pip install -r requirements.txt
 uvicorn main:app --reload          # http://127.0.0.1:8000/docs
 pip install -r requirements-dev.txt
-python -m pytest -q                # 108 test
+python -m pytest -q                # 120 test
 ```

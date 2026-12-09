@@ -9,7 +9,7 @@ QAYERDA NIMA (batafsil: BU_YERDA_NIMA.md):
   routerlar/yordamchi_ai.py — AI chat va AI qidiruv
   routerlar/admin.py       — admin paneli
   services.py              — biznes qoidalar (band-bo'shlik, narx, AI saralash)
-  ai.py, chatbot.py        — sun'iy intellekt (Hugging Face + zaxira qoidalar)
+  ai.py, chatbot.py        — sun'iy intellekt (Groq + zaxira qoidalar)
   hotel_info.py            — mehmonxona haqidagi barcha ma'lumot (bino, qavatlar, hujjatlar, qoidalar)
   sozlamalar.py, himoya.py — sozlamalar va himoya (admin kaliti, tezlik cheklovi)
 """

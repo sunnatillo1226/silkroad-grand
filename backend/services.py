@@ -97,9 +97,23 @@ def is_room_available(db: Session, room_id: int, check_in: date, check_out: date
     return room.quantity - busiest > 0
 
 
-def calc_total(room: Room, check_in: date, check_out: date) -> int:
+# Qo'shimcha karavot (hotel_info.py dagi qoida: "Qo'shimcha karavot: 15$ / kecha").
+# Deluxe'da king-size karavot 2 kishilik — 3-mehmon qo'shimcha karavotda yotadi.
+# Boshqa xonalarda har mehmonga o'z joyi bor (Junior Suite'da divan-karavot narxga kiritilgan).
+EXTRA_BED_PRICE = 15
+INCLUDED_GUESTS = {"DLX": 2}
+
+
+def included_guests(room: Room) -> int:
+    """Narxga kiritilgan mehmonlar soni; undan ortig'i qo'shimcha karavotda."""
+    return INCLUDED_GUESTS.get(room.code, room.capacity)
+
+
+def calc_total(room: Room, check_in: date, check_out: date, guests: int = 1) -> int:
+    """Jami narx = kechalar × (xona narxi + qo'shimcha karavotlar × 15$)."""
     nights = (check_out - check_in).days
-    return nights * room.price_per_night
+    extra_beds = max(0, guests - included_guests(room))
+    return nights * (room.price_per_night + extra_beds * EXTRA_BED_PRICE)
 
 
 def rating_stats(db: Session) -> dict:
@@ -147,6 +161,8 @@ def _room_dict(room: Room, avg: Optional[float], count: int, available: Optional
         "room_type": room.room_type,
         "price_per_night": room.price_per_night,
         "capacity": room.capacity,
+        "included_guests": included_guests(room),
+        "extra_bed_price": EXTRA_BED_PRICE if included_guests(room) < room.capacity else 0,
         "quantity": room.quantity,
         "size_m2": room.size_m2,
         "bed_type": room.bed_type,
@@ -221,5 +237,7 @@ def rank_rooms(rooms: List[dict], filters: dict) -> List[dict]:
 
         result.append({**room, "match_score": score, "match_reasons": reasons})
 
-    result.sort(key=lambda r: (-r["match_score"], r["price_per_night"]))
+    # So'ralgan qulayliklar (jakuzi, balkon...) eng muhim: ularning hammasi bor xonalar birinchi turadi
+    wanted = filters.get("amenities", [])
+    result.sort(key=lambda r: (-sum(a in r["amenities"] for a in wanted), -r["match_score"], r["price_per_night"]))
     return result

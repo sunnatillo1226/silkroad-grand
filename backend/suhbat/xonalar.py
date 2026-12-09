@@ -1,6 +1,7 @@
 """
 suhbat/xonalar.py — savoldan xona nomini topish va xona haqida qisqa javob tuzish.
 """
+import re
 from typing import Optional
 
 from suhbat.matn import has_word, normalize
@@ -46,6 +47,24 @@ def room_summary(r: dict, lang: str) -> str:
 def room_attribute(r: dict, q: str, lang: str) -> Optional[str]:
     """Xona haqida aniq savol bo'lsa (narx/hajm/qavat/karavot/sig'im) — faqat shuni qaytaradi."""
     n = r["name"]
+    if has_word(q, ["nechta bor", "nechta xona", "nechtasi", "how many", "сколько номеров", "сколько их"]):
+        return {"uz": f"{n}: mehmonxonada jami {r['quantity']} ta shunday xona bor ({r['floors']}-qavat).",
+                "ru": f"{n}: всего {r['quantity']} таких номеров (этаж {r['floors']}).",
+                "en": f"There are {r['quantity']} rooms of this type ({n}, floor {r['floors']})."}[lang]
+    nights = re.search(r"(\d+)\s*(?:ta\s*)?(?:kecha|kun|night|ноч|сут)", q)
+    if nights and has_word(q, ["narx", "qancha", "jami", "necha pul", "price", "cost", "how much", "total", "цена", "сколько", "стоит", "итого"]):
+        # "Deluxe 3 kishi 2 kechaga jami qancha?" — jami narx (qo'shimcha karavot bilan), server ham shunday hisoblaydi
+        k = min(int(nights.group(1)), 30)
+        g = re.search(r"(\d+)\s*(?:ta\s*)?(?:kishi|mehmon|guest|people|person|человек|гост)", q)
+        guests = min(int(g.group(1)), r["capacity"]) if g else 1
+        extra = max(0, guests - r.get("included_guests", r["capacity"])) if r.get("extra_bed_price") else 0
+        per = r["price_per_night"] + extra * r.get("extra_bed_price", 0)
+        bed = {"uz": f" (xona {money(r['price_per_night'])} + qo'shimcha karavot {money(r['extra_bed_price'])})",
+               "ru": f" (номер {money(r['price_per_night'])} + доп. кровать {money(r['extra_bed_price'])})",
+               "en": f" (room {money(r['price_per_night'])} + extra bed {money(r['extra_bed_price'])})"}[lang] if extra else ""
+        return {"uz": f"{n}, {guests} kishi, {k} kecha: {k} × {money(per)}{bed} = jami {money(k * per)}. Nonushta narxga kiritilgan.",
+                "ru": f"{n}, {guests} гост., {k} ноч.: {k} × {money(per)}{bed} = итого {money(k * per)}. Завтрак включён.",
+                "en": f"{n}, {guests} guest(s), {k} night(s): {k} × {money(per)}{bed} = {money(k * per)} total. Breakfast included."}[lang]
     if has_word(q, ["narx", "qancha", "necha pul", "price", "cost", "how much", "цена", "сколько", "стоит"]):
         return {"uz": f"{n} — kechasiga {money(r['price_per_night'])}.",
                 "ru": f"{n} — {money(r['price_per_night'])} за ночь.",

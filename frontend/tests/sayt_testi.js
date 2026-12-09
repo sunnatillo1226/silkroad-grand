@@ -1,5 +1,5 @@
 // sayt_testi.js — saytni HAQIQIY brauzerda (Playwright, Chromium) sinaydi: 3 o'lchamda (telefon, planshet, kompyuter).
-//   1) Har bir sahifa: JavaScript xatosi yo'qligi, sahifa ekrandan gorizontal toshib chiqmasligi.
+//   1) Har bir sahifa: JavaScript xatosi yo'qligi, sahifa ekrandan gorizontal toshib chiqmasligi, suratlar fayli bo'sh emasligi.
 //   2) Asosiy jarayonlar: qidiruv -> xonalar -> xona oynasi -> bron -> Bronlarim (ko'rish, o'zgartirish, bekor qilish),
 //      AI qidiruv, filtrlar, saralash, Bino qavatlari, Suratlar (katta ko'rish), menyu, AI chat, admin panel.
 // Ishga tushirish (backend va sayt lokal ishlab turganda: main.py ni Run qiling yoki 8000 va 5500 portlarni yoqing):
@@ -24,6 +24,16 @@ async function sahifalarniTekshir(browser, W, H) {
     await page.goto(BASE + s + ".html", { waitUntil: "networkidle" });
     const toshish = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     ok(`${W}px ${s}: xatosiz, ekrandan toshmaydi`, !xatolar.length && toshish <= 1, xatolar.join(" | ") || (toshish > 1 ? toshish + "px" : ""));
+    if (W === OLCHAMLAR[OLCHAMLAR.length - 1][0]) {
+      // Sahifadagi har bir surat (yuqoridagi va pastdagi, kechiktirib yuklanadiganlar ham) fayli bor va bo'sh emas
+      const manzillar = [...new Set(await page.$$eval("img[src]", (r) => r.map((i) => i.src).filter((u) => u.startsWith("http"))))];
+      const buzuq = [];
+      for (const u of manzillar) {
+        const javob = await page.request.get(u);
+        if (!javob.ok() || (await javob.body()).length < 100) buzuq.push(u.replace(BASE, "") + " → " + javob.status());
+      }
+      ok(`${s}: ${manzillar.length} ta surat fayli joyida va bo'sh emas`, !buzuq.length, buzuq.slice(0, 3).join(", "));
+    }
     await page.close();
   }
   await ctx.close();

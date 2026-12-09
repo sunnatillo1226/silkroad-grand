@@ -91,7 +91,7 @@ const chat = (() => {
     xabarlar.push({ role: "user", content: matn });
     const kutish = pufak("assistant", "Yozmoqda...");
     try {
-      const data = await api("/api/ai/chat", { method: "POST", body: JSON.stringify({ messages: xabarlar.slice(-20) }) });
+      const data = await api("/api/ai/chat", { method: "POST", body: JSON.stringify({ messages: xabarlar.slice(-20).map((x) => ({ role: x.role, content: x.content.slice(0, 1000) })) }) });
       kutish.remove();
       pufak("assistant", data.answer, data.source, data.images, data.location);
       xabarlar.push({ role: "assistant", content: data.answer });

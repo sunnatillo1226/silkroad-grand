@@ -6,7 +6,7 @@ routerlar/mehmonxona.py — Silk Road Grand Hotel: profil, xonalar, bron qilish,
   POST /api/reviews
 """
 import re
-from datetime import date
+from datetime import date, timedelta
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -118,11 +118,15 @@ def room_calendar(room_id: int, start: Optional[date] = None,
     if not room:
         raise HTTPException(404, "Xona topilmadi")
     start = max(start or date.today(), date.today())          # o'tgan kunlar uchun bron yo'q
+    if start > date.today() + timedelta(days=sozlamalar.MAX_DAYS_AHEAD):
+        raise HTTPException(400, "Bronni eng ko'pi bilan 1 yil oldin qilish mumkin")
     return {"room_id": room.id, "quantity": room.quantity, "start": start, "nights": free_by_night(db, room, start, days)}
 
 
 @router.get("/api/rooms/{room_id}/reviews", response_model=List[schemas.ReviewOut])
 def room_reviews(room_id: int, db: Session = Depends(get_db)):
+    if not db.get(Room, room_id):
+        raise HTTPException(404, "Xona topilmadi")
     return db.query(Review).filter(Review.room_id == room_id).order_by(Review.created_at.desc()).all()
 
 
@@ -136,7 +140,7 @@ def check_stay(room: Room, check_in: date, check_out: date, guests: int) -> None
         raise HTTPException(400, f"Bu xonaga {room.capacity} kishigacha sig'adi")
 
 
-@router.post("/api/bookings", response_model=schemas.BookingOut, dependencies=[rate_limited("booking")])
+@router.post("/api/bookings", response_model=schemas.BookingOut, dependencies=[rate_limited("booking", global_limit_name="BOOKING_GLOBAL_LIMIT")])
 def create_booking(data: schemas.BookingCreate, db: Session = Depends(get_db)):
     room = db.get(Room, data.room_id)
     if not room:
@@ -163,7 +167,7 @@ def create_booking(data: schemas.BookingCreate, db: Session = Depends(get_db)):
             check_in=data.check_in,
             check_out=data.check_out,
             guests=data.guests,
-            total_price=calc_total(room, data.check_in, data.check_out),
+            total_price=calc_total(room, data.check_in, data.check_out, data.guests),
             doc_type=data.doc_type,
             doc_number=data.doc_number.strip(),
             is_couple=data.is_couple,
@@ -220,7 +224,7 @@ def update_booking(booking_id: int, data: schemas.BookingUpdate, email: str = Qu
             raise HTTPException(409, limit + ". Bron o'zgarmadi")
         booking.room_id = room.id
         booking.check_in, booking.check_out, booking.guests = new_in, new_out, new_guests
-        booking.total_price = calc_total(room, new_in, new_out)
+        booking.total_price = calc_total(room, new_in, new_out, new_guests)
         _set_contacts(booking, data)
         db.commit()
         db.refresh(booking)
@@ -277,6 +281,9 @@ def cancel_booking(booking_id: int, email: str = Query(...), code: str = Query(.
         raise HTTPException(400, "Bron allaqachon bekor qilingan")
     if booking.checked_in_at:
         raise HTTPException(400, "Mehmon allaqachon joylashgan: bronni bekor qilib bo'lmaydi, resepshnga murojaat qiling")
+    if booking.check_in < date.today():
+        # Kirish kuni o'tgan bron: mehmon kelmagan (no-show) yoki yashab ketgan — buni resepshn hal qiladi (Qoidalar: no-show)
+        raise HTTPException(400, "Kirish sanasi o'tib ketgan bronni onlayn bekor qilib bo'lmaydi. Resepshnga murojaat qiling")
     booking.status = "cancelled"
     db.commit()
     db.refresh(booking)
@@ -297,7 +304,7 @@ def booking_qr_code(booking_id: int, email: str = Query(...), code: str = Query(
 # ----------------------------------------------------------------------------
 # Sharhlar (AI sentiment bilan)
 # ----------------------------------------------------------------------------
-@router.post("/api/reviews", response_model=schemas.ReviewOut, dependencies=[rate_limited("review")])
+@router.post("/api/reviews", response_model=schemas.ReviewOut, dependencies=[rate_limited("review", global_limit_name="REVIEW_GLOBAL_LIMIT")])
 def create_review(data: schemas.ReviewCreate, db: Session = Depends(get_db)):
     if not db.get(Room, data.room_id):
         raise HTTPException(404, "Xona topilmadi")

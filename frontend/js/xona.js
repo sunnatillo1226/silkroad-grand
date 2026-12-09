@@ -171,10 +171,10 @@ async function xonaOynasi(x) {
           </label>
           <label>Hujjat raqami <input name="doc_number" required minlength="5" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AB1234567"></label>
           <label class="belgi toliq"><input type="checkbox" name="is_couple"> Biz er-xotinmiz (bir xonada juftlik sifatida)</label>
-          <label class="toliq" id="guvohnomaQuti" hidden>Nikoh guvohnomasi raqami <input name="marriage_cert_number" minlength="3" maxlength="40" autocomplete="off"></label>
+          <label class="toliq" id="guvohnomaQuti" hidden>Nikoh guvohnomasi raqami <input name="marriage_cert_number" minlength="5" maxlength="30" placeholder="I-TN 1234567" autocomplete="off"></label>
           <p class="izoh toliq">Hujjat raqami faqat ro'yxatdan o'tkazish uchun saqlanadi. Joylashishda asl hujjat ko'rsatiladi.</p>
         </fieldset>
-        <label class="belgi toliq"><input type="checkbox" name="eslab_qol" checked> Ism, email va telefonimni shu qurilmada eslab qol (keyingi bronda o'zi to'ladi; hujjat raqami saqlanmaydi)</label>
+        <label class="belgi toliq"><input type="checkbox" name="eslab_qol" checked> Bronimni, ism, email va telefonimni shu qurilmada eslab qol (bron kodi yo'qolmaydi; hujjat raqami saqlanmaydi). Umumiy kompyuterda belgini olib tashlang</label>
         <p class="xabar toliq" id="bandlikXabar" aria-live="polite" hidden></p>
         <div class="jami toliq"><span id="kechaMatn"></span><strong id="jamiMatn"></strong></div>
         <p class="izoh toliq">Check-in ${esc(h.check_in || "14:00")} dan, check-out ${esc(h.check_out || "12:00")} gacha. To'lov joylashishda. Kirishdan 24 soat oldin bepul bekor qilish mumkin.
@@ -301,6 +301,9 @@ const HUJJAT_QOIDASI = {
   id_card: { re: /^([A-Z]{2}\d{7}|\d{9})$/, namuna: "AA1234567", xabar: "ID-karta raqami 2 ta harf + 7 ta raqam (AA1234567) yoki 9 ta raqam bo'lishi kerak" },
   foreign_passport: { re: /^(?=.*\d)[A-Z0-9]{6,9}$/, namuna: "AB1234567", xabar: "Xalqaro pasport raqami 6–9 ta harf yoki raqam, kamida bitta raqam bo'lishi kerak" },
 };
+// Nikoh guvohnomasi: server bilan bir xil qoida (backend/schemas.py: CERT_RE)
+const GUVOHNOMA_RE = /^(?=(?:\D*\d){5})[A-Za-z0-9\u0400-\u04FF \-]{5,30}$/;
+const GUVOHNOMA_XABAR = "Nikoh guvohnomasi seriyasi va raqamini to'g'ri yozing (kamida 5 ta raqam). Masalan: I-TN 1234567";
 const TELEFON_XABAR = "Telefon raqami noto'g'ri. Faqat raqam, bo'sh joy, tire, qavs va boshida + bo'lishi mumkin (9–15 ta raqam). Masalan: +998 90 123 45 67";
 
 function bronFormasiniUla(forma, x) {
@@ -313,12 +316,17 @@ function bronFormasiniUla(forma, x) {
   const telefonXatosi = () => {
     const v = f.guest_phone.value.trim(), soni = v.replace(/\D/g, "").length;
     if (v === "") return "Telefon raqamini yozing — resepshn siz bilan shu raqam orqali bog'lanadi";
-    return /^\+?[\d\s\-()]+$/.test(v) && soni >= 9 && soni <= 15 && new Set(v.replace(/\D/g, "")).size > 1 ? "" : TELEFON_XABAR;
+    return /^\+?[\d\s-]*(\(\d{1,5}\))?[\d\s-]*$/.test(v) && soni >= 9 && soni <= 15 && new Set(v.replace(/\D/g, "")).size > 1 ? "" : TELEFON_XABAR;
   };
   const hisobla = () => {
     const n = kechalar(f.check_in.value, f.check_out.value);
-    $("kechaMatn").textContent = n > 30 ? "Eng ko'pi bilan 30 kecha" : n > 0 ? `${n} kecha × $${x.price_per_night}` : "Sanalarni to'g'ri tanlang";
-    $("jamiMatn").textContent = n > 0 && n <= 30 ? `Jami $${n * x.price_per_night}` : "";
+    // Qo'shimcha karavot: narxga kiritilganidan ortiq har mehmon uchun (server ham xuddi shunday hisoblaydi: services.calc_total)
+    const ortiqcha = x.extra_bed_price ? Math.max(0, Number(f.guests.value) - x.included_guests) : 0;
+    const kechalik = x.price_per_night + ortiqcha * x.extra_bed_price;
+    $("kechaMatn").textContent = n > 30 ? "Eng ko'pi bilan 30 kecha"
+      : n > 0 ? `${n} kecha × $${kechalik}` + (ortiqcha ? ` (xona $${x.price_per_night} + qo'shimcha karavot $${x.extra_bed_price})` : "")
+      : "Sanalarni to'g'ri tanlang";
+    $("jamiMatn").textContent = n > 0 && n <= 30 ? `Jami $${n * kechalik}` : "";
     bandlikniTekshir();
   };
   // Tanlangan sanalarda shu turdan nechta xona bo'shligini serverdan so'raymiz (GET /api/rooms?check_in&check_out)
@@ -356,6 +364,7 @@ function bronFormasiniUla(forma, x) {
   sanalarniBogla(f.check_in, f.check_out);
   f.check_in.addEventListener("change", hisobla);
   f.check_out.addEventListener("change", hisobla);
+  f.guests.addEventListener("input", hisobla);
   f.doc_type.addEventListener("change", () => { f.doc_number.placeholder = HUJJAT_QOIDASI[f.doc_type.value].namuna; });
   f.doc_number.addEventListener("input", () => {                // hujjat raqamidagi harflar doim katta bo'ladi
     const joy = f.doc_number.selectionStart;
@@ -375,13 +384,13 @@ function bronFormasiniUla(forma, x) {
     const tugma = forma.querySelector("button[type=submit]");
     // 1) Oddiy tekshiruv: bo'sh maydonlar, email, sanalar
     const muammo =
-      (!f.guest_name.value.trim() && "Ism familiyani yozing") ||
+      (f.guest_name.value.trim().length < 2 && "Ism familiyani yozing") ||
       (!f.guest_email.checkValidity() && "Email manzilini to'g'ri yozing, masalan ali@mail.com") ||
       (kechalar(f.check_in.value, f.check_out.value) < 1 && "Chiqish sanasi kirish sanasidan keyin bo'lishi kerak") ||
       (kechalar(f.check_in.value, f.check_out.value) > 30 && "Eng ko'pi bilan 30 kecha bron qilish mumkin") ||
       (!(Number(f.guests.value) >= 1 && Number(f.guests.value) <= x.capacity) && `Bu xonaga 1 dan ${x.capacity} kishigacha joylashadi`) ||
       telefonXatosi() || hujjatXatosi() ||
-      (f.is_couple.checked && f.marriage_cert_number.value.trim().length < 3 && "Nikoh guvohnomasi raqamini yozing");
+      (f.is_couple.checked && !GUVOHNOMA_RE.test(f.marriage_cert_number.value.trim()) && GUVOHNOMA_XABAR);
     if (muammo) {
       xabar.className = "xabar xato toliq"; xabar.textContent = muammo; xabar.hidden = false;
       return;
@@ -403,12 +412,15 @@ function bronFormasiniUla(forma, x) {
       }) });
       // Bron kodi va email "Bronlarim" sahifasida o'zi to'ldirilishi uchun brauzerda saqlanadi
       try { sessionStorage.setItem("oxirgiBron", JSON.stringify({ email: b.guest_email, kod: b.code })); } catch { /* e'tiborsiz */ }
-      bronniEslab(b);                                             // bron kodi yo'qolmasin: shu qurilmada saqlanadi
-      mehmonniEslab(f.eslab_qol.checked ? { ism: b.guest_name, email: b.guest_email, telefon: b.guest_phone } : null);
+      // Mehmon rozi bo'lsa ("eslab qol" belgisi): bron kodi yo'qolmasin deb bron va aloqa ma'lumoti shu qurilmada saqlanadi
+      const eslab = f.eslab_qol.checked;
+      if (eslab) bronniEslab(b);
+      mehmonniEslab(eslab ? { ism: b.guest_name, email: b.guest_email, telefon: b.guest_phone } : null);
       xabar.className = "xabar yaxshi toliq";
       xabar.innerHTML = `<b>Bron tasdiqlandi!</b> Bron kodingiz: <b>${esc(b.code)}</b><br>
         ${esc(b.room_name)}, ${chiroyliSana(b.check_in)} — ${chiroyliSana(b.check_out)}, jami <b>$${b.total_price}</b>.<br>
-        Bron shu qurilmada saqlandi — <a href="bronlarim.html">Bronlarim</a> sahifasida kodni yozmasdan ochiladi.
+        ${eslab ? `Bron shu qurilmada saqlandi — <a href="bronlarim.html">Bronlarim</a> sahifasida kodni yozmasdan ochiladi.`
+          : `Bron kodini yozib oling — <a href="bronlarim.html">Bronlarim</a> sahifasida email va kod bilan ochiladi.`}
         <div class="bron-qr" id="yangiBronQr" hidden></div>`;
       xabar.hidden = false;
       qrniQoy($("yangiBronQr"), b, b.guest_email);

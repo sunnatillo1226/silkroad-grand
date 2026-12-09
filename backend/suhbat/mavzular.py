@@ -43,7 +43,7 @@ INTENTS: Dict[str, List[str]] = {
                  "адрес", "где находится", "где вы", "как добраться", "yo'l", "metro", "метро"],
     "airport": ["как добраться из аэропорта", "добраться из аэропорта", "aeroport", "samolyot", "airport", "transfer", "taksi", "taxi", "аэропорт", "трансфер", "такси"],
     "floors": ["qavat", "etaj", "floor", "lift", "yulduz", "stars", "этаж", "лифт", "звезд", "xalqaro standart", "nechta qavat"],
-    "family": ["oila", "oilam", "bola", "bolalar", "farzand", "beshik", "child", "children", "kids", "family", "baby", "семь", "дет", "ребен"],
+    "family": ["oila", "oilam", "bola", "bolalar", "farzand", "beshik", "qo'shimcha karavot", "extra bed", "доп кровать", "дополнительная кровать", "child", "children", "kids", "family", "baby", "семь", "дет", "ребен"],
     "couples": ["er-xotin", "er xotin", "juftlik", "asal oyi", "xotinim", "erim", "turmush", "couple", "honeymoon", "wife", "husband", "пара", "супруг", "медовый"],
     "accessible": ["nogiron", "aravacha", "wheelchair", "accessible", "disabled", "инвалид", "коляск"],
     "documents": ["hujjat", "pasport", "passport", "nikoh", "guvohnoma", "id karta", "id-karta", "propiska", "document", "documents", "marriage",
