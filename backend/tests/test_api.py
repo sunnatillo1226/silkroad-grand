@@ -1033,3 +1033,11 @@ def test_clearly_not_english_has_no_false_alarm_on_short_english():
     assert not ai.clearly_not_english("Check-in is from 14:00, check-out until 12:00. Early check-in is subject to availability.")
     assert not ai.clearly_not_english("The Presidential Suite has two bedrooms and a jacuzzi; it costs 320$ per night.")
 
+
+def test_bring_pet_question_is_about_pets_not_late_arrival(client):
+    """"Uy hayvoni bilan kelsam bo'ladimi?" — hayvonlar qoidasi; kechasi kelish savoli esa avvalgidek ishlaydi."""
+    for q in ("Uy hayvoni bilan kelsam bo'ladimi?", "mushugim bilan kelsam bo'ladimi", "itim bilan kelsam mumkinmi"):
+        assert "hayvon" in chat(client, q)["answer"].lower(), q
+    assert "24 soat" in chat(client, "kechasi kelsam bo'ladimi?")["answer"]
+    assert "24 soat" in chat(client, "kech kelsam bo'ladimi?")["answer"]
+

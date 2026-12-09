@@ -65,6 +65,11 @@ def _answer(question: str, history: List[dict], rooms: list, lang: str) -> Tuple
     # "Salom, wifi bormi?" — salomlashish/rahmat/xayr so'zi boshqa aniq savol bilan kelsa, aniq savolga javob beramiz
     if len(scores) > 1 and scores[0][1] in ("greeting", "thanks", "bye"):
         scores = [x for x in scores if x[1] not in ("greeting", "thanks", "bye")] or scores
+    # "Uy hayvoni bilan kelsam bo'ladimi?" — "kelsam bo'ladimi" umumiy ibora; savolda kech/tun so'zi bo'lmasa va boshqa aniq mavzu
+    # (hayvon, bola, ...) bo'lsa, o'sha mavzuga javob beramiz, kechasi kelish haqida emas
+    if len(scores) > 1 and scores[0][1] == "late_arrival" and \
+            not has_word(q, ["kech", "tun", "night", "late", "поздно", "ночью", "ночь"]):
+        scores = [x for x in scores if x[1] != "late_arrival"]
     top = scores[0][1] if scores else None
     named_room = find_room(q, rooms)
 
