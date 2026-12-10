@@ -70,6 +70,11 @@ def _answer(question: str, history: List[dict], rooms: list, lang: str) -> Tuple
     if len(scores) > 1 and scores[0][1] == "late_arrival" and \
             not has_word(q, ["kech", "tun", "night", "late", "поздно", "ночью", "ночь"]):
         scores = [x for x in scores if x[1] != "late_arrival"]
+    # "Nonushta soat nechada?" / "Завтрак во сколько?" — "soat nechada" va "во сколько" umumiy vaqt iboralari: savolda check-in/check-out
+    # so'zi bo'lmasa va boshqa aniq mavzu (nonushta, restoran...) bo'lsa, o'sha mavzuga javob beramiz
+    if len(scores) > 1 and scores[0][1] == "checkin_out" and \
+            not any(w in q for w in ["check", "joylash", "kirish", "chiqish", "заезд", "выезд", "регистрац", "ro'yxatdan", "arriv"]):
+        scores = [x for x in scores if x[1] != "checkin_out"]
     # "Fitnes zal qayerda?" — faqat umumiy "qayerda" so'zi bilan joylashuv chiqqan bo'lsa, aniq mavzu (zal, nonushta...) muhimroq
     if len(scores) > 1 and scores[0][1] == "location":
         from suhbat.joylashuv import only_generic_location

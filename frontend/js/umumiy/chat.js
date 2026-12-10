@@ -117,6 +117,20 @@ const chat = (() => {
   }
   function yop() { panel.hidden = true; tugma.hidden = false; tugma.focus(); }
 
+  // Telefonda klaviatura ochilganda chat oynasi ekranning ko'rinib turgan qismiga moslashadi:
+  // sarlavha va × (yopish) tugmasi tepada qoladi, yozish joyi klaviatura ustida turadi.
+  const vv = window.visualViewport;
+  if (vv) {
+    const moslash = () => {
+      const telefon = window.matchMedia("(max-width: 640px)").matches;
+      panel.style.height = telefon ? `${Math.round(vv.height)}px` : "";
+      panel.style.top = telefon ? `${Math.round(vv.offsetTop)}px` : "";
+    };
+    vv.addEventListener("resize", moslash);
+    vv.addEventListener("scroll", moslash);
+    moslash();
+  }
+
   tugma.addEventListener("click", och);
   $("chatYopish").addEventListener("click", yop);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) yop(); });

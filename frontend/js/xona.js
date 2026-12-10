@@ -25,7 +25,7 @@ function xonaKarta(x) {
   const baho = x.avg_rating
     ? `<span class="xona-baho">${ikon("yulduz")} ${x.avg_rating}<span class="yashirin"> baho, </span><span class="izoh">(${x.review_count})</span></span>`
     : '<span class="izoh">Hali baho yo\'q</span>';
-  const sabablar = (x.match_reasons || []).slice(0, 3).map((s) => `<span class="chip">${esc(s)}</span>`).join("");
+  const sabablar = (x.match_reasons || []).slice(0, 3).map((s) => `<span class="chip">${esc(QULAYLIK_NOMI[s] || s)}</span>`).join("");   // "ish-stoli" -> "Ish stoli"
   return `
     <article class="xona ${x.remaining === 0 ? "band-xona" : ""}">
       <div class="xona-surat">

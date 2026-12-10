@@ -1435,3 +1435,41 @@ def test_total_price_question_is_calculated_by_code_not_ai(client, monkeypatch):
     monkeypatch.setattr(ai, "ai_chat", lambda *a, **k: "Nonushta **07:00–10:30** da.")
     r = client.post("/api/ai/chat", json={"messages": [{"role": "user", "content": "nonushta qachon?"}]}).json()
     assert r["source"] == "ai" and "**" not in r["answer"]
+
+
+def test_chat_fallback_breakfast_time_is_not_checkin_time(client):
+    """"Nonushta soat nechada?" — umumiy "soat nechada" iborasi check-in javobini chiqarmasligi kerak."""
+    def ask(q):
+        return client.post("/api/ai/chat", json={"messages": [{"role": "user", "content": q}]}).json()["answer"]
+    for q in ["Nonushta soat nechada?", "Завтрак во сколько?", "What time is breakfast?"]:
+        assert "07:00" in ask(q), q
+    # check-in savoli esa o'z javobini beradi
+    assert "14:00" in ask("Check-in soat nechada?")
+    assert "14:00" in ask("Soat nechada joylashaman?")
+
+
+def test_map_on_address_page_is_ready_before_server_answers(client):
+    """manzil.html dagi xarita server javobisiz darhol ochiladi va koordinatalari bazadagi (/api/hotel) bilan bir xil."""
+    from pathlib import Path
+    html = (Path(__file__).resolve().parents[2] / "frontend" / "manzil.html").read_text(encoding="utf-8")
+    h = client.get("/api/hotel").json()
+    k, u, d = h["latitude"], h["longitude"], 0.006
+
+    def js(x):          # JavaScript sonni qanday yozsa, shunday (69.277, 41.3125)
+        t = repr(x)
+        return t[:-2] if t.endswith(".0") else t
+    url = (f"https://www.openstreetmap.org/export/embed.html?bbox={js(u - d * 1.6)},{js(k - d)},{js(u + d * 1.6)},{js(k + d)}"
+           f"&amp;layer=mapnik&amp;marker={js(k)},{js(u)}")
+    assert f'id="xarita" src="{url}"' in html
+
+
+def test_ai_search_reasons_are_amenity_keys_known_to_the_site(client):
+    """AI qidiruv sabablaridagi qulaylik kalitlari ("ish-stoli") saytdagi QULAYLIK_NOMI lug'atida bor — kartada o'zbekcha chiqadi."""
+    import re
+    from pathlib import Path
+    js = (Path(__file__).resolve().parents[2] / "frontend" / "js" / "xona.js").read_text(encoding="utf-8")
+    lugat = js[js.index("const QULAYLIK_NOMI"):js.index("};", js.index("const QULAYLIK_NOMI"))]
+    nomlar = set(re.findall(r'"?([a-z-]+)"?:\s*"', lugat))
+    kalitlar = {a for r in client.get("/api/rooms").json() for a in r["amenities"]}
+    assert kalitlar <= nomlar, kalitlar - nomlar
+    assert "QULAYLIK_NOMI[s] || s" in js            # xona kartasidagi AI sabablari shu lug'atdan o'tadi

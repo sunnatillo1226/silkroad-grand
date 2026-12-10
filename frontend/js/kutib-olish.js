@@ -10,7 +10,7 @@ const VALET = [
 mehmonxona().then((h) => {
   $("bosqichlar").innerHTML = h.welcome.steps.map((s) => `
     <li>
-      <img src="${esc(s.image)}" alt="${esc(s.title)} (namunaviy surat)" width="1200" height="800" loading="lazy">
+      <img src="${esc(kichikSurat(s.image, 960))}" alt="${esc(s.title)} (namunaviy surat)" width="1200" height="800" loading="lazy">
       <div class="bosqich-matn"><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>
     </li>`).join("");
 

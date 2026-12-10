@@ -29,7 +29,7 @@ Mehmonxona xonalarini onlayn bron qilish sayti. Sun'iy intellekt (Groq orqali oc
 
 **Google uchun (SEO):** har sahifada alohida sarlavha va tavsif, `canonical` havola, ijtimoiy tarmoqlar uchun ko'rinish (Open Graph, `img/ulashish.jpg`), `sitemap.xml`, `robots.txt`; admin, bronlarim va 404 sahifalari indekslanmaydi. Google Search Console tasdiqlash fayli: `frontend/google350fbbbc71c6b05c.html` (o'chirmang).
 
-**Admin uchun** (`admin.html`): resepshn (QR-kod bilan mehmonni qabul qilish), **mehmonlar bazasi** (har bir mehmonning aloqa ma'lumotlari va bronlar tarixi, qidiruv, xodim izohi, CSV yuklab olish), mehmon bilan bog'lanish tugmalari (qo'ng'iroq va SMS — telefonda to'g'ridan-to'g'ri, kompyuterda raqam nusxalanadi; WhatsApp tayyor salom matni bilan; Telegram; email va Gmail; raqamni nusxalash), bronlar soni, tushum, bugungi bandlik foizi, sharhlar kayfiyati, barcha bronlar ro'yxati.
+**Admin uchun** (`admin.html`): resepshn (QR-kod bilan mehmonni qabul qilish), **mehmonlar bazasi** (har bir mehmonning aloqa ma'lumotlari va bronlar tarixi, qidiruv, xodim izohi, Excel (.xlsx) yuklab olish), mehmon bilan bog'lanish tugmalari (qo'ng'iroq va SMS — telefonda to'g'ridan-to'g'ri, kompyuterda raqam nusxalanadi; WhatsApp tayyor salom matni bilan; Telegram; email va Gmail; raqamni nusxalash), bronlar soni, tushum, bugungi bandlik foizi, sharhlar kayfiyati, barcha bronlar ro'yxati.
 
 **Sayt sahifalari** (har bo'lim alohida sahifa, hammasida bir xil menyu, pastki qism va AI chat):
 
@@ -77,7 +77,7 @@ silkroad-grand/
 │   ├── baza_tayyorlash.py   ← server yonganda: jadvallarni yaratish, boshlang'ich ma'lumot
 │   ├── database.py          ← bazaga ulanish
 │   ├── umumiy.py            ← bron kodi, bronni email + kod bilan topish
-│   ├── tests/               ← avtomatik testlar (pytest, 121 ta)
+│   ├── tests/               ← avtomatik testlar (pytest, 124 ta)
 │   ├── benchmark.py         ← tezlikni o'lchash skripti
 │   ├── requirements.txt, requirements-dev.txt, Procfile, .env.example
 └── frontend/                ← sayt qismi
@@ -91,7 +91,7 @@ silkroad-grand/
     ├── img/                 ← suratlar mavzu bo'yicha papkalarda: bino, lobbi, xonalar, hammom, restoran...
     ├── config.js            ← backend manzili (deploydan keyin o'zgartiriladi)
     ├── robots.txt, sitemap.xml
-    ├── tests/sayt_testi.js  ← sayt testi haqiqiy brauzerda (3 o'lcham, 175 tekshiruv)
+    ├── tests/sayt_testi.js  ← sayt testi haqiqiy brauzerda (3 o'lcham + 320px va 1366px, 189 tekshiruv)
     └── netlify.toml         ← Netlify sozlamasi (kesh va xavfsizlik sarlavhalari)
 ```
 
@@ -132,7 +132,7 @@ Kalit bo'lmasa yoki bepul limit tugasa ham sayt to'liq ishlaydi: AI o'rniga oddi
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-pytest -v              # 121 ta avtomatik test
+pytest -v              # 124 ta avtomatik test
 python benchmark.py    # tezlik o'lchovi (150 xona, 3000 bron)
 ```
 Sayt testi haqiqiy brauzerda (backend va sayt lokal ishlab turganda):

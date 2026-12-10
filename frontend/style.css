@@ -143,6 +143,7 @@ input:user-invalid, textarea:user-invalid { border-color: var(--anor); }
 .menyu a[aria-current="page"] { color: #fff; box-shadow: inset 0 -2px 0 var(--zar); border-radius: 0; }
 .menyu .menyu-bron { margin-left: 6px; border: 1.5px solid rgba(255, 255, 255, .3); border-radius: 999px; padding: 6px 14px; }
 .menyu .menyu-bron[aria-current="page"] { box-shadow: none; border-color: var(--zar); border-radius: 999px; }
+.menyu .menyu-cta { display: none; }   /* faqat juda tor telefonda ko'rinadi (16-bo'lim) */
 .yuqori-cta { min-height: 40px; padding: 8px 18px; }
 .menyu-tugma { display: none; width: 46px; height: 46px; border: 0; border-radius: var(--r-kichik); background: transparent; color: #fff; cursor: pointer; }
 .menyu-tugma .i { width: 26px; height: 26px; }
@@ -162,7 +163,8 @@ input:user-invalid, textarea:user-invalid { border-color: var(--anor); }
 .pastki-havolalar li { margin-bottom: 2px; break-inside: avoid; }
 /* Barmoq bilan bosish uchun havola balandligi kamida ~32px (WCAG 2.2: kamida 24px) */
 .pastki-havolalar a { text-decoration: none; display: inline-block; padding: 6px 0; }
-.pastki-izoh { border-top: 1px solid rgba(255, 255, 255, .12); padding-top: 18px; padding-bottom: 26px; font-size: .85rem; color: #a9b8d2; }
+.pastki-izoh { border-top: 1px solid rgba(255, 255, 255, .12); padding-top: 18px; font-size: .85rem; color: #a9b8d2; }
+.pastki .pastki-izoh { padding-bottom: 88px; }   /* pastdagi ↑ va chat tugmalari matnni to'smasin (telefondagi .wrap qoidasidan kuchliroq) */
 .pastki-izoh p { margin: 0 0 6px; }
 .pastki-izoh a { display: inline-block; padding: 4px 0; }
 
@@ -200,7 +202,7 @@ textarea[data-bir-qator] { min-height: 46px; resize: none; overflow: hidden; lin
 .bento { display: grid; grid-template-columns: 1.4fr 1fr 1fr; grid-template-rows: 230px 230px; gap: 14px; }
 .bento a { position: relative; display: block; overflow: hidden; border-radius: var(--r-orta); color: #fff; text-decoration: none; background: var(--lojuvard); }
 .bento-katta { grid-row: span 2; }
-.bento img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.bento img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; transition: transform .5s ease; }
 .bento a:hover img { transform: scale(1.04); }
 .bento a::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(14, 26, 54, .88)); }
 .bento-matn { position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 1; display: grid; gap: 2px; }
@@ -478,7 +480,7 @@ textarea[data-bir-qator] { min-height: 46px; resize: none; overflow: hidden; lin
 .hujjat:nth-child(4) { border-top-color: var(--anor); }
 .hujjat h3 { font-family: var(--matn-shrift); font-weight: 700; font-size: 1.05rem; }
 .hujjat ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: .95rem; }
-.shartlar { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 32px; }
+.shartlar { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 0 32px; }   /* 320px telefonda ham sig'adi */
 .shartlar div { padding: 16px 0; border-bottom: 1px solid var(--chiziq); }
 .shartlar dt { font-weight: 700; margin-bottom: 4px; }
 .shartlar dd { margin: 0; color: var(--kulrang); }
@@ -543,7 +545,7 @@ textarea[data-bir-qator] { min-height: 46px; resize: none; overflow: hidden; lin
 
 /* ============ 14) AI chat, xabarlar, tepaga tugmasi ============ */
 .chat-tugma {
-  position: fixed; right: 20px; bottom: 20px; z-index: 50; display: inline-flex; align-items: center; gap: 8px;
+  position: fixed; right: 20px; bottom: 20px; z-index: 50; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 52px; padding: 12px 20px; border: 0; border-radius: 999px; background: var(--firuza); color: #fff;
   font: 600 1rem/1 var(--matn-shrift); cursor: pointer; box-shadow: 0 10px 26px -8px rgba(15, 80, 90, .7);
 }
@@ -673,7 +675,7 @@ th { color: var(--kulrang); font-weight: 600; }
   .oyna-galereya { grid-template-columns: minmax(0, 1fr); }
   .oyna-kichik { grid-auto-flow: column; grid-auto-columns: 30%; grid-auto-rows: 70px; overflow-x: auto; }
   .bron-forma, .bron-forma fieldset, .sharh-forma, .ozgartirish { grid-template-columns: 1fr; }
-  .bron-forma { padding: 16px; }
+  .bron-forma { padding: 16px; scroll-margin-top: 64px; }
   .malumot-royxat { grid-template-columns: 1fr; }
   .bron-qidiruv { grid-template-columns: 1fr; }
   .surat-qator { grid-template-columns: 1fr; }
@@ -687,15 +689,25 @@ th { color: var(--kulrang); font-weight: 600; }
   .pastki-ichki { grid-template-columns: 1fr; gap: 26px; }
   .chat-tugma { right: 14px; bottom: 14px; width: 56px; height: 56px; padding: 0; }
   .chat-tugma span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .chat-panel { right: 0; bottom: 0; width: 100%; height: 100vh; height: 100dvh; border-radius: 0; }
+  .chat-panel { top: 0; right: 0; bottom: auto; width: 100%; height: 100vh; height: 100dvh; border-radius: 0; }
   .tepaga { left: 14px; bottom: 14px; }
   .bosqich-matn { padding-left: 62px; }
   .bosqich-matn::before { width: 46px; height: 46px; }
   .stat-qator { grid-template-columns: 1fr; }
 }
 @media (max-width: 380px) {
-  .yuqori-cta { display: none; }
+  /* Tor telefon: tepadagi «Bron qilish» ixchamlashadi, lekin yo'qolmaydi */
+  .logo { font-size: 1.02rem; gap: 6px; }
+  .logo img { width: 26px; height: 26px; }
+  .yuqori-ichki { gap: 6px; }
+  .yuqori-cta { min-height: 36px; padding: 6px 11px; font-size: .84rem; white-space: nowrap; }
   .qidiruv { grid-template-columns: 1fr; }
+}
+@media (max-width: 340px) {
+  /* Juda tor ekran (320px): tepada joy yetmaydi — «Bron qilish» menyu ichida turadi */
+  .yuqori-cta { display: none; }
+  .menyu-tugma { margin-left: auto; }
+  .menyu .menyu-cta { display: block; margin: 10px 0 0; padding: 12px; border: 0; border-radius: 999px; text-align: center; background: var(--zar); color: var(--siyoh); font-weight: 700; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
@@ -707,7 +719,7 @@ th { color: var(--kulrang); font-weight: 600; }
 /* Admin: mehmonlar bazasi va bog'lanish tugmalari */
 .mehmon-asboblar { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 12px 0 16px; }
 .mehmon-qidiruv { flex: 1 1 260px; display: grid; gap: 4px; }
-.mehmon-tor { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.mehmon-tor { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 14px; }
 .mehmon-karta { border: 1px solid var(--chiziq); border-radius: var(--r-orta); padding: 14px 16px; background: var(--oq); display: grid; gap: 6px; align-content: start; }
 .mehmon-karta p { margin: 0; }
 .aloqa-tugmalar { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }

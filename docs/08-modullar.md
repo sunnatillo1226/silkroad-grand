@@ -5,9 +5,9 @@ Dastur bitta katta fayl emas. U vazifasi bo'yicha ajratilgan qismlardan iborat:
 | Qism | Nima | Bizda |
 |---|---|---|
 | **Loyiha (asosiy) fayli** | Butun dasturni ishga tushiradi | `main.py` (ildizda), `backend/main.py` |
-| **Modul fayllari** | Dasturning mantiqi. Har modul bitta ishni bajaradi | Backend'da 26 ta `.py`, frontend'da 15 ta `.js` |
-| **Interfeys** | Foydalanuvchi ko'radigan qism va modullar bir-biri bilan gaplashadigan "eshiklar" | 11 ta HTML sahifa + `style.css`; 15 ta API manzili; `chatbot.py`, `aloqa.js` kabi interfeys fayllari |
-| **Qo'shimcha obyektlar** | Kod emas, lekin dastur ishlashi uchun kerak | 63 ta rasm, sozlama fayllari, baza, testlar, hujjatlar |
+| **Modul fayllari** | Dasturning mantiqi. Har modul bitta ishni bajaradi | Backend'da 27 ta `.py`, frontend'da 16 ta `.js` |
+| **Interfeys** | Foydalanuvchi ko'radigan qism va modullar bir-biri bilan gaplashadigan "eshiklar" | 11 ta HTML sahifa + `style.css`; 23 ta API manzili; `chatbot.py`, `aloqa.js` kabi interfeys fayllari |
+| **Qo'shimcha obyektlar** | Kod emas, lekin dastur ishlashi uchun kerak | 65 ta rasm, sozlama fayllari, baza, testlar, hujjatlar |
 
 ---
 
@@ -57,6 +57,7 @@ Dastur bitta katta fayl emas. U vazifasi bo'yicha ajratilgan qismlardan iborat:
 | `umumiy/aloqa.js` | **Server bilan aloqa interfeysi**: `api()`, `mehmonxona()`, `xonalarRoyxati()` |
 | `umumiy/sahifa.js` | Menyu, "tepaga" tugmasi, pastki qism, AI holati |
 | `umumiy/chat.js` | AI chat oynasi (tashqariga `chat.och()`, `chat.yubor()` beradi) |
+| `umumiy/xlsx.js` | Excel (.xlsx) fayl yasaydi (tashqi kutubxonasiz); faqat admin panelda ishlatiladi (mehmonlar bazasini yuklab olish) |
 | `xona.js` | Xona kartasi va xona oynasi: suratlar, bron formasi, sharhlar |
 | `bosh.js`, `xonalar.js`, `bino.js`, `kutib-olish.js`, `qulayliklar.js`, `suratlar.js`, `manzil.js`, `qoidalar.js`, `bronlarim.js`, `admin.js` | Har sahifaning o'z moduli (nomi sahifa nomi bilan bir xil) |
 
@@ -65,7 +66,7 @@ Ulanish tartibi muhim, chunki har bir fayl o'zidan oldingilarini ishlatadi:
 
 ### 2.3. Modul + interfeys: suhbat moduli misolida
 
-Suhbat mexanizmi `suhbat/` papkasidagi 7 ta faylga bo'lingan. Boshqa fayllar (`ai.py`, `routerlar/yordamchi_ai.py`, testlar) bu papkaga to'g'ridan-to'g'ri murojaat qilmaydi: ular faqat **interfeys fayli** `chatbot.py` dan foydalanadi. Interfeys tashqariga faqat kerakli narsalarni ochadi:
+Suhbat mexanizmi `suhbat/` papkasidagi 8 ta moduliga bo'lingan. Boshqa fayllar (`ai.py`, `routerlar/yordamchi_ai.py`, testlar) bu papkaga to'g'ridan-to'g'ri murojaat qilmaydi: ular faqat **interfeys fayli** `chatbot.py` dan foydalanadi. Interfeys tashqariga faqat kerakli narsalarni ochadi:
 
 ```python
 # chatbot.py — suhbat modulining INTERFEYSI
@@ -133,12 +134,12 @@ Sayt server bilan JSON orqali, quyidagi manzillar bo'yicha gaplashadi (to'liq hu
 
 | Obyekt | Nima | Qayerda |
 |---|---|---|
-| Rasmlar | 63 ta surat: bino, lobbi, xonalar, hammom, balkon, restoran, zallar, hovli, xiyobon, avtoturargoh | `frontend/img/` (mualliflar: `img/MUALLIFLAR.md`) |
+| Rasmlar | 65 ta surat: bino, lobbi, xonalar, hammom, balkon, restoran, zallar, hovli, xiyobon, avtoturargoh | `frontend/img/` (mualliflar: `img/MUALLIFLAR.md`) |
 | Baza | 4 jadval: `rooms`, `bookings`, `reviews`, `guest_notes` | Lokal: `backend/hotel.db` (SQLite); internetda: Neon (PostgreSQL) |
 | Sozlamalar | Backend manzili; Netlify va Render sozlamalari; kalitlar namunasi | `frontend/config.js`, `frontend/netlify.toml`, `backend/Procfile`, `backend/.env.example` |
 | Kutubxonalar ro'yxati | Python paketlari | `backend/requirements.txt`, `requirements-dev.txt` |
 | Qidiruv tizimlari uchun | Google'ga sahifalar ro'yxati | `frontend/robots.txt`, `frontend/sitemap.xml` |
-| Testlar | 121 ta backend testi; brauzerda 175 tekshiruv | `backend/tests/`, `frontend/tests/sayt_testi.js` |
+| Testlar | 124 ta backend testi; brauzerda 189 tekshiruv | `backend/tests/`, `frontend/tests/sayt_testi.js` |
 | Avtomatik tekshiruv | GitHub'ga har yuklashda testlar o'zi yuradi | `.github/workflows/test.yml` |
 | Hujjatlar | Talablar, loyihalash, test, tezlik, standartlar, fayllar xaritasi | `docs/`, `README.md`, `backend/BU_YERDA_NIMA.md` |
 

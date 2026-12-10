@@ -2,6 +2,8 @@
 //   1) Har bir sahifa: JavaScript xatosi yo'qligi, sahifa ekrandan gorizontal toshib chiqmasligi, suratlar fayli bo'sh emasligi.
 //   2) Asosiy jarayonlar: qidiruv -> xonalar -> xona oynasi -> bron -> Bronlarim (ko'rish, o'zgartirish, bekor qilish),
 //      AI qidiruv, filtrlar, saralash, Bino qavatlari, Suratlar (katta ko'rish), menyu, AI chat, admin panel.
+//   3) Qurilmalar: 320px telefon va 1366px noutbukda toshmaslik, «Bron qilish» tor ekranda, chat tugmasi, pastki
+//      matnni suzuvchi tugmalar to'smasligi, xarita serversiz yuklanishi, kichraytirilgan suratlar, AI qidiruv teglari.
 // Ishga tushirish (backend va sayt lokal ishlab turganda: main.py ni Run qiling yoki 8000 va 5500 portlarni yoqing):
 //   cd frontend/tests
 //   npm install playwright && npx playwright install chromium
@@ -195,10 +197,119 @@ async function jarayonlar(browser, W, H) {
     await page.click("#kirishForma button");
     await page.waitForSelector("#panel:not([hidden])");
     ok(`${W}px admin: statistika`, (await page.locator(".stat").count()) === 4 && (await page.locator("#bronQatorlar tr").count()) >= 1);
+    // Mehmonlar bazasi -> Excel (.xlsx): haqiqiy zip ("PK") bo'lishi va nomi .xlsx bilan tugashi kerak
+    const [yuklash] = await Promise.all([page.waitForEvent("download"), page.click("#mehmonCsv")]);
+    const yol = await yuklash.path();
+    const bayt = require("fs").readFileSync(yol);
+    ok(`${W}px admin: mehmonlar Excel (.xlsx) fayli`, /\.xlsx$/.test(yuklash.suggestedFilename()) && bayt.slice(0, 2).toString() === "PK" && bayt.length > 1500);
   }
 
   ok(`${W}px: JavaScript xatolari yo'q`, errs.length === 0, errs.join(" | "));
   await ctx.close();
+}
+
+// 3) Telefon va noutbukka xos joylar: eng tor telefon (320px), tugmalar bir-birini to'smasligi, chat, xarita
+async function qurilmalar(browser) {
+  // 320px (eng tor telefon) va 1366px (eng ko'p tarqalgan noutbuk): hech bir sahifa yon tomonga toshmaydi
+  for (const [W, H] of [[320, 640], [1366, 768]]) {
+    const ctx = await browser.newContext({ viewport: { width: W, height: H } });
+    const page = await ctx.newPage();
+    const toshgan = [];
+    for (const s of SAHIFALAR) {
+      await page.goto(BASE + s + ".html", { waitUntil: "networkidle" });
+      const t = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      if (t > 1) toshgan.push(`${s} (${t}px)`);
+    }
+    ok(`${W}px: 11 ta sahifaning birortasi ham yon tomonga toshmaydi`, !toshgan.length, toshgan.join(", "));
+    await ctx.close();
+  }
+
+  // Tor telefonlarda «Bron qilish»: 360px da tepada (logotip va menyu tugmasiga tegmay, bir qatorda), 320px da menyu ichida
+  for (const W of [320, 360]) {
+    const ctx = await browser.newContext({ viewport: { width: W, height: 700 } });
+    const page = await ctx.newPage();
+    await page.goto(BASE + "index.html", { waitUntil: "networkidle" });
+    const o = await page.evaluate(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect();
+      return { cta: r(".yuqori-cta"), logo: r(".logo"), menyu: r(".menyu-tugma") };
+    });
+    if (W === 360) {
+      ok("360px: «Bron qilish» tepada ko'rinadi va hech narsaga tegmaydi",
+        o.cta.width > 0 && o.cta.left >= o.logo.right && o.cta.right <= o.menyu.left && o.cta.height <= 40);
+    } else {
+      await page.click("#menyuTugma");
+      await page.waitForTimeout(400);                                     // menyu ochilish animatsiyasi
+      ok("320px: «Bron qilish» menyu ichida bor", await page.locator("#menyu .menyu-cta").isVisible());
+    }
+    await ctx.close();
+  }
+
+  // Telefon: chat tugmasi belgisi doira markazida; sahifa oxirida pastki havolalarni suzuvchi tugmalar to'smaydi
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    await page.goto(BASE + "xonalar.html", { waitUntil: "networkidle" });
+    const farq = await page.evaluate(() => {
+      const t = document.querySelector(".chat-tugma").getBoundingClientRect(), i = document.querySelector(".chat-tugma .i").getBoundingClientRect();
+      return Math.abs((t.left + t.width / 2) - (i.left + i.width / 2));
+    });
+    ok("390px: chat tugmasi belgisi doira markazida", farq <= 2, farq + "px");
+    for (let i = 0; i < 4; i++) {                                         // pastdagi suratlar yuklanib sahifa uzayadi — oxirigacha tushamiz
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(300);
+    }
+    const tosilgan = await page.evaluate(() => {
+      const tugmalar = [...document.querySelectorAll(".chat-tugma, .tepaga.korinadi")].map((b) => b.getBoundingClientRect());
+      return [...document.querySelectorAll(".pastki-izoh a, .pastki-izoh p")].some((el) => {
+        const r = el.getBoundingClientRect();
+        return tugmalar.some((b) => r.bottom > b.top && r.top < b.bottom && r.right > b.left && r.left < b.right);
+      });
+    });
+    ok("390px: sahifa oxirida pastki matnni ↑ va chat tugmalari to'smaydi", !tosilgan);
+    await page.click(".chat-tugma");
+    const yopish = await page.evaluate(() => document.querySelector("#chatYopish").getBoundingClientRect().top);
+    ok("390px: chat oynasi ochilganda sarlavhadagi yopish tugmasi ekranda", yopish >= 0 && yopish < 120, yopish + "px");
+    await ctx.close();
+  }
+
+  // Manzil: xarita server javobini kutmaydi (API so'rovlari ataylab to'silganda ham xarita manzili tayyor)
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+    const page = await ctx.newPage();
+    await page.route(/\/api\//, (r) => r.abort());
+    await page.goto(BASE + "manzil.html", { waitUntil: "domcontentloaded" });
+    ok("manzil: xarita server javobisiz ham darhol yuklanadi", /openstreetmap\.org\/export\/embed/.test(await page.getAttribute("#xarita", "src") || ""));
+    await ctx.close();
+  }
+
+  // Kutib olish: suratlar kichraytirilgan (Netlify ?w=) holda so'raladi
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+    const page = await ctx.newPage();
+    await page.goto(BASE + "kutib-olish.html", { waitUntil: "networkidle" });
+    const srclar = await page.$$eval("#bosqichlar img", (r) => r.map((i) => i.getAttribute("src")));
+    ok("kutib olish: 5 ta bosqich surati kichraytirilgan holda", srclar.length === 5 && srclar.every((s) => /\?w=\d+$/.test(s)), srclar[0]);
+    await ctx.close();
+  }
+
+  // Xonalar: «Kimlar uchun?» tanlangandan keyin AI qidiruv — tanlov tozalanadi, sabablar o'zbekcha («ish-stoli» emas)
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+    const page = await ctx.newPage();
+    await page.goto(BASE + "xonalar.html", { waitUntil: "networkidle" });
+    await page.click('#kimUchun [data-kim="family"]');
+    await page.waitForTimeout(500);
+    await page.fill("#aiMatn", "yolg'iz o'zim, ish stoli kerak");
+    await page.press("#aiMatn", "Enter");
+    await page.waitForSelector("#aiTushundi:not([hidden])");
+    await page.waitForTimeout(300);
+    const yongan = await page.$$eval('#kimUchun [aria-pressed="true"]', (r) => r.map((b) => b.dataset.kim));
+    ok("xonalar: AI qidiruvdan keyin «Kimlar uchun?» tanlovi tozalanadi", yongan.length === 1 && yongan[0] === "", yongan.join(","));
+    const teglar = await page.$$eval("#xonaRoyxat .chip, #aiTushundi .chip", (r) => r.map((c) => c.textContent.trim()));
+    ok("xonalar: AI sabablari o'zbekcha («Ish stoli»), texnik kalit emas",
+      teglar.includes("Ish stoli") && !teglar.some((t) => /^[a-z]+-[a-z]+$/.test(t)), teglar.slice(0, 6).join(" | "));
+    await ctx.close();
+  }
 }
 
 (async () => {
@@ -207,6 +318,7 @@ async function jarayonlar(browser, W, H) {
     await sahifalarniTekshir(browser, W, H);
     await jarayonlar(browser, W, H);
   }
+  await qurilmalar(browser);
   await browser.close();
   console.log(fails ? `\n${fails} ta XATO` : "\nHAMMASI OK");
   process.exit(fails ? 1 : 0);

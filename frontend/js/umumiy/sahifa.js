@@ -7,6 +7,8 @@
   const tugma = $("menyuTugma");
   const menyu = $("menyu");
   if (!tugma || !menyu) return;
+  // Juda tor telefonda (≤ 340px) tepadagi «Bron qilish» tugmasi sig'maydi — shuning uchun u menyu ichida ham bor
+  if (!menyu.querySelector(".menyu-cta")) menyu.insertAdjacentHTML("beforeend", '<a href="xonalar.html" class="menyu-cta">Bron qilish</a>');
   const yop = () => { document.body.classList.remove("menyu-ochiq"); tugma.setAttribute("aria-expanded", "false"); tugma.setAttribute("aria-label", "Menyuni ochish"); };
   tugma.addEventListener("click", () => {
     const ochiq = document.body.classList.toggle("menyu-ochiq");

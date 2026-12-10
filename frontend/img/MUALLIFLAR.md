@@ -81,8 +81,8 @@ Suratlar Pexels (https://www.pexels.com/license/) va Pixabay saytlaridan olingan
 | yolak/yolak-3.jpg | Rafael Rodrigues | https://www.pexels.com/photo/34728173/ |
 | zallar/banket-zali.jpg | Matheus Bertelli | https://www.pexels.com/photo/17057001/ |
 | zallar/konferensiya-zali.jpg | Matheus Bertelli | https://www.pexels.com/photo/17056964/ |
-| balkon/balkondan-korinish.jpg | Kimpton Sawyer Hotel balkonidan (Pexels) | https://www.pexels.com/photo/18559573/ |
-| lobbi/lobbi-resepshn.jpg, lobbi/lobbi-kutish-zonasi.jpg | foydalanuvchi taqdim etgan namunalar (manba/litsenziyasi o'quv loyihasi uchun alohida tekshirilishi kerak) | — |
+| balkon/balkondan-korinish.jpg | Kimpton Sawyer Hotel balkonidan (Pexels), reklama yozuvi tushmasligi uchun kesilgan | https://www.pexels.com/photo/18559573/ |
+| lobbi/lobbi-resepshn.jpg, lobbi/lobbi-kutish-zonasi.jpg | loyiha muallifi taqdim etgan namunaviy suratlar (faqat o'quv maqsadida ishlatilgan) | — |
 | fitnes/ayollar-pilates.jpg | Gustavo Fring | https://www.pexels.com/photo/8769166/ |
 | fitnes/ayollar-kardio.jpg | Denys Gromov | https://www.pexels.com/photo/4716814/ |
 | fitnes/erkaklar-gantellar.jpg | 大 董 | https://www.pexels.com/photo/40371837/ |

@@ -11,8 +11,8 @@
 ## 3.2. Natija
 | Test to'plami | Soni | O'tdi | O'tmadi |
 |---|---|---|---|
-| `pytest` (backend) | 121 | 121 | 0 |
-| Sayt testi haqiqiy brauzerda (sayt_testi.js, 3 o'lcham) | 175 | 175 | 0 |
+| `pytest` (backend) | 124 | 124 | 0 |
+| Sayt testi haqiqiy brauzerda (sayt_testi.js: 3 asosiy o'lcham + 320px telefon va 1366px noutbuk) | 189 | 189 | 0 |
 
 Ishga tushirish:
 - Backend testlari: `cd backend && pip install -r requirements-dev.txt && pytest -v`
@@ -69,8 +69,18 @@ Ishga tushirish:
 | 22 | "Jakuzili xona" so'rovida jakuzili xona birinchi chiqmasdi; "tozalanmagan" sharhi neytral deb baholanardi | Qulaylik ball tizimida kam og'irlikka ega edi; "toza" so'zi "tozalanmagan" ichida topilardi | So'ralgan qulaylikli xonalar birinchi; o'zbekcha inkor qo'shimchasi (-ma-) va "yomon emas" tushuniladi; `test_requested_amenity_rooms_come_first`, `test_sentiment_fallback_understands_negation` |
 | 23 | Bosh sahifada "Mehmonlar eng ko'p tanlagan xonalar" deyilgan, lekin xonalar baho bo'yicha saralanardi | Sarlavha funksiyaga mos emas edi | Sarlavha "eng yuqori baholagan" qilindi |
 | 24 | Bron qurilmada mehmondan so'ramasdan saqlanardi | Saqlash shartsiz edi | "Shu qurilmada eslab qolish" belgisi bilan (umumiy kompyuterda olib tashlash mumkin) |
-| 25 | Brauzer testi suratlar fayli butunligini tekshirmasdi | — | Har sahifadagi suratlar fayli tekshiriladi (175 tekshiruv) |
+| 25 | Brauzer testi suratlar fayli butunligini tekshirmasdi | — | Har sahifadagi suratlar fayli tekshiriladi |
 | 26 | Jonli sinovda AI "Deluxe, 3 kishi, 2 kecha" savoliga qo'shimcha karavotni unutib 190$ dedi (to'g'risi 220$); javobda `**` belgilari chiqardi | Til modeli arifmetikada adashishi mumkin | Jami narx savolini kod hisoblaydi (`exact_total`), AI javobidan markdown belgilari olib tashlanadi; `test_total_price_question_is_calculated_by_code_not_ai` |
+| 27 | Mehmonlar CSV fayli Excelda ustunlarga bo'linmasdi, hamma ma'lumot bitta katakka tushardi | CSV'da ustun ajratgichi (";" yoki ",") kompyuter tiliga bog'liq | CSV o'rniga haqiqiy Excel (.xlsx) fayl yaratiladi (`js/umumiy/xlsx.js`): ustunlar, rangli sarlavha, qotirilgan qator, filtr; brauzer testi faylni tekshiradi |
+| 28 | Zaxira chatda "Nonushta soat nechada?" deb so'ralganda check-in vaqti aytilardi | "soat nechada" va "во сколько" umumiy vaqt iboralari check-in mavzusiga ball berardi | Savolda check-in/check-out so'zi bo'lmasa, aniq mavzu (nonushta, restoran) ustun; `test_chat_fallback_breakfast_time_is_not_checkin_time` |
+| 29 | Telefonda chat tugmasidagi belgi doira markazida emas, chapga surilgan edi | `justify-content` yozilmagan edi | `justify-content: center`; brauzer testi belgining markazda turishini o'lchaydi |
+| 30 | Telefonda sahifa oxiridagi matnni ↑ va chat tugmalari to'sib qo'yardi | Footerning pastki bo'shlig'ini telefondagi `.wrap` qoidasi bekor qilardi (0px) | `.pastki .pastki-izoh { padding-bottom: 88px }`; test tugmalar matnga tegmasligini tekshiradi |
+| 31 | 320px telefonda «Qoidalar» sahifasi yon tomonga 16px toshardi; admin paneldagi mehmon kartalari ham | `minmax(320px, 1fr)` ekrandan keng edi | `minmax(min(320px, 100%), 1fr)`; 320px va 1366px da 11 sahifa tekshiriladi |
+| 32 | 380px dan tor telefonda «Bron qilish» tugmasi butunlay yo'qolardi | Joy yetmagani uchun yashirilgan, menyuga qo'shilmagan edi | 341–380px da ixcham tugma, 320–340px da menyu ichida |
+| 33 | AI qidiruvdan keyin kartada «ish-stoli» kabi texnik so'z chiqardi; «Kimlar uchun?» tanlovi yonib qolardi | Sabablar lug'atdan o'tkazilmasdi; tanlov tozalanmasdi | `QULAYLIK_NOMI` orqali o'zbekcha; AI qidiruvda tanlov tozalanadi; pytest + brauzer testi |
+| 34 | Manzil sahifasida xarita server uyg'onguncha bo'sh turardi | Xarita manzili faqat `/api/hotel` javobidan keyin qo'yilardi | Xarita `manzil.html` da tayyor; koordinatalar bazadagi bilan bir xilligini pytest tekshiradi |
+| 35 | Telefonda klaviatura ochilganda chat sarlavhasi (× tugmasi) ekrandan chiqib ketishi mumkin edi | Oyna pastdan mahkamlangan, klaviatura balandligi hisobga olinmasdi | Oyna `visualViewport` bo'yicha ko'rinib turgan qismga moslashadi |
+| 36 | Deluxe xona suratida chet eldagi arena yozuvi ko'rinardi; «Kutib olish» suratlari kichraytirilmasdi; ertalab 07:00 da birinchi mehmon server uyg'onishini kutardi | Surat tanlovi; `kichikSurat()` ishlatilmagan; uyg'otish 07:00 da boshlanardi | Surat yozuvsiz qismigacha kesildi; suratlar `?w=960`; uyg'otish 06:40 dan |
 
 ## 3.5. Qo'lda tekshiruv ro'yxati (himoya oldidan ko'rib chiqing)
 | Tekshiruv | Natija |

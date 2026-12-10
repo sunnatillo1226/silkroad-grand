@@ -32,7 +32,7 @@ Kodni PyCharm'da oching. Faylni tez topish: `Ctrl+Shift+N` (fayl nomi), qatorga 
 | Kod yo'qolsa | `backend/routerlar/mehmonxona.py` | 260 | `recover_bookings` — email + hujjat raqami bilan topadi |
 | Admin kaliti tekshiruvi | `backend/himoya.py` | 24 | `require_admin` — `X-Admin-Key` sarlavhasini tekshiradi |
 | Tezlik cheklovi | `backend/himoya.py` | 47 | `client_ip` va `rate_limited` — bir IP va hamma birgalikda daqiqadagi so'rovlar soni |
-| Xodimlar paneli (sayt) | `frontend/js/admin.js` | 33, 208, 245 | `yukla` — statistika va bronlar; `kodBilanTop` — QR/kod bo'yicha bron; `panelniOch` — kirish |
+| Xodimlar paneli (sayt) | `frontend/js/admin.js` | 33, 202, 239 | `yukla` — statistika va bronlar; `kodBilanTop` — QR/kod bo'yicha bron; `panelniOch` — kirish |
 | Resepshn: keldi / ketdi | `backend/routerlar/admin.py` | 106, 125 | `admin_check_in`, `admin_check_out` |
 | Mehmonlar bazasi | `backend/routerlar/admin.py` | 143, 175, 188 | Bronlardan email bo'yicha yig'adi; izoh `guest_notes` jadvaliga yoziladi |
 | Sayt backend bilan qanday gaplashadi? | `frontend/js/umumiy/aloqa.js`, `frontend/config.js` | 13 | `api()` — barcha `fetch` so'rovlari shu yerdan; `config.js` — backend manzili |
@@ -92,7 +92,7 @@ Ishlash tartibi: gap Groq modeliga yuboriladi → model JSON filtr qaytaradi (`a
 | Bir xonani ikki kishi bir vaqtda bron qilsa-chi? | `create_booking` ichida qulf (`BOOKING_LOCK` + `with_for_update`), test: `test_parallel_bookings_never_exceed_room_quantity` |
 | Pasport raqami xavfsizmi? | API faqat niqoblangan ko'rinishini (`••••567`) qaytaradi. O'quv loyihasida faqat namunaviy raqamlar ishlatiladi; haqiqiy xizmatda shifrlash kerak |
 | Nikoh guvohnomasi qonun talabimi? | Yo'q — bu loyihada belgilangan namunaviy mehmonxona qoidasi |
-| Testlar bormi? | 121 ta backend testi (`pytest`), 175 ta brauzer tekshiruvi (Playwright), tezlik testi `backend/benchmark.py` |
+| Testlar bormi? | 124 ta backend testi (`pytest`), 189 ta brauzer tekshiruvi (Playwright: telefon 320–390px, planshet, noutbuk 1366px, kompyuter), tezlik testi `backend/benchmark.py` |
 | Telefon raqami, email nega namunaviy? | Mehmonxona namunaviy (o'quv); har sahifa pastida yozilgan |
 | Nega domen `amor-grand-hotel`? | Netlify'dagi loyiha nomi; brend nomi — Silk Road Grand |
 | To'lov bormi? | Yo'q, ataylab qo'shilmagan (talablar 1.6-bo'lim): to'lov joylashish paytida olinadi |

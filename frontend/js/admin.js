@@ -1,5 +1,5 @@
 /* admin.js — Admin panel (admin.html, faqat xodimlar uchun): resepshn (QR-kod bilan mehmonni qabul qilish),
-   mehmonlar bazasi (aloqa tugmalari, xodim izohi, CSV), statistika va barcha bronlar. Har so'rovda "X-Admin-Key" sarlavhasi yuboriladi. Kalit — serverdagi ADMIN_KEY (Render -> Environment).
+   mehmonlar bazasi (aloqa tugmalari, xodim izohi, Excel), statistika va barcha bronlar. Har so'rovda "X-Admin-Key" sarlavhasi yuboriladi. Kalit — serverdagi ADMIN_KEY (Render -> Environment).
    QR-kod havolasi: admin.html#bron=SR-2026-00001 — kirgandan keyin shu bron o'zi ochiladi. */
 
 // Kalit odatda faqat shu oynada (sessionStorage) turadi. "Shu qurilmada eslab qolish" belgilansa —
@@ -155,21 +155,15 @@ $("mehmonRoyxat").addEventListener("click", async (e) => {
   }
 });
 
-// CSV (Excel ochadi): ";" ajratgich, UTF-8 BOM; "=+-@" bilan boshlangan qiymat formula bo'lib ketmasligi uchun "'" qo'yiladi
-function csvQiymat(v) {
-  let s = String(v ?? "");
-  if (/^[=+\-@]/.test(s)) s = "'" + s;
-  return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
-
+// Excel (.xlsx) yuklab olish: har qanday kompyuterda ustunlarga bo'lingan holda ochiladi (js/umumiy/xlsx.js)
 $("mehmonCsv").addEventListener("click", () => {
-  const sarlavha = ["Ism", "Email", "Telefon", "Bronlar", "Bekor qilingan", "Jami ($)", "Oxirgi bron", "Kirish", "Chiqish", "Bron kodlari", "Izoh"];
-  const qatorlar = mehmonlar.map((g) => [g.name, g.email, g.phone, g.bookings, g.cancelled, g.total_spent, g.last_booking.code,
-    g.last_booking.check_in, g.last_booking.check_out, g.codes.join(", "), g.note]);
-  const csv = "\ufeff" + [sarlavha, ...qatorlar].map((q) => q.map(csvQiymat).join(";")).join("\r\n");
+  const sarlavha = ["Ism", "Email", "Telefon", "Faol bronlar", "Bekor qilingan", "Jami ($)", "Oxirgi bron", "Kirish sanasi", "Chiqish sanasi", "Barcha bron kodlari", "Xodim izohi"];
+  const qatorlar = mehmonlar.map((g) => [g.name, g.email, g.phone || "", g.bookings, g.cancelled, g.total_spent, g.last_booking.code,
+    g.last_booking.check_in, g.last_booking.check_out, g.codes.join(", "), g.note || ""]);
+  const blob = xlsxYarat(sarlavha, qatorlar, [24, 30, 18, 12, 14, 11, 16, 14, 14, 34, 40], "Mehmonlar");
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  a.download = `mehmonlar-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.href = URL.createObjectURL(blob);
+  a.download = `mehmonlar-${new Date().toISOString().slice(0, 10)}.xlsx`;
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });

@@ -98,8 +98,8 @@ Ma'lumotlar himoyalanganmi?
 ## 6. Maintainability (qo'llab-quvvatlash qulayligi)
 Kodni o'zgartirish, tuzatish osonmi?
 
-- Kod modullarga bo'lingan: `routerlar/` (API), `suhbat/` (chatbot), `services.py` (biznes qoidalar), frontendda `js/umumiy/` (4 modul). Batafsil: `08-modullar.md`.
-- **121 ta avtomatik test** (`backend/tests/`) va brauzerda 175 ta tekshiruv (`frontend/tests/sayt_testi.js`) — hammasi o'tadi (9-dekabr).
+- Kod modullarga bo'lingan: `routerlar/` (API), `suhbat/` (chatbot), `services.py` (biznes qoidalar), frontendda `js/umumiy/` (5 modul). Batafsil: `08-modullar.md`.
+- **124 ta avtomatik test** (`backend/tests/`) va brauzerda 189 ta tekshiruv (`frontend/tests/sayt_testi.js`) — hammasi o'tadi (10-dekabr).
 - GitHub'ga har yuborishda testlar avtomatik ishlaydi (`.github/workflows/test.yml`).
 
 ## 7. Portability (ko'chiriluvchanlik)
@@ -116,7 +116,7 @@ Tizim to'xtovsiz va xatosiz ishlaydimi?
 - AI ishlamasa — zaxira model (Groq ikkinchi model), u ham ishlamasa — tayyor javoblar (`chatbot.py`).
 - **Tuzatildi:**
   - Bepul Render serveri 15 daqiqada uxlab, birinchi so'rov **33 soniya** kutardi. Endi Netlify rejali funksiyasi
-    (`frontend/funksiyalar/uygotish.mjs`) har 10 daqiqada (07:00–23:00) serverni uyg'otib turadi.
+    (`frontend/funksiyalar/uygotish.mjs`) har 10 daqiqada (06:40–23:00) serverni uyg'otib turadi.
   - Neon bazasi uxlaganda eski ulanishlar uzilib, keyingi so'rov **500 xato** berardi (brauzerda "CORS xatosi").
     Endi `pool_pre_ping=True` (`database.py`) — ulanish ishlatishdan oldin tekshiriladi. Haqiqiy PostgreSQL'da sinaldi:
     eski kod — 500, yangi kod — 200.

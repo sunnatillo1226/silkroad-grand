@@ -41,7 +41,7 @@ Mehmonlar mehmonxona xonalarini onlayn, tez va qulay bron qilishi uchun veb-tizi
 | FR-16 | Bron kodi yo'qolsa, mehmon email va hujjat raqami orqali bronlarini qayta topadi (so'rovlar soni cheklangan) |
 | FR-17 | Bron QR-kodini rasm (PNG) qilib saqlash, kalendarga (.ics) qo'shish va ulashish mumkin; xohlasa bron shu qurilmada eslab qolinadi (hujjat raqami saqlanmaydi) |
 | FR-18 | Resepshn: QR-kod yoki bron kodi bilan bronni topish, mehmon keldi/ketdi deb belgilash |
-| FR-19 | Admin "Mehmonlar bazasi": bronlardan email bo'yicha yig'iladi, qidiruv, xodim izohi, CSV, mehmon bilan bog'lanish tugmalari (qo'ng'iroq, SMS, email, WhatsApp, Telegram) |
+| FR-19 | Admin "Mehmonlar bazasi": bronlardan email bo'yicha yig'iladi, qidiruv, xodim izohi, Excel (.xlsx), mehmon bilan bog'lanish tugmalari (qo'ng'iroq, SMS, email, WhatsApp, Telegram) |
 
 ## 1.5. Nofunksional talablar
 | Kod | Turi | Talab | Qanday tekshiriladi |

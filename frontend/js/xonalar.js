@@ -111,6 +111,9 @@ async function aiQidir(matn) {
     if ($("fKirish").value && $("fChiqish").value > $("fKirish").value) { body.check_in = $("fKirish").value; body.check_out = $("fChiqish").value; }
     const data = await api("/api/ai/recommend", { method: "POST", body: JSON.stringify(body) });
     holat.xonalar = data.rooms;
+    holat.kim = "";                       // «Kimlar uchun?» tanlovi endi kuchda emas — tugma ham o'chadi
+    kimTugmalari();
+    $("kimIzoh").hidden = true;
     $("saralash").value = "";
     chiz();
     const f = data.filters, qismlar = [];

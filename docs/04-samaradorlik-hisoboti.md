@@ -32,7 +32,7 @@
 | **GZip siqish** (`GZipMiddleware`) | Javob hajmi ~15 marta kichik => sekin internetda sayt tez ochiladi |
 | **AI kutish chegarasi** (chat 20 s, qolganlari 8 s, ulanish 4 s) | AI sekin bo'lsa, mehmon uzoq kutmasdan zaxira javob oladi |
 | **Skelet kartalar** (yuklanish holati), `defer` skriptlar, favicon so'rovi yo'q | Foydalanuvchi uchun sayt tezroq "his qilinadi" |
-| **Brauzer keshi** (Netlify sarlavhalari: CSS/JS 1 soat) | Qayta kirganda sayt deyarli darrov ochiladi |
+| **Brauzer keshi** (Netlify sarlavhalari: CSS/JS har safar o'zgarganini so'raydi — o'zgarmasa 304, suratlar 7 kun saqlanadi) | Qayta kirganda sayt tez ochiladi, yangilangan sayt eski fayl bilan buzilmaydi |
 | **`X-Process-Time` sarlavhasi** | Har bir javobning server vaqtini brauzerda (F12 → Network) ko'rish mumkin |
 
 ## 4.4. Talablar bilan solishtirish
@@ -61,4 +61,4 @@ Xom javob hajmi yangi maydonlar (m², karavot turi, kimlar uchun) tufayli 34 →
 - Mavjud bazalarga indekslar avtomatik qo'shilmaydi (faqat yangi jadvalga). Render'da yangi PostgreSQL ochilgani uchun bu muammo emas.
 
 ## 4.6. Keyingi yaxshilash imkoniyatlari
-Natijalarni xotirada qisqa muddat saqlash (kesh), xona rasmlarini WebP formatiga o'tkazish (hozir rasmlar 800 px JPEG, `loading=lazy` bilan yuklanadi), PostgreSQL'da ulanishlar havzasi (connection pool).
+Natijalarni xotirada qisqa muddat saqlash (kesh), xona rasmlari allaqachon Netlify Image CDN orqali kichraytirilib WebP formatida beriladi (`?w=` parametri), `loading=lazy` bilan yuklanadi, PostgreSQL'da ulanishlar havzasi (connection pool).

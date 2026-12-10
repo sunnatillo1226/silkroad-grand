@@ -440,8 +440,8 @@ PHOTO_CREDITS = [
     {"file": "yolak/yolak-3.jpg", "author": "Rafael Rodrigues", "url": "https://www.pexels.com/photo/34728173/"},
     {"file": "zallar/banket-zali.jpg", "author": "Matheus Bertelli", "url": "https://www.pexels.com/photo/17057001/"},
     {"file": "zallar/konferensiya-zali.jpg", "author": "Matheus Bertelli", "url": "https://www.pexels.com/photo/17056964/"},
-    {"file": "balkon/balkondan-korinish.jpg", "author": "Kimpton Sawyer Hotel balkonidan (Pexels)", "url": "https://www.pexels.com/photo/18559573/"},
-    {"file": "lobbi/lobbi-resepshn.jpg, lobbi/lobbi-kutish-zonasi.jpg", "author": "foydalanuvchi taqdim etgan namunalar (manba/litsenziyasi o'quv loyihasi uchun alohida tekshirilishi kerak)", "url": ""},
+    {"file": "balkon/balkondan-korinish.jpg", "author": "Kimpton Sawyer Hotel balkonidan (Pexels), reklama yozuvi tushmasligi uchun kesilgan", "url": "https://www.pexels.com/photo/18559573/"},
+    {"file": "lobbi/lobbi-resepshn.jpg, lobbi/lobbi-kutish-zonasi.jpg", "author": "loyiha muallifi taqdim etgan namunaviy suratlar (faqat o'quv maqsadida ishlatilgan)", "url": ""},
 ]
 
 
