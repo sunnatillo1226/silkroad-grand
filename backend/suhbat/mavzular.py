@@ -126,9 +126,9 @@ ANSWERS: Dict[str, Dict[str, Optional[str]]] = {
     "why": L("Bizni tanlash sabablari: markaziy joylashuv (Amir Temur xiyobonidan 270 m), qavatlar mehmon turiga ko'ra ajratilgan (oilalar alohida, tinch qavatda), 24 soat resepshn, nonushta narxga kiritilgan, bepul yopiq avtoturargoh va valet, formadagi xodimlar kutib oladi.",
              "Почему мы: центр города, этажи по типам гостей (семьи отдельно), круглосуточный ресепшн, завтрак и парковка с валетом бесплатно, встреча гостей персоналом в форме.",
              "Why us: central location, floors separated by guest type (families on their own quiet floor), 24/7 reception, breakfast included, free covered parking with valet, uniformed greeters."),
-    "review": L("Sharh qoldirish uchun «Xonalar» bo'limida kerakli xonani oching — pastda sharhlar va «Sharh yozish» formasi bor. Sharhingizni AI tahlil qiladi (ijobiy/neytral/salbiy) va xonaning reytingiga qo'shiladi.",
-                "Отзыв можно оставить в карточке номера (раздел «Xonalar») — внизу есть форма отзыва; ИИ определяет тональность.",
-                "Open a room in the Rooms section and use the review form at the bottom; our AI detects the sentiment of your review."),
+    "review": L("Sharh qoldirish uchun «Xonalar» bo'limida o'zingiz bron qilgan xonani oching — pastda «Sharh qoldirish» formasi bor. Soxta sharhlar bo'lmasligi uchun bron emaili va bron kodi so'raladi (shu telefonda bron qilgan bo'lsangiz, o'zi yoziladi). Sharhingizni AI tahlil qiladi (ijobiy/neytral/salbiy).",
+                "Отзыв может оставить гость, бронировавший этот номер: откройте номер в разделе «Xonalar» и укажите email и код брони; ИИ определяет тональность.",
+                "Reviews can be left by guests who booked that room: open it in the Rooms section and enter your booking email and code; our AI detects the sentiment."),
     "lost_code": L(
         "Bron kodi yoki QR-kod yo'qolsa, xavotir olmang:\n1) «Mening bronlarim» sahifasini oching — shu telefonda bron qilgan bo'lsangiz, bron ro'yxatda turadi, kodsiz ochiladi;\n"
         "2) bo'lmasa, «Bron kodini unutdingizmi?» bo'limida email va bronda yozgan hujjat raqamini kiriting — bron kodi va QR-kodi qayta chiqadi;\n"

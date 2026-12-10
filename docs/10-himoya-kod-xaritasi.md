@@ -92,7 +92,7 @@ Ishlash tartibi: gap Groq modeliga yuboriladi → model JSON filtr qaytaradi (`a
 | Bir xonani ikki kishi bir vaqtda bron qilsa-chi? | `create_booking` ichida qulf (`BOOKING_LOCK` + `with_for_update`), test: `test_parallel_bookings_never_exceed_room_quantity` |
 | Pasport raqami xavfsizmi? | API faqat niqoblangan ko'rinishini (`••••567`) qaytaradi. O'quv loyihasida faqat namunaviy raqamlar ishlatiladi; haqiqiy xizmatda shifrlash kerak |
 | Nikoh guvohnomasi qonun talabimi? | Yo'q — bu loyihada belgilangan namunaviy mehmonxona qoidasi |
-| Testlar bormi? | 124 ta backend testi (`pytest`), 189 ta brauzer tekshiruvi (Playwright: telefon 320–390px, planshet, noutbuk 1366px, kompyuter), tezlik testi `backend/benchmark.py` |
+| Testlar bormi? | 126 ta backend testi (`pytest`), 189 ta brauzer tekshiruvi (Playwright: telefon 320–390px, planshet, noutbuk 1366px, kompyuter), tezlik testi `backend/benchmark.py` |
 | Telefon raqami, email nega namunaviy? | Mehmonxona namunaviy (o'quv); har sahifa pastida yozilgan |
 | Nega domen `amor-grand-hotel`? | Netlify'dagi loyiha nomi; brend nomi — Silk Road Grand |
 | To'lov bormi? | Yo'q, ataylab qo'shilmagan (talablar 1.6-bo'lim): to'lov joylashish paytida olinadi |

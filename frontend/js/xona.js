@@ -128,6 +128,9 @@ async function xonaOynasi(x) {
           <details class="sharh-qoldirish">
             <summary>Sharh qoldirish</summary>
             <form class="sharh-forma" id="sharhForma">
+              <p class="izoh toliq">Sharhni shu xonada bron qilgan mehmon yozadi: bron emaili va kodi kerak.</p>
+              <label>Bron emaili <input name="email" type="email" required maxlength="120" autocomplete="email"></label>
+              <label>Bron kodi <input name="code" required maxlength="20" placeholder="SR-2026-00001" autocapitalize="characters"></label>
               <label>Ismingiz <input name="author" required minlength="2" maxlength="100" autocomplete="name"></label>
               <label>Baho
                 <select name="rating"><option value="5">5 — A'lo</option><option value="4">4 — Yaxshi</option><option value="3">3 — O'rtacha</option><option value="2">2 — Yomon</option><option value="1">1 — Juda yomon</option></select>
@@ -205,6 +208,9 @@ async function xonaOynasi(x) {
   sharhlarniYukla(x.id);
   oxshashXonalar(x);
   $("sharhForma").addEventListener("submit", (e) => sharhYubor(e, x.id));
+  // Shu qurilmada shu xonaga qilingan bron bo'lsa, email va kod o'zi yoziladi
+  const ozBron = qurilmaBronlari().find((b) => b.xona === x.name && b.holat !== "cancelled");
+  if (ozBron) { const sf = $("sharhForma"); sf.elements.email.value = ozBron.email; sf.elements.code.value = ozBron.kod; }
 
   // Manzil satriga ?xona=ID yoziladi: havolani nusxalab yuborish mumkin
   const url = new URL(location.href);
@@ -479,10 +485,11 @@ async function sharhYubor(e, xonaId) {
   const f = e.target, xabar = $("sharhXabar");
   try {
     const s = await api("/api/reviews", { method: "POST", body: JSON.stringify({
-      room_id: xonaId, author: f.elements.author.value.trim(), rating: Number(f.elements.rating.value), comment: f.elements.comment.value.trim() }) });
+      room_id: xonaId, email: f.elements.email.value.trim(), code: f.elements.code.value.trim().toUpperCase(),
+      author: f.elements.author.value.trim(), rating: Number(f.elements.rating.value), comment: f.elements.comment.value.trim() }) });
     xabar.className = "xabar yaxshi toliq";
     xabar.textContent = `Rahmat! AI sharhingiz kayfiyatini "${KAYFIYAT[s.sentiment]}" deb baholadi.`;
-    f.reset();
+    f.elements.comment.value = "";
     sharhlarniYukla(xonaId);
   } catch (err) {
     xabar.className = "xabar xato toliq";

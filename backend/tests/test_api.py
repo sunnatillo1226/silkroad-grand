@@ -2,14 +2,16 @@
 test_api.py — asosiy funksiyalarni avtomatik tekshiradi.
 Ishga tushirish (backend papkasida):   pytest -v
 """
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
+
+import sozlamalar
 
 ADMIN = {"X-Admin-Key": "test-key"}
 
 
 def d(days):
-    """Bugundan `days` kun keyingi sana (matn ko'rinishida)."""
-    return str(date.today() + timedelta(days=days))
+    """Bugundan (Toshkent sanasi, server bilan bir xil) `days` kun keyingi sana (matn ko'rinishida)."""
+    return str(sozlamalar.bugun() + timedelta(days=days))
 
 
 def rid(client, code):
@@ -228,17 +230,51 @@ def test_my_bookings_need_email_and_booking_code(client):
 
 
 # ---------------- Sharhlar (AI sentiment, zaxira rejim) ----------------
+def _sharh_uchun_bron(client, room="SGL", email="sharh@mail.com"):
+    """Sharh yozish uchun shu xonada bron kerak: email + bron kodi qaytariladi."""
+    r = book(client, room, 10, 11, guests=1, email=email)
+    assert r.status_code == 200, r.text
+    return {"email": email, "code": r.json()["code"]}
+
+
 def test_review_sentiment(client):
     good = client.post("/api/reviews", json={"room_id": rid(client, "SGL"), "author": "Ali", "rating": 5,
-                                              "comment": "Juda toza va qulay, rahmat!"}).json()
+                                              "comment": "Juda toza va qulay, rahmat!", **_sharh_uchun_bron(client)}).json()
     bad = client.post("/api/reviews", json={"room_id": rid(client, "SGL"), "author": "Vali", "rating": 1,
-                                             "comment": "Iflos va shovqin, yomon xizmat"}).json()
+                                             "comment": "Iflos va shovqin, yomon xizmat",
+                                             **_sharh_uchun_bron(client, email="vali@mail.com")}).json()
     assert good["sentiment"] == "positive" and bad["sentiment"] == "negative"
 
 
 def test_review_validation(client):
-    r = client.post("/api/reviews", json={"room_id": 1, "author": "Ali", "rating": 9, "comment": "yaxshi"})
+    egasi = _sharh_uchun_bron(client)
+    r = client.post("/api/reviews", json={"room_id": rid(client, "SGL"), "author": "Ali", "rating": 9, "comment": "yaxshi", **egasi})
     assert r.status_code == 422
+
+
+def test_review_only_from_guest_who_booked_this_room(client):
+    """Soxta sharhga qarshi: sharhni faqat shu xona turida bron qilgan mehmon (email + bron kodi) yoza oladi."""
+    egasi = _sharh_uchun_bron(client, "SGL")
+    sgl, dlx = rid(client, "SGL"), rid(client, "DLX")
+    matn = {"author": "Ali", "rating": 5, "comment": "Juda yaxshi xona"}
+    assert client.post("/api/reviews", json={"room_id": sgl, **matn}).status_code == 422                     # kod va emailsiz
+    assert client.post("/api/reviews", json={"room_id": sgl, **matn, "email": "begona@mail.com",
+                                             "code": egasi["code"]}).status_code == 403                       # begona email
+    assert client.post("/api/reviews", json={"room_id": dlx, **matn, **egasi}).status_code == 403            # boshqa xona
+    assert client.post("/api/reviews", json={"room_id": sgl, **matn, **egasi}).status_code == 200
+    assert client.post("/api/reviews", json={"room_id": sgl, **matn, **egasi}).status_code == 409            # bitta bronga bitta sharh
+    bron_id = int(egasi["code"].split("-")[-1])
+    assert client.post(f"/api/bookings/{bron_id}/cancel", params=egasi).status_code == 200
+    assert client.post("/api/reviews", json={"room_id": sgl, **matn, **egasi}).status_code == 403            # bekor qilingan bron
+
+
+def test_today_is_tashkent_date_not_server_utc():
+    """Render serveri UTC da: sana qoidalari Toshkent sanasi (UTC+5) bo'yicha bo'lishi kerak, date.today() emas."""
+    assert sozlamalar.bugun() == (datetime.now(timezone.utc) + timedelta(hours=5)).date()
+    from pathlib import Path
+    papka = Path(sozlamalar.__file__).parent
+    for fayl in ["umumiy.py", "services.py", "routerlar/mehmonxona.py", "routerlar/admin.py"]:
+        assert "date.today()" not in (papka / fayl).read_text(encoding="utf-8"), fayl
 
 
 # ---------------- AI ----------------
@@ -897,7 +933,7 @@ def test_uzbek_question_with_english_word_stays_uzbek():
 
 def test_rooms_search_uses_same_rules_as_booking(client):
     """Xona qidiruvi bron qilish qoidalari bilan bir xil: o'tgan sana, 30 kechadan ko'p, 1 yildan uzoq — rad etiladi."""
-    bugun = date.today()
+    bugun = sozlamalar.bugun()
     otgan = client.get(f"/api/rooms?check_in={bugun - timedelta(days=3)}&check_out={bugun}")
     assert otgan.status_code == 400 and "o'tib ketgan" in otgan.json()["detail"]
     uzun = client.get(f"/api/rooms?check_in={d(10)}&check_out={d(41)}")                # 31 kecha
@@ -916,7 +952,7 @@ def test_rooms_search_rejects_bad_guests_and_price(client):
 
 
 def test_ai_recommend_uses_same_date_rules(client):
-    bugun = date.today()
+    bugun = sozlamalar.bugun()
     r = client.post("/api/ai/recommend", json={"text": "2 kishi", "check_in": str(bugun - timedelta(days=2)), "check_out": str(bugun)})
     assert r.status_code == 400
     assert client.post("/api/ai/recommend", json={"text": "2 kishi", "check_in": d(10), "check_out": d(45)}).status_code == 400
@@ -1177,6 +1213,7 @@ def test_old_database_gets_new_columns(tmp_path):
     con = sqlite3.connect(fayl)
     con.execute("CREATE TABLE bookings (id INTEGER PRIMARY KEY, guest_name TEXT)")
     con.execute("INSERT INTO bookings (guest_name) VALUES ('Eski mehmon')")
+    con.execute("CREATE TABLE reviews (id INTEGER PRIMARY KEY, comment TEXT)")
     con.commit(); con.close()
     eng = create_engine(f"sqlite:///{fayl}")
     asl = baza_tayyorlash.engine
@@ -1188,6 +1225,7 @@ def test_old_database_gets_new_columns(tmp_path):
         baza_tayyorlash.engine = asl
     ustunlar = {c["name"] for c in inspect(eng).get_columns("bookings")}
     assert {"checked_in_at", "checked_out_at"} <= ustunlar
+    assert "booking_id" in {c["name"] for c in inspect(eng).get_columns("reviews")}
     with eng.connect() as c:
         assert c.exec_driver_sql("SELECT guest_name FROM bookings").scalar() == "Eski mehmon"
 
@@ -1328,7 +1366,7 @@ def test_booking_after_check_in_date_cannot_be_cancelled_online(client):
     b = _yangi_bron(client, start=1, end=3, email="otgan@mail.com")
     with SessionLocal() as db:
         row = db.get(Booking, b["id"])
-        row.check_in, row.check_out = date.today() - timedelta(days=8), date.today() - timedelta(days=6)
+        row.check_in, row.check_out = sozlamalar.bugun() - timedelta(days=8), sozlamalar.bugun() - timedelta(days=6)
         db.commit()
     r = client.post(f"/api/bookings/{b['id']}/cancel", params=_own(b))
     assert r.status_code == 400 and "resepshn" in r.json()["detail"].lower()
@@ -1341,8 +1379,9 @@ def test_blank_name_and_review_are_rejected(client):
     """Faqat bo'sh joydan iborat ism, muallif yoki sharh qabul qilinmaydi."""
     assert book(client, "SGL", guests=1, guest_name="   ").status_code == 422
     room = rid(client, "SGL")
-    assert client.post("/api/reviews", json={"room_id": room, "author": "  ", "rating": 5, "comment": "Zo'r xona"}).status_code == 422
-    assert client.post("/api/reviews", json={"room_id": room, "author": "Vali", "rating": 5, "comment": "    "}).status_code == 422
+    egasi = _sharh_uchun_bron(client, email="bosh@mail.com")
+    assert client.post("/api/reviews", json={"room_id": room, "author": "  ", "rating": 5, "comment": "Zo'r xona", **egasi}).status_code == 422
+    assert client.post("/api/reviews", json={"room_id": room, "author": "Vali", "rating": 5, "comment": "    ", **egasi}).status_code == 422
 
 
 def test_marriage_certificate_and_phone_format(client):

@@ -99,7 +99,7 @@ Ma'lumotlar himoyalanganmi?
 Kodni o'zgartirish, tuzatish osonmi?
 
 - Kod modullarga bo'lingan: `routerlar/` (API), `suhbat/` (chatbot), `services.py` (biznes qoidalar), frontendda `js/umumiy/` (5 modul). Batafsil: `08-modullar.md`.
-- **124 ta avtomatik test** (`backend/tests/`) va brauzerda 189 ta tekshiruv (`frontend/tests/sayt_testi.js`) — hammasi o'tadi (10-dekabr).
+- **126 ta avtomatik test** (`backend/tests/`) va brauzerda 189 ta tekshiruv (`frontend/tests/sayt_testi.js`) — hammasi o'tadi (10-dekabr).
 - GitHub'ga har yuborishda testlar avtomatik ishlaydi (`.github/workflows/test.yml`).
 
 ## 7. Portability (ko'chiriluvchanlik)

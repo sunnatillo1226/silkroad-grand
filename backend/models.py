@@ -92,6 +92,8 @@ class Review(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     room_id = Column(Integer, ForeignKey("rooms.id"), nullable=False, index=True)
+    # Sharh qaysi bron orqali yozilgan: bitta bronga bitta sharh (boshlang'ich namunaviy sharhlarda bo'sh)
+    booking_id = Column(Integer, ForeignKey("bookings.id"), nullable=True, index=True)
     author = Column(String(100), nullable=False)
     rating = Column(Integer, nullable=False)            # 1..5
     comment = Column(Text, nullable=False)

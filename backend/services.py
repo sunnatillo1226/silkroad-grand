@@ -82,7 +82,7 @@ def guest_limit_problem(db: Session, email: str, doc_number: str, check_in: date
     if rows and max(_per_night(rows, check_in, check_out)) >= sozlamalar.MAX_ROOMS_SAME_DATES:
         return (f"Bitta mehmon bir xil sanalarga ko'pi bilan {sozlamalar.MAX_ROOMS_SAME_DATES} ta xona bron qila oladi. "
                 f"Ko'proq xona (guruh broni) uchun resepshnga murojaat qiling: {reception}")
-    if exclude_booking_id is None and mine.filter(Booking.check_out > date.today()).count() >= sozlamalar.MAX_ACTIVE_BOOKINGS:
+    if exclude_booking_id is None and mine.filter(Booking.check_out > sozlamalar.bugun()).count() >= sozlamalar.MAX_ACTIVE_BOOKINGS:
         return (f"Sizda allaqachon {sozlamalar.MAX_ACTIVE_BOOKINGS} ta faol bron bor — bu eng ko'pi. "
                 f"Keraksizini «Bronlarim» sahifasida bekor qiling yoki resepshnga murojaat qiling: {reception}")
     return None

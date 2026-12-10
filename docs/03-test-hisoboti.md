@@ -11,7 +11,7 @@
 ## 3.2. Natija
 | Test to'plami | Soni | O'tdi | O'tmadi |
 |---|---|---|---|
-| `pytest` (backend) | 124 | 124 | 0 |
+| `pytest` (backend) | 126 | 126 | 0 |
 | Sayt testi haqiqiy brauzerda (sayt_testi.js: 3 asosiy o'lcham + 320px telefon va 1366px noutbuk) | 189 | 189 | 0 |
 
 Ishga tushirish:
@@ -81,6 +81,8 @@ Ishga tushirish:
 | 34 | Manzil sahifasida xarita server uyg'onguncha bo'sh turardi | Xarita manzili faqat `/api/hotel` javobidan keyin qo'yilardi | Xarita `manzil.html` da tayyor; koordinatalar bazadagi bilan bir xilligini pytest tekshiradi |
 | 35 | Telefonda klaviatura ochilganda chat sarlavhasi (× tugmasi) ekrandan chiqib ketishi mumkin edi | Oyna pastdan mahkamlangan, klaviatura balandligi hisobga olinmasdi | Oyna `visualViewport` bo'yicha ko'rinib turgan qismga moslashadi |
 | 36 | Deluxe xona suratida chet eldagi arena yozuvi ko'rinardi; «Kutib olish» suratlari kichraytirilmasdi; ertalab 07:00 da birinchi mehmon server uyg'onishini kutardi | Surat tanlovi; `kichikSurat()` ishlatilmagan; uyg'otish 07:00 da boshlanardi | Surat yozuvsiz qismigacha kesildi; suratlar `?w=960`; uyg'otish 06:40 dan |
+| 37 | Toshkentda 00:00–05:00 orasida server sanani bir kun orqada hisoblardi («bugun keladiganlar», o'tgan sanaga bron) | Render serveri UTC da, kod `date.today()` ishlatardi | Hamma sana qoidalari `sozlamalar.bugun()` (Toshkent, UTC+5) dan; pytest kodda `date.today()` qolmaganini tekshiradi |
+| 38 | Istalgan odam istalgan xonaga sharh yoza olardi (soxta sharh xavfi) | `POST /api/reviews` hech qanday tasdiq so'ramasdi | Sharh faqat shu xonada bron qilgan mehmondan: bron emaili + kodi; bekor qilingan bron bilan yozib bo'lmaydi; bitta bronga bitta sharh (`reviews.booking_id`) (pytest) |
 
 ## 3.5. Qo'lda tekshiruv ro'yxati (himoya oldidan ko'rib chiqing)
 | Tekshiruv | Natija |

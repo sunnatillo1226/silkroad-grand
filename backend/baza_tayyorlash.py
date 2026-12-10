@@ -33,12 +33,15 @@ def tayyorla() -> None:
 
 
 # Keyinroq qo'shilgan ustunlar: eski jadvalda bo'lmasa, qo'shiladi (SQLite va PostgreSQL ikkalasida ham ishlaydi).
-YANGI_USTUNLAR = {"bookings": {"checked_in_at": "TIMESTAMP", "checked_out_at": "TIMESTAMP"}}
+YANGI_USTUNLAR = {"bookings": {"checked_in_at": "TIMESTAMP", "checked_out_at": "TIMESTAMP"},
+                  "reviews": {"booking_id": "INTEGER"}}
 
 
 def yangi_ustunlar_qosh() -> None:
     inspector = inspect(engine)
     for jadval, ustunlar in YANGI_USTUNLAR.items():
+        if not inspector.has_table(jadval):          # jadval hali yo'q bo'lsa, create_all uni to'liq yaratadi
+            continue
         bor = {c["name"] for c in inspector.get_columns(jadval)}
         for nom, tur in ustunlar.items():
             if nom not in bor:

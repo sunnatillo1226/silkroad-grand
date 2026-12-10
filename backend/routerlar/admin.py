@@ -14,6 +14,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 
 import schemas
+import sozlamalar
 from database import get_db
 from himoya import require_admin
 from models import Booking, GuestNote, Review, Room, utcnow
@@ -27,7 +28,7 @@ router = APIRouter()
 # ----------------------------------------------------------------------------
 @router.get("/api/admin/stats", dependencies=[Depends(require_admin)])
 def admin_stats(db: Session = Depends(get_db)):
-    today = date.today()
+    today = sozlamalar.bugun()
     room_ids = all_rooms(db).with_entities(Room.id)
     total_rooms = int(all_rooms(db).with_entities(func.coalesce(func.sum(Room.quantity), 0)).scalar())   # jami xonalar
     confirmed = db.query(Booking).filter(Booking.status == "confirmed")
@@ -91,7 +92,7 @@ def admin_find_booking(code: str = Query(..., max_length=30), db: Session = Depe
 @router.get("/api/admin/today", dependencies=[Depends(require_admin)])
 def admin_today(db: Session = Depends(get_db)):
     """Bugun keladiganlar (hali kelmagan), hozir mehmonxonadagilar va bugun ketadiganlar."""
-    today = date.today()
+    today = sozlamalar.bugun()
     q = db.query(Booking).options(joinedload(Booking.room)).filter(Booking.status == "confirmed")
     arrivals = q.filter(Booking.check_in <= today, Booking.check_out > today, Booking.checked_in_at.is_(None)).order_by(Booking.check_in).all()
     in_house = q.filter(Booking.checked_in_at.isnot(None), Booking.checked_out_at.is_(None)).order_by(Booking.check_out).all()
@@ -107,7 +108,7 @@ def admin_today(db: Session = Depends(get_db)):
 def admin_check_in(booking_id: int, db: Session = Depends(get_db)):
     """"Mehmon keldi": faqat tasdiqlangan bron, kirish sanasidan chiqish sanasigacha, bir marta."""
     b = _bron(db, booking_id)
-    today = date.today()
+    today = sozlamalar.bugun()
     if b.status != "confirmed":
         raise HTTPException(409, "Bron bekor qilingan — joylashtirib bo'lmaydi")
     if b.checked_in_at:

@@ -20,13 +20,13 @@ def all_rooms(db: Session):
 
 def check_dates(check_in: date, check_out: date) -> None:
     """Sana qoidalari. Xona qidiruvi, yangi bron va bronni o'zgartirish — hammasi shu bitta funksiyadan o'tadi."""
-    if check_in < date.today():
+    if check_in < sozlamalar.bugun():
         raise HTTPException(400, "Kirish sanasi o'tib ketgan")
     if check_out <= check_in:
         raise HTTPException(400, "Chiqish sanasi kirish sanasidan keyin bo'lishi kerak")
     if (check_out - check_in).days > sozlamalar.MAX_NIGHTS:
         raise HTTPException(400, f"Bir bronda eng ko'pi bilan {sozlamalar.MAX_NIGHTS} kecha qolish mumkin")
-    if check_in > date.today() + timedelta(days=sozlamalar.MAX_DAYS_AHEAD):
+    if check_in > sozlamalar.bugun() + timedelta(days=sozlamalar.MAX_DAYS_AHEAD):
         raise HTTPException(400, "Bronni eng ko'pi bilan 1 yil oldin qilish mumkin")
 
 

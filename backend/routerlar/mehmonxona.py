@@ -117,8 +117,8 @@ def room_calendar(room_id: int, start: Optional[date] = None,
     room = db.get(Room, room_id)
     if not room:
         raise HTTPException(404, "Xona topilmadi")
-    start = max(start or date.today(), date.today())          # o'tgan kunlar uchun bron yo'q
-    if start > date.today() + timedelta(days=sozlamalar.MAX_DAYS_AHEAD):
+    start = max(start or sozlamalar.bugun(), sozlamalar.bugun())          # o'tgan kunlar uchun bron yo'q
+    if start > sozlamalar.bugun() + timedelta(days=sozlamalar.MAX_DAYS_AHEAD):
         raise HTTPException(400, "Bronni eng ko'pi bilan 1 yil oldin qilish mumkin")
     return {"room_id": room.id, "quantity": room.quantity, "start": start, "nights": free_by_night(db, room, start, days)}
 
@@ -203,7 +203,7 @@ def update_booking(booking_id: int, data: schemas.BookingUpdate, email: str = Qu
     if data.only_contacts():
         # Ism, email, telefonni bron boshlangan bo'lsa ham to'g'rilash mumkin (masalan, emailda xato bo'lsa)
         return _update_contacts(db, booking, data)
-    if booking.check_in < date.today():
+    if booking.check_in < sozlamalar.bugun():
         raise HTTPException(400, "Bu bron boshlanib bo'lgan, o'zgartirib bo'lmaydi. Resepshnga murojaat qiling")
     room = db.get(Room, data.room_id or booking.room_id)
     if not room:
@@ -266,7 +266,7 @@ def recover_bookings(data: schemas.BookingRecover, db: Session = Depends(get_db)
     doc = re.sub(r"[\s\-]", "", data.doc_number).upper()
     rows = (db.query(Booking).options(joinedload(Booking.room))
             .filter(func.lower(Booking.guest_email) == data.email.lower(), Booking.doc_number == doc,
-                    Booking.status == "confirmed", Booking.check_out >= date.today(), Booking.checked_out_at.is_(None))
+                    Booking.status == "confirmed", Booking.check_out >= sozlamalar.bugun(), Booking.checked_out_at.is_(None))
             .order_by(Booking.check_in).limit(10).all())
     return [booking_to_out(b) for b in rows]
 
@@ -281,7 +281,7 @@ def cancel_booking(booking_id: int, email: str = Query(...), code: str = Query(.
         raise HTTPException(400, "Bron allaqachon bekor qilingan")
     if booking.checked_in_at:
         raise HTTPException(400, "Mehmon allaqachon joylashgan: bronni bekor qilib bo'lmaydi, resepshnga murojaat qiling")
-    if booking.check_in < date.today():
+    if booking.check_in < sozlamalar.bugun():
         # Kirish kuni o'tgan bron: mehmon kelmagan (no-show) yoki yashab ketgan — buni resepshn hal qiladi (Qoidalar: no-show)
         raise HTTPException(400, "Kirish sanasi o'tib ketgan bronni onlayn bekor qilib bo'lmaydi. Resepshnga murojaat qiling")
     booking.status = "cancelled"
@@ -308,8 +308,15 @@ def booking_qr_code(booking_id: int, email: str = Query(...), code: str = Query(
 def create_review(data: schemas.ReviewCreate, db: Session = Depends(get_db)):
     if not db.get(Room, data.room_id):
         raise HTTPException(404, "Xona topilmadi")
+    # Sharhni istalgan odam emas, faqat shu xona turida bron qilgan mehmon yozadi (bekor qilingan bron hisobga olinmaydi).
+    booking = find_booking(db, data.email, data.code)
+    if booking is None or booking.room_id != data.room_id or booking.status == "cancelled":
+        raise HTTPException(403, "Sharhni faqat shu xonada bron qilgan mehmon qoldira oladi: bron emaili va kodini tekshiring")
+    if db.query(Review).filter(Review.booking_id == booking.id).first():
+        raise HTTPException(409, "Bu bron bo'yicha sharh allaqachon yozilgan: bitta bronga bitta sharh")
     label, score = ai.analyze_sentiment(data.comment, data.rating)  # <-- AI shu yerda ishlaydi
-    review = Review(**data.model_dump(), sentiment=label, sentiment_score=score)
+    review = Review(room_id=data.room_id, booking_id=booking.id, author=data.author, rating=data.rating, comment=data.comment,
+                    sentiment=label, sentiment_score=score)
     db.add(review)
     db.commit()
     db.refresh(review)

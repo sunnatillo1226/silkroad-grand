@@ -5,6 +5,7 @@ Qiymatlar .env fayldan (yoki Render -> Environment dan) o'qiladi; .env.example d
 Boshqa fayllar bu yerdan `sozlamalar.NOM` ko'rinishida foydalanadi (o'zgarsa, hamma joyda yangilanadi).
 """
 import os
+from datetime import date, datetime, timedelta, timezone
 
 from database import engine          # database.py .env ni ham shu yerda yuklaydi
 import hotel_info                    # mehmonxona qoidalari (bron cheklovi shu yerda e'lon qilingan)
@@ -15,6 +16,17 @@ ADMIN_KEY = os.getenv("ADMIN_KEY", "")
 # Internetdagi serverda (PostgreSQL) esa oson topiladigan yoki bo'sh parol bilan admin paneli O'CHIQ turadi.
 WEAK_ADMIN_KEYS = {"", "admin123", "admin", "password", "changeme"}
 IS_LOCAL = engine.dialect.name == "sqlite"
+
+# ---- Mehmonxona vaqti: Toshkent (UTC+5, O'zbekistonda yozgi vaqt yo'q)
+# Render serveri UTC da ishlaydi. date.today() ishlatilsa, Toshkentda 00:00–05:00 orasida server hali "kecha" deb o'ylardi:
+# "bugun keladiganlar" ro'yxati, o'tgan sanaga bron va bekor qilish qoidalari 5 soat kechikardi.
+TOSHKENT = timezone(timedelta(hours=5), "Asia/Tashkent")
+
+
+def bugun() -> date:
+    """Mehmonxona (Toshkent) bo'yicha bugungi sana. Barcha sana qoidalari shu funksiyadan foydalanadi."""
+    return datetime.now(TOSHKENT).date()
+
 
 # ---- Bron qoidalari (real mehmonxona qoidalari)
 MAX_NIGHTS = 30            # bir bronda eng ko'pi bilan 30 kecha
